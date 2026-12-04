@@ -22,3 +22,36 @@ createChat({
         }
     }
 })
+
+// Accessibility: the package's launcher is a plain <div> with a click handler.
+// Give it a role, a tab stop, a label that follows its state, and Enter/Space.
+const wire = (toggle) => {
+    if (toggle.dataset.vdWired) return
+    toggle.dataset.vdWired = '1'
+    toggle.setAttribute('role', 'button')
+    toggle.setAttribute('tabindex', '0')
+    toggle.setAttribute('aria-label', 'Open support chat')
+    toggle.setAttribute('aria-expanded', 'false')
+    toggle.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle.click() }
+    })
+    const panel = toggle.parentElement?.querySelector(':scope > .chat-window')
+    if (!panel) return
+    const sync = () => {
+        const open = panel.style.display !== 'none'
+        toggle.setAttribute('aria-expanded', String(open))
+        toggle.setAttribute('aria-label', open ? 'Close support chat' : 'Open support chat')
+    }
+    sync()
+    new MutationObserver(sync).observe(panel, { attributes: true, attributeFilter: ['style'] })
+}
+
+const found = document.querySelector('.chat-window-toggle')
+if (found) wire(found)
+else {
+    const watch = new MutationObserver(() => {
+        const t = document.querySelector('.chat-window-toggle')
+        if (t) { watch.disconnect(); wire(t) }
+    })
+    watch.observe(document.body, { childList: true, subtree: true })
+}

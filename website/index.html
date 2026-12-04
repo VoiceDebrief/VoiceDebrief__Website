@@ -48,6 +48,39 @@
   --chat--color-secondary-shade-50:color-mix(in srgb,var(--vd-a) 88%,black);
   --chat--toggle--color:var(--vd-ai);
   --chat--message--user--color:var(--vd-ai);
+  --chat--toggle--size:60px;
+  --chat--toggle--background:var(--vd-a);
+  --chat--toggle--hover--background:var(--vd-a);
+  --chat--toggle--active--background:var(--vd-a);
+  --chat--toggle--border-radius:50%;
+}
+/* The launcher: a round accent button with a speech bubble (three dots), in
+   accent-ink so it keeps its contrast in every scheme. These rules REPLACE the
+   package's own hover/focus/active rules (same selectors) rather than stack on
+   them: a lift on hover and keyboard focus, no scale stuck on after a click. */
+.chat-window-wrapper .chat-window-toggle{
+  box-shadow:0 4px 14px var(--vd-sh),0 1px 4px var(--vd-sh);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.chat-window-wrapper .chat-window-toggle:focus,
+.chat-window-wrapper .chat-window-toggle:active{transform:none}
+.chat-window-wrapper .chat-window-toggle:hover,
+.chat-window-wrapper .chat-window-toggle:focus-visible{
+  transform:translateY(-2px);
+  box-shadow:0 8px 22px var(--vd-sh),0 2px 6px var(--vd-sh),0 2px 6px var(--vd-sh);
+}
+/* Keep the focus ring round (the page-wide :focus-visible squares it off). */
+.chat-window-wrapper .chat-window-toggle:focus-visible{
+  outline:3px solid var(--vd-a);outline-offset:3px;border-radius:50%;
+}
+/* Closed state only: the package keeps .chat-window mounted and hides it with
+   an inline display:none, so that is the state to read. Open, the package's
+   own chevron shows and closes it. */
+.chat-window-wrapper:has(> .chat-window[style*="display: none"]) .chat-window-toggle svg{display:none}
+.chat-window-wrapper:has(> .chat-window[style*="display: none"]) .chat-window-toggle::before{
+  content:"";width:30px;height:30px;background-color:var(--vd-ai);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' fill-rule='evenodd' d='M7 3.5h10A4.5 4.5 0 0 1 21.5 8v5a4.5 4.5 0 0 1-4.5 4.5h-6l-4.4 3.7a.6.6 0 0 1-1-.46V17.3A4.5 4.5 0 0 1 2.5 13V8A4.5 4.5 0 0 1 7 3.5zM6.6 10.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM10.6 10.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM14.6 10.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0z'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' fill-rule='evenodd' d='M7 3.5h10A4.5 4.5 0 0 1 21.5 8v5a4.5 4.5 0 0 1-4.5 4.5h-6l-4.4 3.7a.6.6 0 0 1-1-.46V17.3A4.5 4.5 0 0 1 2.5 13V8A4.5 4.5 0 0 1 7 3.5zM6.6 10.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM10.6 10.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM14.6 10.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0z'/%3E%3C/svg%3E") center/contain no-repeat;
 }
 /* The home page, on the design pack's layout (issue 060, M2). Colour comes
    entirely from /vd-tokens.css: there is not one hex in this file, and CI fails
