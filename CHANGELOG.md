@@ -18,6 +18,12 @@ the Updates page is the story. One entry per tag, newest first, grounded in
 
 ## Unreleased (next tag)
 
+- Home page: support chat widget (n8n + Claude Haiku) — `@n8n/chat` 2.4.2 from jsDelivr, loaded by `website/shared/vd-chat.js`; the home-page CSP now allows `https://n8n.itwithus.com` (connect-src) and `https://cdn.jsdelivr.net` (style-src).
+
+## [v0.1.31](https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/compare/v0.1.30...v0.1.31) — 7 Sep 2026
+
+- Internal: the v0.1.30 release record written — `content/versions/v0.1.30.md` was missing, blocking dev from deploying. v0.1.30 itself shipped no user-visible change. Nothing user-visible shipped in this tag either.
+
 ## [v0.1.30](https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/compare/v0.1.29...v0.1.30) — 7 Sep 2026
 
 - Internal: the v0.1.29 release record written — `content/versions/v0.1.29.md` was missing, blocking dev from deploying. v0.1.29 itself shipped no user-visible change. Nothing user-visible shipped in this tag either.

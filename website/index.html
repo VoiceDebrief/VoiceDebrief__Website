@@ -33,10 +33,22 @@
      the hardcoded engine origins, OpenRouter for the API calls, and jsdelivr for
      the pinned ogg-opus-decoder (sg-wasm-cache fetches its text and imports it as
      a blob: URL, and its inlined WASM needs 'wasm-unsafe-eval'). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval' https://dev.tools.sgraph.ai https://tools.sgraph.ai https://cdn.jsdelivr.net; connect-src 'self' https://dev.tools.sgraph.ai https://tools.sgraph.ai https://openrouter.ai https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://dev.tools.sgraph.ai https://tools.sgraph.ai; img-src 'self' data: blob:; media-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval' https://dev.tools.sgraph.ai https://tools.sgraph.ai https://cdn.jsdelivr.net; connect-src 'self' https://dev.tools.sgraph.ai https://tools.sgraph.ai https://openrouter.ai https://cdn.jsdelivr.net https://n8n.itwithus.com; style-src 'self' 'unsafe-inline' https://dev.tools.sgraph.ai https://tools.sgraph.ai https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="stylesheet" href="/vd-tokens.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@n8n/chat@2.4.2/dist/style.css">
 <script src="/vd-theme.js"></script>
 <style>
+/* Support chat (@n8n/chat 2.4.2): brand it with the site's accent token, so it
+   follows the active theme. Variable names are the package's own. */
+:root{
+  --chat--color--primary:var(--vd-a);
+  --chat--color--primary-shade-50:color-mix(in srgb,var(--vd-a) 88%,black);
+  --chat--color--primary--shade-100:color-mix(in srgb,var(--vd-a) 76%,black);
+  --chat--color--secondary:var(--vd-a);
+  --chat--color-secondary-shade-50:color-mix(in srgb,var(--vd-a) 88%,black);
+  --chat--toggle--color:var(--vd-ai);
+  --chat--message--user--color:var(--vd-ai);
+}
 /* The home page, on the design pack's layout (issue 060, M2). Colour comes
    entirely from /vd-tokens.css: there is not one hex in this file, and CI fails
    the build if one appears. Shape and type follow the pack's scale —
@@ -170,6 +182,7 @@
 </style>
 <script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.13/wa-site-nav.js"></script>
 <script type="module" src="/home.js"></script>
+<script type="module" src="/shared/vd-chat.js"></script>
 </head>
 <body>
 
