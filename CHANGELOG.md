@@ -18,7 +18,12 @@ the Updates page is the story. One entry per tag, newest first, grounded in
 
 ## Unreleased (next tag)
 
-- Home page: support chat widget (n8n + Claude Haiku) — `@n8n/chat` 2.4.2 from jsDelivr, loaded by `website/shared/vd-chat.js`; the home-page CSP now allows `https://n8n.itwithus.com` (connect-src) and `https://cdn.jsdelivr.net` (style-src).
+- Home page: support chat button restyled (round chat-bubble launcher, keyboard accessible).
+
+## [v0.1.32](https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/compare/v0.1.31...v0.1.32) — 4 Dec 2026
+
+- Home page: support chat — a chat button at the bottom right opens a support chat window for questions about how VoiceDebrief works, what it costs and how to get started. Home page only; `/app/` and the tools pages are unchanged.
+- Internal: the v0.1.31 release record written — `content/versions/v0.1.31.md` was missing, blocking dev from deploying. v0.1.31 itself shipped no user-visible change.
 
 ## [v0.1.31](https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/compare/v0.1.30...v0.1.31) — 7 Sep 2026
 
