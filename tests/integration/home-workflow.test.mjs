@@ -402,6 +402,10 @@ try {
             wide: document.documentElement.scrollWidth - innerWidth,
             example: example.getBoundingClientRect().height > 0,
             note: example.querySelector('.ex-note').getBoundingClientRect().height > 10,
+            // Room between the words on a sheet and the line printed at its foot.
+            // Offsets, because the sheets lie at an angle.
+            foot: Math.min(...[...example.querySelectorAll('.ex-foot')].filter(f => f.offsetHeight > 1).map(f =>
+                f.offsetTop - Math.max(...[...f.parentElement.children].filter(c => c !== f && c.offsetHeight).map(c => c.offsetTop + c.offsetHeight)))),
             seen,
         }
     })
@@ -433,6 +437,7 @@ try {
         const lost = all.flatMap(([s, m]) => at[`signal ${s}`].seen.filter(t => !m.seen.includes(t)).map(t => `${s}: ${t.slice(0, 40)}`))
         check(`${design}: every word on today's page is still on it, at every size`, !lost.length, lost.slice(0, 4).join(' | '))
         check(`${design}: the example is shown, with the line that says what it is`, !not(m => m.example && m.note), not(m => m.example && m.note))
+        check(`${design}: nothing in the example is printed over anything else`, !not(m => m.foot >= 6), not(m => m.foot >= 6))
         // The chat button floats 16px in from the right and is 60px wide. On a
         // phone these designs park it at the foot of the page instead.
         const under = all.filter(([s, m]) => parseInt(s) > 620 && parseInt(s) < 1366 && m.right > parseInt(s) - 76).map(([s]) => s)

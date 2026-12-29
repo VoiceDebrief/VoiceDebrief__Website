@@ -259,7 +259,7 @@
   background:var(--sheet);color:var(--vd-i);font-size:1rem;line-height:1.42;font-stretch:88%;
   box-shadow:0 2px 0 var(--vd-sh),0 16px 26px -14px var(--vd-sh)}
 [data-vd-theme="copies"] .ex-said{grid-area:1/1/2/3;--sheet:var(--vd-x1);transform:rotate(-3.2deg);padding-right:41%;z-index:1}
-[data-vd-theme="copies"] .ex-written{grid-area:1/2/2/5;--sheet:var(--vd-x2);transform:translateY(12px) rotate(1deg);padding-right:38%;z-index:2}
+[data-vd-theme="copies"] .ex-written{grid-area:1/2/2/5;--sheet:var(--vd-x2);transform:translateY(12px) rotate(1deg);padding-right:38%;padding-bottom:62px;z-index:2}
 [data-vd-theme="copies"] .ex-drawn{grid-area:1/4/2/6;--sheet:var(--vd-x3);transform:translateY(4px) rotate(4.4deg);z-index:3;
   --ink:var(--vd-i);--hl:var(--vd-desk);--on:var(--vd-x3);--inv:var(--vd-x3);--chip:var(--vd-x3);--bg:transparent}
 /* Punched holes: the desk showing through. */
@@ -371,8 +371,9 @@
   --chat--toggle--background:var(--vd-x2);--chat--toggle--hover--background:var(--vd-x2);--chat--toggle--active--background:var(--vd-x2)}
 [data-vd-theme="copies"] .chat-window-wrapper .chat-window-toggle:focus-visible{outline-color:var(--vd-ki)}
 
-/* On a narrower sheet the line at the foot takes two rows. */
-@media (max-width:1279px){[data-vd-theme="copies"] :is(.ex-said,.ex-written){padding-bottom:62px}}
+/* The line at the foot of the yellow sheet takes two rows. On a narrower sheet
+   so does the white one's. */
+@media (max-width:1279px){[data-vd-theme="copies"] .ex-said{padding-bottom:62px}}
 @media (max-width:1000px){
   [data-vd-theme="copies"] .hero{grid-template:"h1" auto "tool" auto "lede" auto "pad" auto "how" auto / minmax(0,1fr)}
   [data-vd-theme="copies"] .hero h1{grid-area:h1;padding:30px 0 20px}
