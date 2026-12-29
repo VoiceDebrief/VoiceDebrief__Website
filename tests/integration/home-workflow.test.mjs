@@ -425,6 +425,17 @@ try {
             await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
             at[`${design} ${w}x${h}`] = await measure(p)
         }
+        // The same words come out a little wider on another system, and take a line
+        // more: a first screen that fits to the pixel here is cut off there. So the
+        // designs are measured again with every letter a fifth of a pixel wider.
+        if (design !== 'signal') {
+            await p.addStyleTag({ content: '*{letter-spacing:.2px !important}' })
+            for (const [w, h] of SIZES) {
+                await p.setViewportSize({ width: w, height: h })
+                await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
+                at[`${design} ${w}x${h}`].firstWider = (await measure(p)).first
+            }
+        }
         await p.context().close()
     }))
     /* Said in the designs whatever the width. The owner asked for the first five
@@ -447,7 +458,7 @@ try {
             check('signal: today\'s page does not show the worked example', !not(m => !m.example), not(m => !m.example))
             continue
         }
-        const below = all.filter(([s, m]) => m.first > +s.split('x')[1]).map(([s, m]) => `${s}: ${m.first}px`)
+        const below = all.filter(([s, m]) => Math.max(m.first, m.firstWider) > +s.split('x')[1]).map(([s, m]) => `${s}: ${m.first}px, or ${m.firstWider}px in wider letters`)
         check(`${design}: the headline, the sample's button and the whole statement are on the first screen, at every size`, !below.length, below.join(' '))
         const lost = all.flatMap(([s, m]) => KEPT.filter(k => !m.seen.some(t => t.includes(k))).map(k => `${s}: ${k}`))
         check(`${design}: what was to stay can be read at every size`, !lost.length, lost.slice(0, 4).join(' | '))

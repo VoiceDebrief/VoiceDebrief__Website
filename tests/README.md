@@ -32,7 +32,9 @@ override round-trip. Env knobs: `TOOLS_ORIGIN` (default dev.tools.sgraph.ai),
 `integration/home-workflow.test.mjs` holds the home page to its promises: no key
 before Run, the statement and the caveat where they belong, a labelled demo that sends
 nothing. It then measures all four designs at ten window sizes, laptops and phones with
-their browser's own bars included.
+their browser's own bars included. The designs on trial are measured twice, the second
+time in slightly wider letters, because another system draws the same words wider and a
+first screen that fits to the pixel on one is cut off on the next.
 
 `integration/home-journeys.test.mjs` walks the home page's tool from arrival to a
 saved file, in Signal and in the designs on trial, on the days when something goes
