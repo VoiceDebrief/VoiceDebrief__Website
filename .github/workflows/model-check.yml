@@ -1,0 +1,57 @@
+name: Model check
+
+# Compares every model the site asks for with OpenRouter's public list, once a
+# day (issue 052). It needs no key and spends nothing.
+#
+# When one is gone, or has less than sixty days left, the run fails and an issue
+# is opened, because a failed run alone is seen only by whoever last edited the
+# schedule. One issue at a time: while it is open, no second one is added.
+#
+# GitHub runs a schedule from the default branch only, and pauses it after sixty
+# days without a commit to the repository.
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+jobs:
+  models:
+    name: Models still on OpenRouter
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Compare the models with the list
+        id: compare
+        run: |
+          set +e
+          node scripts/check_models.mjs 2>&1 | tee models.log
+          code=${PIPESTATUS[0]}
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      # Only for a model that needs replacing (1). A list that could not be read
+      # (2) fails the run and says nothing about any model.
+      - name: Open an issue
+        if: failure() && steps.compare.outputs.code == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: A model this site uses is gone from OpenRouter, or about to be
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          open=$(gh issue list --state open --limit 200 --json title --jq "[.[] | select(.title == \"$TITLE\")] | length")
+          if [ "$open" != "0" ]; then echo "Already reported."; exit 0; fi
+          { echo 'The daily check found this:'; echo; echo '```'; cat models.log; echo '```'; echo
+            echo "Choose a replacement in the files named above, then run \`node scripts/check_models.mjs\`."; echo; echo "$RUN"; } > issue.md
+          gh issue create --title "$TITLE" --body-file issue.md

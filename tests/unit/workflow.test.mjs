@@ -218,3 +218,33 @@ test('and a degraded step that says nothing leaves the fact false — so declara
     assert.equal(trace.steps.find(s => s.id === 'c').status, 'skipped',
         'undefined reads as false — which is why classify attaches its fact to the failure')
 })
+
+/* Stop means stop (issue 052). It used to reach the transcription alone, so a run
+   stopped while its debrief was being written went on to draw an infographic —
+   the dearest step there is — and to charge for it. */
+test('a stopped run sends nothing more, keeps what it had, and says it was stopped', async () => {
+    let stop = false, trace
+    const asked = []
+    const note = (id, usd) => async () => { asked.push(id); if (id === 'summary') stop = true; return { costUsd: usd } }
+    await assert.rejects(
+        runWorkflow(standard, { options: { infographic: true }, stopped: () => stop,
+            executors: stubbed({ 'llm-text': note('summary', 0.001), 'llm-infographic': note('infographic', 0.02) }),
+            emit: (n, d) => { if (d?.trace) trace = d.trace } }),
+        (e) => e.code === 'cancelled')
+    assert.deepEqual(asked, ['summary'], 'the infographic was never asked for')
+    assert.equal(trace.stopped, true)
+    assert.equal(trace.steps.find(s => s.id === 'summary').status, 'done', 'the step already sent is not thrown away')
+    const picture = trace.steps.find(s => s.id === 'infographic')
+    assert.equal(picture.status, 'skipped')
+    assert.match(picture.skippedBecause, /stopped/)
+    assert.ok(trace.spentUsd < 0.02, `spent ${trace.spentUsd}`)
+})
+
+test('an answer that could not be used is still counted, because it was still charged', async () => {
+    const trace = await runWorkflow(standard, { options: { infographic: true }, executors: stubbed({
+        'llm-infographic': async () => { throw Object.assign(new Error('no picture'), { code: 'no-picture', costUsd: 0.07 }) } }) })
+    const picture = trace.steps.find(s => s.id === 'infographic')
+    assert.equal(picture.status, 'degraded')
+    assert.equal(picture.costUsd, 0.07)
+    assert.ok(trace.spentUsd > 0.07, `spent ${trace.spentUsd}`)
+})

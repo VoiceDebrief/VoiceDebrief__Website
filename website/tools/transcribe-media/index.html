@@ -11,14 +11,18 @@
 <meta property="og:title" content="Podcast &amp; YouTube transcriber">
 <meta property="og:description" content="A podcast episode or YouTube link in, a transcript and a short analysis out.">
 <meta property="og:url" content="https://voicedebrief.ai/tools/transcribe-media/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://voicedebrief.ai/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="VoiceDebrief. Drop a voice note or an audio file. Get the debrief.">
+<meta name="twitter:card" content="summary_large_image">
 <!-- The one tool here that is NOT browser-only (see the note below the form):
      a podcast feed, an episode file and a YouTube transcript cannot be fetched
      from this origin — none of those hosts send CORS headers for us — so the
      fetch and the speech-to-text happen behind voicedebrief-proxy.joeybota.workers.dev.
      This CSP names exactly that host and nothing else. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://voicedebrief-proxy.joeybota.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://img.youtube.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
-<script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.14/wa-site-nav.js"></script>
+<script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.15/wa-site-nav.js"></script>
 <link rel="stylesheet" href="/vd-tokens.css">
 <script src="/vd-theme.js"></script>
 <style>

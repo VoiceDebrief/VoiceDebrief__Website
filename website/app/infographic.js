@@ -1,7 +1,9 @@
 /* infographic.js — the infographic stage, two render paths (issue 031):
 
-   IMAGE (default): the same model the proven Infographic Generator tool uses —
-   google/gemini-3.1-flash-image-preview — returns a finished PNG. The request
+   IMAGE (default): google/gemini-3.1-flash-image returns a finished picture. It
+   is the released version of the preview model this used until OpenRouter took
+   the preview away on 28 December 2026; scripts/check_models.mjs now asks every
+   day whether the models named here are still offered. The request
    travels the same isolated LLM cell as everything else (sg-llm-request v0.1.6
    accumulates streamed image deltas into detail.images).
 
@@ -17,9 +19,9 @@ import { ORIGIN } from './config.js'
 import { debugStore } from './debug-store.js'
 
 export const INFOGRAPHIC_MODELS = [
-    { id: 'google/gemini-3.1-flash-image-preview', label: 'Gemini 3.1 Flash Image — finished image', kind: 'image' },
-    { id: 'google/gemini-2.5-flash-image',         label: 'Gemini 2.5 Flash Image — finished image', kind: 'image' },
-    { id: 'google/gemini-3.5-flash',               label: 'Gemini 3.5 Flash — drawn SVG',            kind: 'svg' },
+    { id: 'google/gemini-3.1-flash-image', label: 'Gemini 3.1 Flash Image — finished image', kind: 'image' },
+    { id: 'google/gemini-2.5-flash-image', label: 'Gemini 2.5 Flash Image — finished image', kind: 'image' },
+    { id: 'google/gemini-3.5-flash',       label: 'Gemini 3.5 Flash — drawn SVG',            kind: 'svg' },
 ]
 export const INFOGRAPHIC_MODEL_DEFAULT = INFOGRAPHIC_MODELS[0].id
 
@@ -47,6 +49,11 @@ const genIdFromChunks = (detail) => {
     const m = JSON.stringify(detail?.rawChunks || '').match(/gen-[A-Za-z0-9_-]{10,}/)
     return m ? m[0] : undefined
 }
+
+/* The charge arrives the same way, in the last chunk. It was never read, so the
+   dearest step in a run was the one missing from what the run was said to cost. */
+const costFromChunks = (detail) => (detail?.rawChunks || []).map(c => c?.usage?.cost)
+    .filter(c => typeof c === 'number').pop()
 
 /**
  * @param {object} p
@@ -94,7 +101,8 @@ export async function generateInfographic({ mount, content, apiKey, style = 'exe
         let readySvg = null
         const finishOk = (r, detail) => { if (done) return; done = true
             const generationId = r?.generationId || genIdFromChunks(detail)
-            const usage = { promptTokens: r?.promptTokens, completionTokens: r?.completionTokens, costUsd: r?.responseCost }
+            const usage = { promptTokens: r?.promptTokens, completionTokens: r?.completionTokens,
+                costUsd: r?.responseCost ?? costFromChunks(detail) }
             const latencyMs = r?.latencyMs || (Date.now() - t0)
             if (kind === 'image') {
                 const first = (detail?.images || [])[0]

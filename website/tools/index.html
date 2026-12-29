@@ -5,13 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="canonical" href="https://voicedebrief.ai/tools/">
 <title>Tools — VoiceDebrief</title>
-<meta name="description" content="Small, single-purpose browser tools built alongside the WhatsApp voice note transcription app. Your key, your browser, no backend — and every one of them has a JS API agents can drive.">
+<meta name="description" content="Small, single-purpose browser tools built alongside VoiceDebrief: take the sound out of a video, read text aloud, transcribe a podcast. Every one has a JS API agents can drive.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VoiceDebrief">
 <meta property="og:title" content="Tools — small things that run in your browser">
 <meta property="og:description" content="Single-purpose tools built alongside the app. Your key, your browser, no backend, and a JS API for agents.">
 <meta property="og:url" content="https://voicedebrief.ai/tools/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://voicedebrief.ai/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="VoiceDebrief. Drop a voice note or an audio file. Get the debrief.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/vd-tokens.css">
 <script src="/vd-theme.js"></script>
 <style>
@@ -51,7 +55,7 @@
   footer a{color:var(--vd-km)}
   a{color:var(--accent-2)}
 </style>
-<script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.14/wa-site-nav.js"></script>
+<script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.15/wa-site-nav.js"></script>
 </head>
 <body>
 <wa-site-nav></wa-site-nav>
@@ -94,9 +98,9 @@
         <p>Paste a podcast episode or a YouTube link and get the transcript back, plus a
            summary, key points and topics.</p>
         <p><b>Not browser-only, on purpose:</b> a podcast feed and a YouTube transcript can't
-           be fetched from this origin (CORS), so this one runs through a transcription
-           service instead of your own key. No cost to you either way — see the note on the
-           page for exactly what that means.</p>
+           be fetched from this origin (CORS), so the link you paste goes to a
+           transcription service, which fetches the recording and writes it down. It needs no
+           key and costs you nothing.</p>
         <p class="api"><a href="transcribe-media/manifest.json">manifest.json</a></p></div>
     </div>
 
@@ -123,7 +127,7 @@
         <li><b>No backend, with one named exception.</b> Everything here runs in the browser —
             except the podcast &amp; YouTube transcriber, which cannot: neither source sends CORS
             headers for this origin, so it runs through a transcription service instead. It is
-            the only tool that does, and it says so on its own page.</li>
+            the only tool that does.</li>
         <li><b>Your key, your bill.</b> Anything that costs money uses your own OpenRouter
             key, kept in this browser and sent only to OpenRouter.</li>
         <li><b>An API, not just a UI.</b> Every tool publishes <code>window.__tool</code>

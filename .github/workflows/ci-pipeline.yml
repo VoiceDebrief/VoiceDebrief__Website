@@ -110,6 +110,19 @@ jobs:
         shell: bash
         run: node tests/integration/home-workflow.test.mjs 2>&1 | tee int-home.log
 
+      # The same tool, used from arrival to a saved file, on the days when things
+      # go wrong (issue 052): a refused key, a stopped run, a drawing that never
+      # comes. OpenRouter is scripted, and what was sent to it is what is asserted.
+      - name: Integration test (home journeys — when a run goes wrong, nothing is lost or overpaid)
+        shell: bash
+        run: node tests/integration/home-journeys.test.mjs 2>&1 | tee int-journeys.log
+
+      # Every page, in Signal and the designs on trial, on a phone (issue 052):
+      # it fits, it raises no error, and a keyboard gets past the header.
+      - name: Integration test (every page — fits a phone, no errors, in every design)
+        shell: bash
+        run: node tests/integration/pages.test.mjs 2>&1 | tee int-pages.log
+
       # The extract-audio page's wiring (issue 065): the drop zone gives way to
       # the file, and nothing of the 32 MB FFmpeg core is fetched until asked.
       - name: Integration test (extract-audio page — drop zone, no CDN on load)
@@ -143,11 +156,13 @@ jobs:
           XL=$(grep -c '^ok ' int-translate.log)
           DEMO=$(grep -c '^ok ' int-demo.log)
           HOME=$(grep -c '^ok ' int-home.log)
+          JOURNEYS=$(grep -c '^ok ' int-journeys.log)
+          PAGES=$(grep -c '^ok ' int-pages.log)
           EXTRACT=$(grep -c '^ok ' int-extract.log)
           QTD=$(grep -c '^ok ' qa-docs.log)
           BUNIT=$(grep -c '^ok ' browser.log)
-          printf '{\n  "unit": {"pass": %s, "total": %s},\n  "browser-unit": {"pass": %s, "total": %s},\n  "integration-boot": {"pass": %s, "total": %s},\n  "integration-chat": {"pass": %s, "total": %s},\n  "integration-translate": {"pass": %s, "total": %s},\n  "integration-demo": {"pass": %s, "total": %s},\n  "integration-home": {"pass": %s, "total": %s},\n  "integration-extract": {"pass": %s, "total": %s},\n  "qa-to-docs": {"pass": %s, "total": %s}\n}\n' \
-            "$UNIT_PASS" "$((UNIT_PASS + UNIT_FAIL))" "$BUNIT" "$BUNIT" "$BOOT" "$BOOT" "$CHAT" "$CHAT" "$XL" "$XL" "$DEMO" "$DEMO" "$HOME" "$HOME" "$EXTRACT" "$EXTRACT" "$QTD" "$QTD" > test-results.json
+          printf '{\n  "unit": {"pass": %s, "total": %s},\n  "browser-unit": {"pass": %s, "total": %s},\n  "integration-boot": {"pass": %s, "total": %s},\n  "integration-chat": {"pass": %s, "total": %s},\n  "integration-translate": {"pass": %s, "total": %s},\n  "integration-demo": {"pass": %s, "total": %s},\n  "integration-home": {"pass": %s, "total": %s},\n  "integration-journeys": {"pass": %s, "total": %s},\n  "integration-pages": {"pass": %s, "total": %s},\n  "integration-extract": {"pass": %s, "total": %s},\n  "qa-to-docs": {"pass": %s, "total": %s}\n}\n' \
+            "$UNIT_PASS" "$((UNIT_PASS + UNIT_FAIL))" "$BUNIT" "$BUNIT" "$BOOT" "$BOOT" "$CHAT" "$CHAT" "$XL" "$XL" "$DEMO" "$DEMO" "$HOME" "$HOME" "$JOURNEYS" "$JOURNEYS" "$PAGES" "$PAGES" "$EXTRACT" "$EXTRACT" "$QTD" "$QTD" > test-results.json
           cat test-results.json
 
       - name: Upload test results

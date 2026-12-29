@@ -49,6 +49,34 @@ export function sniffAudio(b) {
     return { container: 'unknown', codec: 'unknown' }
 }
 
+/* The most the engine takes in one go (MAX_ITEM_BYTES in its api-source.js). */
+export const MAX_BYTES = 25 * 1024 * 1024
+const AUDIO_NAME = /\.(opus|oga|ogg|wav|mp3|m4a|aac|flac|mp4|webm|aiff?)$/i
+
+/**
+ * Why this file cannot be used, or null if it can. Asked when a file ARRIVES.
+ * The engine asks much the same questions, but only once a run starts, which is
+ * after the key: a person could be walked through getting an OpenRouter account
+ * and then be told that what they had picked was a text file.
+ *
+ * @param {File} file
+ * @returns {Promise<null|'empty'|'too-large'|'amr'|'not-audio'>}
+ */
+export async function refusal(file) {
+    if (!file.size) return 'empty'
+    let head
+    try { head = new Uint8Array(await file.slice(0, HEAD_BYTES).arrayBuffer()) } catch { return null }
+    // Recognised so that it can be named: no decoder here reads it, and sending
+    // it on would get back words nobody said.
+    if (asciiAt(head, 0, 5) === '#!AMR') return 'amr'
+    if (sniffAudio(head).container === 'unknown') {
+        const words = head.every(b => b === 9 || b === 10 || b === 13 || (b > 31 && b < 127))
+        const claims = String(file.type).toLowerCase().startsWith('audio/') || AUDIO_NAME.test(file.name || '')
+        if (words || !claims) return 'not-audio'
+    }
+    return file.size > MAX_BYTES ? 'too-large' : null
+}
+
 /**
  * Normalise a user-supplied file so the engine's decode decision is made on
  * what the file IS, not what it is called.

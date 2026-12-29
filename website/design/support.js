@@ -38,6 +38,16 @@
 (function () {
     'use strict'
 
+    /* What the hand-off files leave out, said from here so that they stay as they
+       were sent: a name for the tab, the language, and that a search engine
+       should not list a prototype as if it were the product. */
+    const NAMES = { studio: 'Studio', console: 'Console', card: 'Card', cultures: 'Culture packs' }
+    const which = NAMES[(location.pathname.split('/').pop() || '').replace('.html', '')]
+    document.documentElement.lang ||= 'en-GB'
+    if (!document.title) document.title = `${which || 'Prototype'} — design prototype — VoiceDebrief`
+    if (!document.querySelector('meta[name=robots]'))
+        document.head.append(Object.assign(document.createElement('meta'), { name: 'robots', content: 'noindex' }))
+
     /* The prototypes use exactly one React API. */
     const React = { createRef: () => ({ current: null }) }
 

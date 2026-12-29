@@ -23,6 +23,16 @@ override round-trip. Env knobs: `TOOLS_ORIGIN` (default dev.tools.sgraph.ai),
 `MIRROR_DIR` (serve the origin from a local mirror in sandboxed environments),
 `CHROMIUM_PATH`, `SITE_DIR`.
 
+`integration/home-journeys.test.mjs` walks the home page's tool from arrival to a
+saved file, in Signal and in the designs on trial, on the days when something goes
+wrong. `integration/scripted-openrouter.mjs` answers, misbehaves on request, and
+keeps a list of everything it was sent. One journey at a time:
+`node tests/integration/home-journeys.test.mjs "copies: stopped"`.
+
+`integration/pages.test.mjs` opens every page it finds, in every design, on a phone:
+it has to fit, raise no error and let a keyboard past the header. With `SITE_DIR` set
+to a full build it covers the pages a build writes as well.
+
 ## QA (`qa/live-site-check.mjs`) — `node tests/qa/live-site-check.mjs`
 Plain fetches against the LIVE site (`LIVE_URL` overridable): pages, `version.txt`
 (waits for CDN propagation when CI passes `EXPECT_VERSION`), every `?v=`-stamped asset

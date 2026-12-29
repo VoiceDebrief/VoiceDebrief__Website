@@ -53,6 +53,8 @@
   "demoTry": "▶ ver como funciona — sem chave",
   "demoBadge": "DEMONSTRAÇÃO",
   "demoNote": "Este é um exemplo preparado, não uma gravação real. Nada foi enviado para lugar nenhum e nada foi cobrado.",
+  "carried": "Este é o resultado que você gerou na página inicial.",
+  "carriedAgain": "Repetir com outras opções",
   "routingHonest": "O seu áudio e a transcrição dele são enviados para a OpenRouter, que os encaminha para um provedor de modelos. Não sabemos qual provedor cuida da sua gravação e não temos nenhum controle sobre o que fazem com ela. Não use isto para nada que você não entregaria a terceiros.",
   "modelCaveat": "Escrito por um modelo, não por um estenógrafo. Pode ouvir errado e pode acrescentar palavras que ninguém disse. Confira no áudio tudo o que for importante."
 }

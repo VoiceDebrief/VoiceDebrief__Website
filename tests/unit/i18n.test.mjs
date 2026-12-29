@@ -11,7 +11,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
+import { cpSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
@@ -180,4 +181,25 @@ test('the theme checker FAILS a page that does not link the tokens', () => {
     } finally {
         rmSync(page, { force: true })
     }
+})
+
+/* What /app/pt-pt/ says it is (issues 052 + 056). For four months the translated
+   pages announced themselves as English: the script looked for a tag that had
+   since gained an attribute, and replaced nothing. A screen reader then reads
+   Portuguese aloud with English pronunciation. (In this file, and not one of its
+   own, because the tests above borrow the list of languages while they run.) */
+test('each translated page announces its own language and its own address', () => {
+    const out = mkdtempSync(path.join(tmpdir(), 'locale-pages-'))
+    try {
+        for (const p of ['app/index.html', 'app/locales/index.json']) cpSync(path.join(repo, 'website', p), path.join(out, p), { recursive: true })
+        execFileSync('python3', [path.join(repo, 'scripts/build_locale_pages.py'), '--out', out])
+        for (const [name, lang] of [['en-gb', 'en-GB'], ['en-us', 'en-US'], ['pt-pt', 'pt-PT'], ['pt-br', 'pt-BR']]) {
+            const html = readFileSync(path.join(out, 'app', name, 'index.html'), 'utf8')
+            assert.match(html, new RegExp(`<html lang="${lang}"`), name)
+            assert.match(html, /<html [^>]*data-vd-theme-lock="signal"/, `${name} keeps the tag's other attributes`)
+            assert.ok(html.includes(`<link rel="canonical" href="https://voicedebrief.ai/app/${name}/">`), name)
+            assert.ok(html.includes(`<meta property="og:url" content="https://voicedebrief.ai/app/${name}/">`), name)
+            assert.ok(html.includes('<base href="../">'), name)
+        }
+    } finally { rmSync(out, { recursive: true, force: true }) }
 })

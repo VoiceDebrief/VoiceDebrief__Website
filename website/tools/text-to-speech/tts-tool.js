@@ -9,10 +9,10 @@
       make audio without learning anything new. Actions return base64 rather
       than a Blob, because a Blob does not survive `page.evaluate`.
 
-   The synthesis itself is `core/sg-tts-openrouter` from the engine origin,
-   imported ON FIRST USE: a visitor who only reads the page fetches nothing.
-   Node cannot import an https URL but a browser can, which is why this lives
-   in the page rather than in a build script (issue 062's brief).
+   The synthesis is one request to OpenRouter's speech endpoint, made from here
+   (issue 052). It used to be `core/sg-tts-openrouter` from the engine origin,
+   which speaks to `openai/gpt-audio` over a chat stream. That model is switched
+   off on 20 January 2027, and no model that replaces it answers there.
 
    BYOK: the key is the same `sg-openrouter-mgmt-key` the app saves, read from
    this browser only, sent only to OpenRouter, and billed to whoever owns it.
@@ -20,16 +20,19 @@
    server.
 
    Testing seams: `window.__ttsSynthesize` replaces the synthesis call and
-   `window.__ttsLookupCost` the cost read-back — exactly as `synthesizeOpenRouter`
-   itself takes `fetchImpl` — so the whole flow is testable with no key, no
-   network and no spend. */
+   `window.__ttsLookupCost` the cost read-back, so the whole flow is testable
+   with no key, no network and no spend. */
 
 const LS_KEY = 'sg-openrouter-mgmt-key'
 const ORIGIN = 'https://dev.tools.sgraph.ai'
-const TTS_MODULE = `${ORIGIN}/core/sg-tts-openrouter/v0/v0.1/v0.1.0/sg-tts-openrouter.js`
-export const VOICES = ['onyx', 'echo', 'alloy', 'fable', 'nova', 'shimmer']
-export const DEFAULT_VOICE = 'onyx'
-export const DEFAULT_MODEL = 'openai/gpt-audio'
+const SPEECH_URL = 'https://openrouter.ai/api/v1/audio/speech'
+export const VOICES = ['Charon', 'Orus', 'Kore', 'Puck', 'Aoede', 'Achernar']
+export const DEFAULT_VOICE = 'Charon'
+export const DEFAULT_MODEL = 'google/gemini-3.8-flash-tts'
+/* What a script written before the change will still ask for. It gets the new
+   model, and the voice here that took the old one's place. */
+const FORMER_MODEL = 'openai/gpt-audio'
+export const FORMER_VOICES = { onyx: 'Charon', echo: 'Orus', alloy: 'Kore', fable: 'Puck', nova: 'Aoede', shimmer: 'Achernar' }
 
 /* A news read is a lead-in, the headline, then the story — the style comes from
    the script, never from a mode. Exported so the prefill and its test agree. */
@@ -60,10 +63,50 @@ const setKey = (k) => { try { k ? localStorage.setItem(LS_KEY, k) : localStorage
 
 let last = null          // the most recent result, for getLastAudio/saveLastAudio
 
-async function synthesizeReal (text, opts) {
-    if (typeof window.__ttsSynthesize === 'function') return window.__ttsSynthesize(text, opts)
-    const mod = await import(/* @vite-ignore */ TTS_MODULE)
-    return mod.synthesizeOpenRouter(text, opts)
+const typed = (code, message, more = {}) => Object.assign(new Error(message), { code, ...more })
+
+async function synthesizeReal (text, { apiKey, voice, model }) {
+    if (typeof window.__ttsSynthesize === 'function') return window.__ttsSynthesize(text, { apiKey, voice, model })
+    let r
+    try {
+        r = await fetch(SPEECH_URL, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model, input: text, voice, response_format: 'wav' }),
+        })
+    } catch (_) { throw typed('tts-network', 'OpenRouter could not be reached.') }
+    if (!r.ok) {
+        const said = await r.json().then(d => d?.error?.message, () => '')
+        throw typed('tts-http', said || `HTTP ${r.status}`, { status: r.status })
+    }
+    const buffer = await r.arrayBuffer()
+    const wav = measureWav(buffer)
+    if (!wav) throw typed('tts-no-audio', 'OpenRouter answered without any audio.')
+    return { blob: new Blob([buffer], { type: 'audio/wav' }), durationMs: wav.durationMs,
+             generationId: r.headers.get('X-Generation-Id') }
+}
+
+/* How long it plays, from the file itself. A .wav that was streamed can leave
+   its own length blank or impossibly large, because it was not known when the
+   header went out, and some players then refuse it: the real length is written
+   in. null when there is no sound in it. */
+export function measureWav (buffer) {
+    const view = new DataView(buffer), size = buffer.byteLength
+    const tag = (at) => String.fromCharCode(...new Uint8Array(buffer, at, 4))
+    if (size < 44 || tag(0) !== 'RIFF' || tag(8) !== 'WAVE') return null
+    let perSecond = 0
+    for (let at = 12; at + 8 <= size;) {
+        const id = tag(at), says = view.getUint32(at + 4, true)
+        if (id === 'fmt ') perSecond = view.getUint32(at + 16, true)
+        if (id === 'data') {
+            const have = size - at - 8, real = says && says <= have ? says : have
+            if (!real) return null
+            if (real !== says) { view.setUint32(at + 4, real, true); view.setUint32(4, size - 8, true) }
+            return { durationMs: perSecond ? Math.round(real / perSecond * 1000) : null }
+        }
+        at += 8 + says + (says & 1)
+    }
+    return null
 }
 
 /* Best effort: the generationId turned into the cost actually billed. Not always
@@ -83,10 +126,12 @@ async function lookupCost (generationId, apiKey) {
 /* THE one implementation. The page calls it; the JS API calls it. */
 export async function speak ({ text, voice = DEFAULT_VOICE, model = DEFAULT_MODEL, apiKey } = {}) {
     const words = String(text || '').trim()
-    if (!words) throw Object.assign(new Error('Nothing to read — pass some text.'), { code: 'no-text' })
+    if (!words) throw typed('no-text', 'Nothing to read — pass some text.')
     const key = apiKey || getKey()
-    if (!key) throw Object.assign(new Error('An OpenRouter key is required (BYOK) — it stays in this browser.'), { code: 'no-key' })
-    if (!VOICES.includes(voice)) throw Object.assign(new Error(`Unknown voice "${voice}" — one of: ${VOICES.join(', ')}`), { code: 'bad-voice' })
+    if (!key) throw typed('no-key', 'An OpenRouter key is required (BYOK) — it stays in this browser.')
+    voice = FORMER_VOICES[voice] || voice
+    if (!VOICES.includes(voice)) throw typed('bad-voice', `Unknown voice "${voice}" — one of: ${VOICES.join(', ')}`)
+    if (model === FORMER_MODEL) model = DEFAULT_MODEL
 
     const started = Date.now()
     const { blob, durationMs, generationId } = await synthesizeReal(words, { apiKey: key, voice, model })
@@ -127,7 +172,7 @@ export async function speak ({ text, voice = DEFAULT_VOICE, model = DEFAULT_MODE
    which mode is live and why — a caught error in a console.warn is invisible to
    an agent reading only console errors, which is exactly what happened. */
 
-const VERSION = { api: '0.1.0', ui: 'site', content: '0.1.0' }
+const VERSION = { api: '0.2.0', ui: 'site', content: '0.2.0' }
 const SG_TOOL_API = `${ORIGIN}/core/sg-tool-api/v0/v0.1/v0.1.0/sg-tool-api.js`
 const mask = (p) => ({ ...p, apiKey: p?.apiKey ? '***' : undefined })
 
@@ -233,6 +278,18 @@ export function publishApi () {
    `root` is anything with getElementById — the document on the real page, a
    fixture in the tests. `postsUrl` is the same seam by another name: the tests
    hand it a blob URL rather than depending on a deployed feed. */
+/* What went wrong, then what to do about it. What was typed stays where it is. */
+const WHY = {
+    'no-text': 'Type or paste something to read first.',
+    'no-key': 'Add your OpenRouter key first. It stays in this browser.',
+    'tts-network': 'OpenRouter could not be reached. Check your connection and any ad blocker, then try again.',
+    'tts-no-audio': 'OpenRouter answered, but without any audio. Try again.',
+    401: 'OpenRouter refused that key. Check it, then try again.',
+    402: 'Your OpenRouter credit has run out. Add credit there, then try again.',
+    403: 'That key can’t do this. It may have reached its spending limit on OpenRouter.',
+    429: 'OpenRouter is busy. Wait a minute, then try again.',
+}
+
 export function wirePage ({ root = document, postsUrl = '/updates/updates.json' } = {}) {
     const $ = (id) => root.getElementById(id)
     let lastUrl = null       // revoked on the next generation, so the tab does
@@ -257,13 +314,13 @@ export function wirePage ({ root = document, postsUrl = '/updates/updates.json' 
     }).catch(() => { /* the tool works without the updates feed */ })
 
     async function generate () {
-        const status = $('status'), out = $('out')
+        const status = $('status'), out = $('out'), apiKey = $('key').value.trim()
         status.className = 'status'
         status.textContent = 'Generating — a read of this length takes a few seconds…'
         $('go').disabled = true
         out.hidden = true
         try {
-            const r = await speak({ text: $('text').value, voice: voiceSel.value, apiKey: $('key').value.trim() })
+            const r = await speak({ text: $('text').value, voice: voiceSel.value, apiKey })
             if (lastUrl) URL.revokeObjectURL(lastUrl)
             const url = lastUrl = URL.createObjectURL(base64ToBlob(r.base64, r.mime))
             $('audio').src = url
@@ -271,13 +328,24 @@ export function wirePage ({ root = document, postsUrl = '/updates/updates.json' 
             $('dl').download = ($('name').value.trim() || 'speech') + `__${r.voice}.wav`
             out.hidden = false
             status.textContent = `Done — ${Math.round((r.durationMs || 0) / 100) / 10}s of audio in ${Math.round(r.tookMs / 1000)}s.`
-            $('meta').textContent = [`voice ${r.voice}`, `${(r.bytes / 1024 / 1024).toFixed(2)} MB wav`,
-                r.generationId || 'no generation id', r.costUsd != null ? `cost $${r.costUsd.toFixed(4)}` : null]
-                .filter(Boolean).join(' · ')
+            const facts = (cost) => {
+                $('meta').textContent = [`voice ${r.voice}`, `${(r.bytes / 1024 / 1024).toFixed(2)} MB wav`,
+                    r.generationId || 'no generation id', cost != null ? `cost $${cost.toFixed(4)}` : null]
+                    .filter(Boolean).join(' · ')
+            }
+            facts(r.costUsd)
+            // OpenRouter takes a moment to work out the bill, and the audio does not wait for it.
+            if (r.costUsd == null && r.generationId) for (const pause of [1500, 4000]) setTimeout(async () => {
+                if (lastUrl !== url || r.costUsd != null) return
+                r.costUsd = await lookupCost(r.generationId, apiKey || getKey())
+                if (lastUrl === url) facts(r.costUsd)
+            }, pause)
         } catch (err) {
             status.className = 'status err'
-            status.textContent = err?.code === 'tts-http'
-                ? `OpenRouter refused the request: ${err.message}` : (err?.message || String(err))
+            status.textContent = WHY[err?.code] || WHY[err?.status] ||
+                (err?.code === 'tts-http' ? `OpenRouter refused the request: ${err.message}` : (err?.message || String(err)))
+            const field = err?.status === 401 ? 'key' : { 'no-text': 'text', 'no-key': 'key' }[err?.code]
+            if (field) $(field).focus()
         } finally { $('go').disabled = false }
     }
 

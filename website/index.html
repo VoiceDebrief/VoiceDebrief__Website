@@ -11,7 +11,11 @@
 <meta property="og:title" content="VoiceDebrief — a voice note in, a transcript and a debrief out">
 <meta property="og:description" content="Drop in the audio. That's it. Runs in your browser with your own key — no accounts, no backend, nothing stored.">
 <meta property="og:url" content="https://voicedebrief.ai/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://voicedebrief.ai/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="VoiceDebrief. Drop a voice note or an audio file. Get the debrief.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="application/rss+xml" title="VoiceDebrief — Updates" href="updates/feed.xml">
 <script type="application/ld+json">
 {
@@ -35,7 +39,6 @@
      a blob: URL, and its inlined WASM needs 'wasm-unsafe-eval'). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval' https://dev.tools.sgraph.ai https://tools.sgraph.ai https://cdn.jsdelivr.net; connect-src 'self' https://dev.tools.sgraph.ai https://tools.sgraph.ai https://openrouter.ai https://cdn.jsdelivr.net https://n8n.itwithus.com; style-src 'self' 'unsafe-inline' https://dev.tools.sgraph.ai https://tools.sgraph.ai https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="stylesheet" href="/vd-tokens.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@n8n/chat@2.4.2/dist/style.css">
 <script src="/vd-theme.js"></script>
 <style>
 /* Support chat (@n8n/chat 2.4.2): brand it with the site's accent token, so it
@@ -53,6 +56,7 @@
   --chat--toggle--hover--background:var(--vd-a);
   --chat--toggle--active--background:var(--vd-a);
   --chat--toggle--border-radius:50%;
+  --vd-bubble:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' fill-rule='evenodd' d='M7 3.5h10A4.5 4.5 0 0 1 21.5 8v5a4.5 4.5 0 0 1-4.5 4.5h-6l-4.4 3.7a.6.6 0 0 1-1-.46V17.3A4.5 4.5 0 0 1 2.5 13V8A4.5 4.5 0 0 1 7 3.5zM6.6 10.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM10.6 10.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM14.6 10.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0z'/%3E%3C/svg%3E");
 }
 /* The launcher: a round accent button with a speech bubble (three dots), in
    accent-ink so it keeps its contrast in every scheme. These rules REPLACE the
@@ -79,8 +83,8 @@
 .chat-window-wrapper:has(> .chat-window[style*="display: none"]) .chat-window-toggle svg{display:none}
 .chat-window-wrapper:has(> .chat-window[style*="display: none"]) .chat-window-toggle::before{
   content:"";width:30px;height:30px;background-color:var(--vd-ai);
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' fill-rule='evenodd' d='M7 3.5h10A4.5 4.5 0 0 1 21.5 8v5a4.5 4.5 0 0 1-4.5 4.5h-6l-4.4 3.7a.6.6 0 0 1-1-.46V17.3A4.5 4.5 0 0 1 2.5 13V8A4.5 4.5 0 0 1 7 3.5zM6.6 10.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM10.6 10.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM14.6 10.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0z'/%3E%3C/svg%3E") center/contain no-repeat;
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' fill-rule='evenodd' d='M7 3.5h10A4.5 4.5 0 0 1 21.5 8v5a4.5 4.5 0 0 1-4.5 4.5h-6l-4.4 3.7a.6.6 0 0 1-1-.46V17.3A4.5 4.5 0 0 1 2.5 13V8A4.5 4.5 0 0 1 7 3.5zM6.6 10.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM10.6 10.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM14.6 10.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0z'/%3E%3C/svg%3E") center/contain no-repeat;
+  -webkit-mask:var(--vd-bubble) center/contain no-repeat;
+  mask:var(--vd-bubble) center/contain no-repeat;
 }
 /* The home page, on the design pack's layout (issue 060, M2). Colour comes
    entirely from /vd-tokens.css: there is not one hex in this file, and CI fails
@@ -217,7 +221,7 @@
      it is scoped to a design, so Signal never matches one. After the page's own
      styles, because it has to win ties with them. -->
 <link rel="stylesheet" href="/home-designs.css">
-<script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.14/wa-site-nav.js"></script>
+<script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.15/wa-site-nav.js"></script>
 <script type="module" src="/home.js"></script>
 <script type="module" src="/shared/vd-chat.js"></script>
 </head>
@@ -478,9 +482,15 @@
       <a href="updates/">Updates</a>
       <a href="engineering/">Engineering</a>
       <a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription">Repository</a>
+      <!-- The three designs on trial open the chat from here on a phone. -->
+      <a href="#support-chat" data-trial hidden>Support chat</a>
     </nav>
   </div>
 </footer>
+
+<!-- Where #support-chat points, from here and from the menu on every page. It has
+     no box, so nobody loses their place: shared/vd-chat.js opens the chat. -->
+<span id="support-chat" hidden></span>
 
 </body>
 </html>

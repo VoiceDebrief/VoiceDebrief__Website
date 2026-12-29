@@ -95,7 +95,15 @@ export function createPipeline({ api, emit, getKey, infographicMount }) {
         /* options is kept on `current` because the infographic can be REDRAWN
            after the pass, from a control that has no ctx — and a redraw in the
            wrong language is the same bug as a summary in the wrong language. */
-        current = { itemId: null, results, trace: null, options }
+        current.stopped = true          // one run spends at a time
+        const pass = current = { itemId: null, results, trace: null, options, stopped: false, extraUsd: 0 }
+        /* A stopped run can still be waiting for an answer it has paid for. When
+           that arrives after another run has begun, it is not news about the run
+           on screen, so only the current pass is heard. */
+        const tell = (name, detail) => {
+            if (name === 'wa:workflow:started') pass.trace = detail.trace
+            if (current === pass) emit(name, detail)
+        }
 
         /* The step executors — each does exactly what the old inline stage did,
            emits the same events, and reports its cost to the runner. */
@@ -106,14 +114,14 @@ export function createPipeline({ api, emit, getKey, infographicMount }) {
             // Opus-in-Ogg came back as a hallucinated transcript).
             'local': async () => {
                 const norm = await normaliseAudioFile(chosen)
-                current.file = norm.file
-                if (norm.changed) emit('wa:normalised', { from: chosen.name, to: norm.file.name, sniffed: norm.sniffed, reason: norm.reason })
-                emit('wa:pass:started', { name: chosen.name, sizeBytes: norm.file.size, sniffed: norm.sniffed })
+                pass.file = norm.file
+                if (norm.changed) tell('wa:normalised', { from: chosen.name, to: norm.file.name, sniffed: norm.sniffed, reason: norm.reason })
+                tell('wa:pass:started', { name: chosen.name, sizeBytes: norm.file.size, sniffed: norm.sniffed })
                 return { costUsd: 0 }
             },
 
             'engine': async () => {
-                const file = current.file
+                const file = pass.file
                 const { added, rejected } = await call('addFiles', { files: [file] })
                 let item = added[0]
                 if (!item && !rejected.length) {
@@ -125,21 +133,26 @@ export function createPipeline({ api, emit, getKey, infographicMount }) {
                 }
                 if (!item) {
                     const code = (rejected[0] && rejected[0].code) || 'not-audio'
-                    emit('wa:pass:error', { stage: 'ingest', code })
+                    tell('wa:pass:error', { stage: 'ingest', code })
                     throw Object.assign(new Error('file rejected'), { code })
                 }
-                current.itemId = item.id
-                emit('wa:ingested', { ...item })
+                pass.itemId = item.id
+                tell('wa:ingested', { ...item })
                 return { costUsd: 0 }
             },
 
             'llm-transcribe': async () => {
                 let t
-                try { t = await call('transcribeItem', { id: current.itemId }) }
-                catch (e) { emit('wa:pass:error', { stage: 'transcribe', code: e.code || 'llm-error', message: e.message }); throw e }
+                try {
+                    t = await call('transcribeItem', { id: pass.itemId })
+                    /* Nothing was heard. Carrying on would ask the next model to
+                       write up an empty page, and it would oblige. */
+                    if (!t.text?.trim()) throw Object.assign(new Error('no speech was found in the recording'),
+                        { code: 'no-speech', costUsd: t.usage?.costUsd })
+                } catch (e) { tell('wa:pass:error', { stage: 'transcribe', code: e.code || 'llm-error', message: e.message }); throw e }
                 results.transcript = t.text
                 results.usage.transcribe = t.usage
-                emit('wa:transcript', { text: t.text, latencyMs: t.latencyMs, usage: t.usage })
+                tell('wa:transcript', { text: t.text, latencyMs: t.latencyMs, usage: t.usage })
                 return { costUsd: t.usage?.costUsd ?? 0 }
             },
 
@@ -166,13 +179,13 @@ export function createPipeline({ api, emit, getKey, infographicMount }) {
                        because `when` has no expression language — deliberately,
                        so a declaration stays readable. */
                     const need = !!ctx.options.translate && needsTranslation(facts, ctx.options.languageCode)
-                    emit('wa:facts', { facts, needsTranslation: need, usage: r.usage })
+                    tell('wa:facts', { facts, needsTranslation: need, usage: r.usage })
                     return { costUsd: r.usage?.costUsd ?? 0, facts: { needsTranslation: need } }
                 } catch (e) {
                     /* Declared degrade. The facts are a convenience; losing them
                        must not cost the user the translation they asked for, so
                        needsTranslation stays TRUE on the way out. */
-                    emit('wa:facts:error', { code: e.code || 'llm-error', message: e.message })
+                    tell('wa:facts:error', { code: e.code || 'llm-error', message: e.message })
                     throw Object.assign(e, { facts: { needsTranslation: true } })
                 }
             },
@@ -201,14 +214,14 @@ export function createPipeline({ api, emit, getKey, infographicMount }) {
                     if (text) {
                         results.translation = text
                         results.usage.translate = r.usage
-                        emit('wa:translation', { text, language: target, usage: r.usage })
+                        tell('wa:translation', { text, language: target, usage: r.usage })
                     }
                     return { costUsd: r.usage?.costUsd ?? 0 }
                 } catch (e) {
                     // Declared degrade: a failed translation must not cost the
                     // user their transcript. The summary then runs on the
                     // original, which is worse but still useful.
-                    emit('wa:translation:error', { code: e.code || 'llm-error', message: e.message })
+                    tell('wa:translation:error', { code: e.code || 'llm-error', message: e.message })
                     throw e
                 }
             },
@@ -225,28 +238,34 @@ export function createPipeline({ api, emit, getKey, infographicMount }) {
                     const prompt = (await loadSummaryPrompt())
                         .replace(/\{\{language\}\}/g, ctx.options.language)
                         .replace(/\{\{tone\}\}/g, ctx.options.tone || '')
-                    /* With no translation, ask() is used exactly as before — the
-                       engine already holds the transcript as context. With one,
-                       the summary must be built from the TRANSLATED text, so it
-                       is passed explicitly instead. */
+                    /* With no translation, ask() is given THIS transcript. Left to
+                       itself it reads every recording the engine still holds, so
+                       the second run of a visit was written up from both: one
+                       person's conversation inside another's debrief. With a
+                       translation, the summary is built from the TRANSLATED text. */
                     const s = results.translation
                         ? await call('chat', { messages: [{ role: 'user',
                             content: prompt + '\n\n' + results.translation }], label: 'summary' })
-                        : await call('ask', { text: prompt, label: 'summary' })
+                        : await call('ask', { text: prompt, label: 'summary',
+                            context: `### Transcript 1 — ${results.name}\n${results.transcript}` })
                     results.summary = s.text
                     results.usage.summary = s.usage
-                    emit('wa:summary', { text: s.text, usage: s.usage })
+                    tell('wa:summary', { text: s.text, usage: s.usage })
                     return { costUsd: s.usage?.costUsd ?? 0 }
                 } catch (e) {
                     // The transcript stands on its own — the declaration says
                     // degrade, and the UI hears the same event it always did.
-                    emit('wa:summary:error', { code: e.code || 'llm-error', message: e.message })
+                    tell('wa:summary:error', { code: e.code || 'llm-error', message: e.message })
                     throw e
                 }
             },
 
             'llm-infographic': async (step, ctx) => {
-                const g = await runInfographicStage({ model: ctx.options.infographicModel, style: ctx.options.style })
+                const g = await runInfographicStage(pass, { model: ctx.options.infographicModel, style: ctx.options.style })
+                // A reply with no picture in it is paid for like any other, and the
+                // record must not call it done.
+                if (!g.svg && !g.image) throw Object.assign(new Error('the model sent no picture'),
+                    { code: 'no-picture', costUsd: g.usage?.costUsd })
                 return { costUsd: g.usage?.costUsd ?? 0 }
             },
         }
@@ -255,23 +274,24 @@ export function createPipeline({ api, emit, getKey, infographicMount }) {
            the budget accounting, the trace and the wa:* stream are the production
            ones, so a demo that passes is evidence about the product. */
         const chosenExecutors = demo
-            ? demoExecutors({ results, emit, options, infographicMount, normalise, needsTranslation })
+            ? demoExecutors({ results, emit: tell, options, infographicMount, normalise, needsTranslation })
             : executors
-        const trace = await runWorkflow(def, { options, executors: chosenExecutors, emit })
+        const trace = await runWorkflow(def, { options, executors: chosenExecutors, emit: tell, stopped: () => pass.stopped })
         trace.demo = demo
-        current.trace = trace
+        pass.trace = trace
         results.trace = trace
-        emit('wa:pass:complete', { results })
+        tell('wa:pass:complete', { results })
         return results
     }
 
     /* One infographic generation over the CURRENT results — used by the pass and
        by the redraw control (issue 031: recreate with a different model/prompt). */
-    async function runInfographicStage({ model, style } = {}) {
-        const results = current.results
-        emit('wa:infographic:started', { model })
+    async function runInfographicStage(pass, { model, style } = {}) {
+        const results = pass.results
+        const tell = (name, detail) => { if (current === pass) emit(name, detail) }
+        tell('wa:infographic:started', { model })
         try {
-            const language = current.options?.language || culture().language || 'English'
+            const language = pass.options?.language || culture().language || 'English'
             const preamble = (await loadInfographicPrompt())
                 .replace(/\{\{language\}\}/g, language)
             const content = preamble + '\n## Transcript\n' + (results.translation || results.transcript) +
@@ -282,11 +302,13 @@ export function createPipeline({ api, emit, getKey, infographicMount }) {
             results.svg = g.svg
             results.image = g.image
             results.usage.infographic = g.usage
-            emit('wa:infographic', { svg: g.svg, image: g.image, usage: g.usage })
+            // Asked for after the run, so it is no part of what the run cost.
+            if (pass.trace?.finishedAt) pass.extraUsd += g.usage?.costUsd ?? 0
+            tell('wa:infographic', { svg: g.svg, image: g.image, usage: g.usage })
             return { svg: g.svg, image: g.image, usage: g.usage }
         } catch (e) {
             // Like the summary: an infographic failure degrades, never aborts.
-            emit('wa:infographic:error', { code: e.code || 'llm-error', message: e.message })
+            tell('wa:infographic:error', { code: e.code || 'llm-error', message: e.message })
             throw e
         }
     }
@@ -295,8 +317,13 @@ export function createPipeline({ api, emit, getKey, infographicMount }) {
     async function redrawInfographic(params = {}) {
         if (!current.results || !current.results.transcript)
             throw Object.assign(new Error('run a pass first — there is no transcript to draw from'), { code: 'no-results' })
-        return runInfographicStage({ model: params.model, style: params.style })
+        return runInfographicStage(current, { model: params.model, style: params.style })
     }
+
+    /* What this pass has cost so far: every step, and any drawing asked for
+       afterwards. Null for a demo, which costs nothing and must not say £0.00 as
+       though it had been measured. */
+    const spentUsd = () => !current.trace || current.trace.demo ? null : current.trace.spentUsd + current.extraUsd
 
     /* The assistant may edit the materials (issue 035, brief written from inside
        the chat itself): overwrite transcript or summary, keeping the ORIGINAL the
@@ -325,11 +352,41 @@ export function createPipeline({ api, emit, getKey, infographicMount }) {
         return { ok: true, what }
     }
 
+    /* A finished pass that was run on another page of this site, one click ago
+       (shared/handoff.js). It becomes the CURRENT pass, so the chat, the redraw and
+       the edits all work on it, and the page hears about it through the events a
+       run would have raised: the cards are filled by the code that always fills
+       them, and there is no second way to do it. */
+    function adopt({ results, options, trace, exchanges, demo, extraUsd = 0 } = {}) {
+        if (!results?.transcript) throw Object.assign(new Error('adopt requires { results } with a transcript'), { code: 'no-results' })
+        const r = { translation: null, summary: null, facts: null, svg: null, image: null, ...results, usage: results.usage || {} }
+        current = { itemId: null, results: r, trace: trace || r.trace || null, options: options || {}, stopped: false, extraUsd }
+        debugStore.adopt(exchanges)
+        emit('wa:transcript', { text: r.transcript, usage: r.usage.transcribe, demo })
+        if (r.facts) emit('wa:facts', { facts: r.facts, needsTranslation: !!r.translation, usage: r.usage.classify, demo })
+        if (r.translation) emit('wa:translation', { text: r.translation, usage: r.usage.translate, demo })
+        if (r.summary) emit('wa:summary', { text: r.summary, usage: r.usage.summary, demo })
+        if (r.svg || r.image) {
+            // The picture itself, where the renderer would have left it. An <img>
+            // for both kinds: nothing inside a drawing can run from there.
+            const img = document.createElement('img')
+            img.alt = 'Generated infographic'
+            img.src = r.image || 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(r.svg)
+            infographicMount().replaceChildren(img)
+            emit('wa:infographic', { svg: r.svg, image: r.image, usage: r.usage.infographic })
+        }
+        if (current.trace) emit('wa:workflow:complete', { trace: current.trace })
+        emit('wa:pass:complete', { results: r })
+        return r
+    }
+
     function cancel() {
+        current.stopped = true
         if (current.itemId != null) return call('cancelItem', { id: current.itemId })
         return { cancelled: 0 }
     }
 
-    return { runPass, redrawInfographic, updateMaterial, restoreMaterial, cancel,
-             getWorkflow, results: () => current.results, trace: () => current.trace }
+    return { runPass, redrawInfographic, updateMaterial, restoreMaterial, cancel, adopt,
+             getWorkflow, spentUsd, results: () => current.results, trace: () => current.trace,
+             options: () => current.options || {} }
 }

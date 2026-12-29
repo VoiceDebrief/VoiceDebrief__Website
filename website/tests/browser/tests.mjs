@@ -18,7 +18,7 @@ import { validateWorkflow, pathFor, pathUsd, maxUsd, runWorkflow } from '../../a
 import { ORIGIN, fmtGbp, USD_TO_GBP } from '../../app/config.js'
 import { sniffAudio, normaliseAudioFile } from '../../app/audio-normalise.js'
 import { debugStore } from '../../app/debug-store.js'
-import '../../components/wa-site-nav/v0/v0.1/v0.1.14/wa-site-nav.js'
+import '../../components/wa-site-nav/v0/v0.1/v0.1.15/wa-site-nav.js'
 import '../../components/wa-locale-picker/v0/v0.1/v0.1.4/wa-locale-picker.js'
 import { newsScript, speak, wirePage, publishApi, bytesToBase64, VOICES } from '../../tools/text-to-speech/tts-tool.js'
 import { extract, publishApi as publishExtractApi } from '../../tools/extract-audio/extract-tool.js'
@@ -304,6 +304,95 @@ QUnit.module('wa-site-nav — real custom-element upgrade', () => {
         }
     })
 
+    /* The header of the three designs on trial (issue 052). It leads with three
+       links and folds the rest away, which is only an improvement if nothing is
+       lost on the way: every page today's menus reach must still be one press
+       away, and on a phone as well as on a desk. */
+    const onTrial = (assert, run) => {
+        if (!window.__vdTheme) return assert.ok(true, 'no theme script on this harness')
+        const saved = window.__vdTheme.get()
+        const el = document.createElement('wa-site-nav')
+        document.getElementById('qunit-fixture').appendChild(el)
+        try { return run(el, el.shadowRoot) } finally { window.__vdTheme.set(saved) }
+    }
+    const hrefs = (sr, sel) => [...sr.querySelectorAll(sel)].map(a => a.getAttribute('href'))
+
+    QUnit.test('the trial header reaches every page today\'s does, and names each once (v0.1.15)', assert => onTrial(assert, (el, sr) => {
+        window.__vdTheme.set('signal')
+        const today = new Set(hrefs(sr, 'nav.main a'))
+        assert.strictEqual(sr.querySelector('.lead, .more'), null, 'Signal keeps the header it had')
+        for (const design of ['markedup', 'copies', 'reply']) {
+            window.__vdTheme.set(design)
+            assert.strictEqual(sr.querySelector('nav.main'), null, `${design}: one header, not two`)
+            assert.deepEqual([...sr.querySelectorAll('.lead a')].map(a => a.textContent), ['How it works', 'What it costs', 'Workbench'])
+            assert.deepEqual([...sr.querySelectorAll('.all .g p')].map(p => p.textContent), ['Library', 'Tools', 'News', 'Engineering'],
+                `${design}: the same four groups, in the same order`)
+            for (const [where, sel] of [['on a desk', '.lead a, .all a'], ['on a phone', '.panel a']])
+                assert.deepEqual([...today].filter(h => !hrefs(sr, sel).includes(h)), [], `${design}: every page is still there ${where}`)
+            // A page listed under two names is a page people open twice.
+            const listed = hrefs(sr, '.all li a')
+            assert.deepEqual(listed.filter((h, i) => listed.indexOf(h) !== i), [], `${design}: no page is in two groups`)
+        }
+    }))
+
+    QUnit.test('More opens on a press, closes on Escape and gives the focus back (v0.1.15)', assert => onTrial(assert, (el, sr) => {
+        window.__vdTheme.set('markedup')
+        const more = sr.querySelector('.more'), all = sr.querySelector('.all')
+        const escape = () => sr.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true }))
+        assert.true(all.hidden, 'closed to begin with')
+        more.focus(); more.click()
+        assert.false(all.hidden)
+        assert.strictEqual(more.getAttribute('aria-expanded'), 'true')
+        all.querySelector('li a').focus(); escape()
+        assert.true(all.hidden, 'Escape closes it')
+        assert.strictEqual(sr.activeElement, more, 'and the focus is where it was')
+        assert.strictEqual(more.getAttribute('aria-expanded'), 'false')
+        more.click(); document.body.click()
+        assert.true(all.hidden, 'a click anywhere else closes it')
+        more.click(); sr.querySelector('[data-scheme-toggle]').click()
+        assert.true(all.hidden, 'and so does opening the design menu: never two at once')
+    }))
+
+    QUnit.test('the phone\'s menu folds, and following a link puts it away (v0.1.15)', assert => onTrial(assert, (el, sr) => {
+        window.__vdTheme.set('reply')
+        const burger = sr.querySelector('.burger')
+        assert.strictEqual(sr.querySelectorAll('.panel details[open]').length, 0, 'every group starts folded')
+        burger.click()
+        assert.true(el.classList.contains('open'))
+        const cost = sr.querySelector('.panel a[href="/#cost"]')
+        cost.addEventListener('click', (e) => e.preventDefault())      // the harness must not navigate
+        cost.click()
+        assert.false(el.classList.contains('open'), 'or the menu covers the part of the page it was asked for')
+        assert.strictEqual(burger.getAttribute('aria-expanded'), 'false')
+        assert.strictEqual(sr.querySelector('.panel .chat').getAttribute('href'), '/#support-chat', 'support chat is in the list')
+    }))
+
+    QUnit.test('the first stop for the Tab key goes past the menu, in every design (v0.1.15)', assert => onTrial(assert, (el, sr) => {
+        const page = document.createElement('main')
+        el.after(page)
+        for (const design of ['signal', 'copies']) {
+            window.__vdTheme.set(design)
+            const first = sr.querySelector('a, button')
+            assert.true(first.classList.contains('skip'), `${design}: it is the first thing in the header`)
+            first.click()
+            assert.strictEqual(document.activeElement, page, `${design}: and it leads to what comes after the header`)
+        }
+    }))
+
+    QUnit.test('Escape puts the phone\'s menu away, in every design (v0.1.15)', assert => onTrial(assert, (el, sr) => {
+        for (const design of ['signal', 'markedup']) {
+            window.__vdTheme.set(design)
+            const burger = sr.querySelector('.burger')
+            burger.click()
+            assert.true(el.classList.contains('open'), `${design}: open`)
+            burger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true }))
+            assert.false(el.classList.contains('open'), `${design}: closed`)
+            assert.strictEqual(burger.getAttribute('aria-expanded'), 'false')
+            // Where the focus goes is asked on a phone's screen, where the button
+            // exists: tests/integration/home-journeys.test.mjs.
+        }
+    }))
+
     /* BETA is a standing statement about the product, so it cannot depend on a
        page remembering to ask for it. v0.1.7 put it on the app page alone while
        the home page made the same claim in hero copy that scrolls away. */
@@ -535,9 +624,8 @@ QUnit.module('tools/text-to-speech — speak(), the page, and the agent seam', h
         savedKey = localStorage.getItem(KEY)
         localStorage.removeItem(KEY)
         calls = []
-        // The two seams. `synthesizeOpenRouter` itself takes a `fetchImpl` for
-        // exactly this reason — these are the same idea one level up, so the
-        // whole flow runs without a key, a request, or a penny of spend.
+        // The two seams: the whole flow runs without a key, a request, or a
+        // penny of spend. The request itself has a test of its own below.
         window.__ttsSynthesize = async (text, opts) => {
             calls.push({ text, opts })
             return { blob: new Blob([new Uint8Array(64).fill(7)], { type: 'audio/wav' }),
@@ -575,9 +663,9 @@ QUnit.module('tools/text-to-speech — speak(), the page, and the agent seam', h
 
     QUnit.test('speak() returns base64 audio and the cost it actually cost', async assert => {
         const done = new Promise(r => window.addEventListener('tts:done', r, { once: true }))
-        const r = await speak({ text: 'Read this out.', voice: 'echo', apiKey: 'sk-or-v1-test' })
+        const r = await speak({ text: 'Read this out.', voice: 'Kore', apiKey: 'sk-or-v1-test' })
 
-        assert.strictEqual(calls[0].opts.voice, 'echo', 'the chosen voice is passed through')
+        assert.strictEqual(calls[0].opts.voice, 'Kore', 'the chosen voice is passed through')
         assert.strictEqual(calls[0].opts.apiKey, 'sk-or-v1-test', 'as is the key given to the call')
         assert.strictEqual(r.bytes, 64, 'the byte count is the audio, not the base64')
         assert.strictEqual(atob(r.base64).length, 64, 'and the base64 decodes back to it')
@@ -598,7 +686,68 @@ QUnit.module('tools/text-to-speech — speak(), the page, and the agent seam', h
         await refuses({ text: 'hello' }, 'no-key')                       // nothing stored, none passed
         await refuses({ text: 'hello', apiKey: 'k', voice: 'brian' }, 'bad-voice')
         assert.deepEqual(calls, [], 'not one request was attempted')
-        assert.true(VOICES.includes('onyx'), 'and the voices it does accept are named')
+        assert.true(VOICES.includes('Charon'), 'and the voices it does accept are named')
+    })
+
+    /* openai/gpt-audio is switched off on 20 January 2027 (issue 052). An agent's
+       script written before the change names its model and its voices. */
+    QUnit.test('a script written for the old model still speaks', async assert => {
+        for (const old of ['onyx', 'echo', 'alloy', 'fable', 'nova', 'shimmer']) {
+            const r = await speak({ text: 'hello', apiKey: 'k', voice: old, model: 'openai/gpt-audio' })
+            assert.true(VOICES.includes(r.voice), `${old} is read by ${r.voice}, and the result says so`)
+            assert.strictEqual(r.model, 'google/gemini-3.8-flash-tts', 'on the model that replaced it')
+        }
+    })
+
+    QUnit.test('the request: one call to the speech endpoint, and a file that knows its length', async assert => {
+        delete window.__ttsSynthesize
+        const real = window.fetch, asked = []
+        // Half a second at 24 kHz, 16-bit, one channel, with the length left
+        // blank the way a streamed file leaves it.
+        const wav = new Uint8Array(44 + 24000), v = new DataView(wav.buffer)
+        const put = (at, s) => [...s].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)))
+        put(0, 'RIFF'); v.setUint32(4, 0xffffffff, true); put(8, 'WAVEfmt '); v.setUint32(16, 16, true)
+        v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 24000, true); v.setUint32(28, 48000, true)
+        v.setUint16(32, 2, true); v.setUint16(34, 16, true); put(36, 'data'); v.setUint32(40, 0xffffffff, true)
+        let answer = () => new Response(wav, { headers: { 'X-Generation-Id': 'gen-tts-1' } })
+        window.fetch = async (url, init) => { asked.push({ url: String(url), init }); return answer() }
+        const refused = async () => { try { await speak({ text: 'hello', apiKey: 'sk-or-v1-test' }) } catch (e) { return e } }
+        try {
+            const r = await speak({ text: ' Read this out. ', voice: 'Puck', apiKey: 'sk-or-v1-test' })
+            assert.strictEqual(asked.length, 1, 'one request')
+            assert.strictEqual(asked[0].url, 'https://openrouter.ai/api/v1/audio/speech')
+            assert.strictEqual(asked[0].init.headers.Authorization, 'Bearer sk-or-v1-test')
+            assert.deepEqual(JSON.parse(asked[0].init.body), { model: 'google/gemini-3.8-flash-tts',
+                input: 'Read this out.', voice: 'Puck', response_format: 'wav' }, 'the words, exactly as typed')
+            assert.strictEqual(r.durationMs, 500, 'how long it plays, from the file')
+            assert.strictEqual(r.generationId, 'gen-tts-1')
+            const back = new DataView(Uint8Array.from(atob(r.base64), c => c.charCodeAt(0)).buffer)
+            assert.strictEqual(back.getUint32(40, true), 24000, 'the real length is written into the file')
+            assert.strictEqual(back.getUint32(4, true), 36 + 24000, 'in both places that state it')
+
+            answer = () => new Response('{"error":{"message":"User not found.","code":401}}', { status: 401 })
+            let e = await refused()
+            assert.deepEqual([e.code, e.status, e.message], ['tts-http', 401, 'User not found.'], 'a refusal carries its reason')
+            answer = () => new Response('{"ok":true}')
+            assert.strictEqual((await refused()).code, 'tts-no-audio', 'an answer with no sound in it is not a success')
+            answer = () => { throw new TypeError('Failed to fetch') }
+            assert.strictEqual((await refused()).code, 'tts-network')
+        } finally { window.fetch = real }
+    })
+
+    QUnit.test('the page says what to do about it, and keeps what was typed', async assert => {
+        const root = fixture()
+        const page = wirePage({ root, postsUrl: feedUrl([]) })
+        root.getElementById('text').value = 'Read this out.'
+        root.getElementById('key').value = 'sk-or-v1-wrong'
+        for (const [status, says] of [[401, /refused that key/], [402, /credit has run out/], [429, /busy/]]) {
+            window.__ttsSynthesize = async () => { throw Object.assign(new Error('x'), { code: 'tts-http', status }) }
+            await page.generate()
+            assert.true(says.test(root.getElementById('status').textContent), `${status}: ${root.getElementById('status').textContent}`)
+        }
+        assert.strictEqual(root.getElementById('text').value, 'Read this out.')
+        assert.strictEqual(root.getElementById('key').value, 'sk-or-v1-wrong', 'a refused key can be corrected')
+        assert.false(root.getElementById('go').disabled, 'and the button works again')
     })
 
     QUnit.test('the page: a published update in, a playable download out', async assert => {
@@ -615,14 +764,14 @@ QUnit.module('tools/text-to-speech — speak(), the page, and the agent seam', h
         assert.strictEqual(root.getElementById('name').value, 'a-post', 'and names the file after the post')
 
         root.getElementById('key').value = 'sk-or-v1-test'
-        root.getElementById('voice').value = 'nova'
+        root.getElementById('voice').value = 'Aoede'
         await page.generate()
 
-        assert.strictEqual(calls[0].opts.voice, 'nova', 'the voice picked in the page is the one used')
+        assert.strictEqual(calls[0].opts.voice, 'Aoede', 'the voice picked in the page is the one used')
         assert.false(root.getElementById('out').hidden, 'the player is revealed')
         assert.true(root.getElementById('audio').src.startsWith('blob:'),
             'the audio plays from bytes held in the tab, with no upload anywhere')
-        assert.strictEqual(root.getElementById('dl').download, 'a-post__nova.wav', 'the download is named')
+        assert.strictEqual(root.getElementById('dl').download, 'a-post__Aoede.wav', 'the download is named')
         assert.true(root.getElementById('meta').textContent.includes('$0.0012'), 'the real cost is shown')
     })
 
@@ -672,15 +821,15 @@ QUnit.module('tools/text-to-speech — speak(), the page, and the agent seam', h
         const restore = globalsGuard()
         try {
             const { api } = publishApi()
-            assert.deepEqual(await api.getVoices(), { voices: VOICES, default: 'onyx', model: 'openai/gpt-audio' })
+            assert.deepEqual(await api.getVoices(), { voices: VOICES, default: 'Charon', model: 'google/gemini-3.8-flash-tts' })
             assert.deepEqual(await api.hasApiKey(), { present: false }, 'no key stored in this fixture')
             assert.deepEqual(await api.setApiKey({ apiKey: 'sk-or-v1-test' }), { saved: true })
             assert.deepEqual(await api.hasApiKey(), { present: true }, 'and it round-trips')
             const { script } = await api.newsScriptFor({ post: POST })
             assert.true(script.includes('It used to disappear entirely.'))
 
-            const r = await api.synthesize({ text: 'Read this out.', voice: 'echo' })
-            assert.strictEqual(r.voice, 'echo', 'synthesis runs through the same speak()')
+            const r = await api.synthesize({ text: 'Read this out.', voice: 'Orus' })
+            assert.strictEqual(r.voice, 'Orus', 'synthesis runs through the same speak()')
             assert.strictEqual(atob(r.base64).length, 64, 'and returns base64 an agent can decode')
             assert.strictEqual((await api.getLastAudio()).generationId, 'gen-test-1')
 

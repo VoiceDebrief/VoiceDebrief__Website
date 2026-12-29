@@ -109,3 +109,5 @@ footer a{color:var(--wa-link-on-dark)}
    explanation is a file the user does not trust. */
 .handoff-note{background:var(--wa-mist,#f2f5f9);border-left:3px solid var(--wa-green,#25d366);
   border-radius:6px;padding:8px 12px;margin-bottom:12px;font-size:.9rem;color:var(--wa-ink,#1a2433)}
+.handoff-note button{font:inherit;background:none;border:0;padding:2px 0;color:inherit;
+  text-decoration:underline;text-underline-offset:3px;cursor:pointer}

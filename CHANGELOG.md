@@ -16,6 +16,65 @@ the Updates page is the story. One entry per tag, newest first, grounded in
 
 ---
 
+## Unreleased
+
+**Repairs, in every design including Signal** (issue 052). In Signal the home page
+looks as it did, with one line more at the end of a run: what it cost.
+
+- **Infographics can be drawn again.** OpenRouter withdrew the preview model this
+  site asked for on 28 December; its released version has taken its place. A check
+  now compares every model the site uses with OpenRouter's list once a day, and
+  opens an issue when one is gone or has less than sixty days left.
+- **A second recording's debrief is written from that recording alone.** It used
+  to be written from every recording of the visit, so one person's conversation
+  could turn up in another's debrief.
+- **Stop stops.** A run stopped while its debrief was being written went on to
+  draw the infographic, and to charge for it.
+- **A run says what it cost, all of it.** The workbench counted the transcription
+  alone, and the home page showed no cost at all.
+- After OpenRouter refuses a key, "Try again" asks for the key. It used to send
+  the same one again.
+- "The last result is already there" is true: the workbench opens with the run
+  that was made on the home page, and what it cost.
+- Nothing heard in a recording is said, instead of being written up.
+- Text to speech has moved to `google/gemini-3.8-flash-tts`. The model it used is
+  switched off on 20 January. There are still six voices, with new names; the old
+  names still work in scripts. A saved file now knows its own length, and an error
+  keeps what was typed.
+- Two tool pages, extract audio and text to speech, fit a phone's screen.
+- For people using a keyboard: a link past the header on every page, Escape
+  closes the phone's menu and the support chat, and the arrow keys move between
+  the results.
+- The Portuguese, Brazilian and American pages say which language they are in.
+  They announced themselves as British English, so a screen reader read
+  Portuguese aloud with English pronunciation.
+- A tab icon, and a picture when the site's address is shared.
+
+**The three designs on trial.** They now carry the first part of the redesign
+plan: the top menu, the tool and what happens to a result. The page around the
+tool is unchanged for now.
+
+- The top menu shows How it works, What it costs, Workbench and More. More opens
+  Library, Tools, News and Engineering, with the pages they had; three that were
+  listed twice under different names are listed once. On a phone they are rows
+  that unfold.
+- The infographic is off until somebody ticks it. The price is in pence, and
+  changes with what is ticked.
+- A file that is not a recording is refused where it was added, before a key is
+  asked for. A key is checked before the recording is sent, and one that is
+  refused can be corrected on the spot.
+- Every result can be copied or saved, one at a time or all of them in one .zip,
+  and opened in the workbench. An infographic can be asked for afterwards, with
+  its price on the button, and one that fails can be tried again.
+- The support chat is fetched when somebody opens it. It says that messages go to
+  an outside AI service.
+- Nothing moves while the page loads.
+
+**Internal.** Two new checks before every release: `home-journeys.test.mjs` walks
+the tool from arrival to a saved file in all four designs, with a scripted
+OpenRouter that refuses, fails and dawdles; `pages.test.mjs` opens every page in
+every design on a phone. `wa-site-nav` v0.1.15, `vd-workflow` v0.1.4.
+
 ## [v0.1.34](https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/compare/v0.1.33...v0.1.34) — 29 Dec 2026
 
 - **Three candidate designs for the home page, chosen from the header** (issue

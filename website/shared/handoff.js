@@ -26,6 +26,7 @@
 const DB = 'voicedebrief-handoff'
 const STORE = 'pending'
 const SLOT = 'file'
+const RESULT = 'result'                // a finished pass, in a slot of its own
 const MAX_AGE_MS = 30 * 60 * 1000      // a stale baton is a surprise, not a feature
 
 const open = () => new Promise((resolve, reject) => {
@@ -83,6 +84,33 @@ export async function peek () {
 /** Drop anything waiting, without taking it. */
 export async function clear () {
     try { await tx('readwrite', (s) => s.delete(SLOT)) } catch (_) { /* nothing to do */ }
+}
+
+/* ── a finished pass ───────────────────────────────────────────────────────
+
+   The home page said "the last result is already there" about the workbench, and
+   the workbench opened empty (issue 052). A result now travels the way a file
+   does: put down by one page when somebody presses the button, picked up by the
+   next, and gone. Same store, same thirty minutes, same rule that nothing about
+   it is ever in an address.
+
+   Everything but the recording is copied through JSON first. It is all plain
+   data, and that is what guarantees it: one function or one element anywhere
+   inside would make the browser refuse the whole record. */
+export async function stashResult ({ results, options, trace, exchanges, extraUsd = 0, demo = false, file = null } = {}, { from = 'another page' } = {}) {
+    if (!results?.transcript) throw Object.assign(new Error('stashResult: there is no transcript to carry'), { code: 'no-results' })
+    const data = JSON.parse(JSON.stringify({ results, options: options || {}, trace: trace || null, exchanges: exchanges || [], extraUsd, demo: !!demo }))
+    await tx('readwrite', (s) => s.put({ ...data, file: file instanceof Blob ? file : null, from, at: Date.now() }, RESULT))
+    return { ok: true, from }
+}
+
+/** Take it, and it is gone. Null when there is nothing, or it went stale. */
+export async function takeResult () {
+    let rec = null
+    try { rec = await tx('readonly', (s) => s.get(RESULT)) } catch (_) { return null }
+    if (!rec) return null
+    try { await tx('readwrite', (s) => s.delete(RESULT)) } catch (_) { /* best effort */ }
+    return Date.now() - rec.at > MAX_AGE_MS || !rec.results?.transcript ? null : rec
 }
 
 /* The receiving half, here rather than in the page that uses it — so the

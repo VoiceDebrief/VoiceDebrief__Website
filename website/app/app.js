@@ -8,6 +8,7 @@ import { bootEngine } from './engine.js'
 import { createPipeline } from './pipeline.js'
 import { INFOGRAPHIC_MODELS, INFOGRAPHIC_MODEL_DEFAULT } from './infographic.js'
 import { createChat, CHAT_MODELS, CHAT_SUGGESTIONS } from './chat.js'
+import { debugStore } from './debug-store.js'
 
 // Components (ours; the SgComponent base loads from the tools origin inside each).
 import '../components/wa-locale-picker/v0/v0.1/v0.1.4/wa-locale-picker.js'
@@ -53,6 +54,9 @@ const ERROR_COPY = {
     'no-key':          ['Save your OpenRouter key first.', 'The key box is open above — it stays in this browser and goes only to OpenRouter.'],
     'network':         ['OpenRouter could not be reached.', 'Check your connection (and any ad-blocker), then try again — nothing was stored.'],
     'prompt-missing':  ['The summary prompt failed to load.', 'The transcript is unaffected; try again for the summary.'],
+    'no-speech':       ['Nothing was heard in that recording.', 'The model found no speech to write down. Check that it plays, then try again.'],
+    'cancelled':       ['Stopped.', 'What had finished is still on this page. Press Transcribe to run it again.'],
+    'workflow-budget': ['The pass reached its spending ceiling.', 'It stopped rather than spend more than the maximum you were shown.'],
 }
 
 let pendingFile = null
@@ -233,14 +237,16 @@ async function main() {
     redrawBtn.addEventListener('click', async () => {
         if (!engine.hasKey()) { showKeySection(true); return showError('no-key', 'infographic') }
         try { await window.__tool.redrawInfographic({ model: modelSel.value }) } catch (_) { /* surfaced via events */ }
+        updateCost()
     })
     // Resetting the page must also stop the machine (issue 046): without the
     // cancel, a pass kept running headless after "do another voice note" /
     // remove-file — the flow panel showed a completed run whose results the
     // page never displayed.
-    let passActive = false
+    let passActive = false, passNo = 0
     const resetToStart = () => {
         if (passActive) pipeline.cancel()
+        passNo++                // its ending is no longer news about this page
         pendingFile = null
         show()
     }
@@ -282,6 +288,7 @@ async function main() {
     // --- go ---
     async function startPass() {
         if (!pendingFile) return
+        const mine = ++passNo
         const wantInfographic = $('#want-infographic').checked
         $('.working-name').textContent = pendingFile.name
         tCard.hidden = xCard.hidden = sCard.hidden = cost.hidden = true
@@ -295,6 +302,8 @@ async function main() {
                 infographic: wantInfographic, infographicModel: modelSel.value })
         } catch (e) {
             const code = await diagnoseLlmFailure(e)
+            if (mine !== passNo) return
+            passActive = false
             if (code === 'key-invalid') {
                 // A rejected key means the panel has to be on screen to be fixed,
                 // whatever state it was in when the run started.
@@ -321,6 +330,10 @@ async function main() {
         try { await window.__tool.getKeyStatus(); return 'network' }
         catch (ke) { return (ke?.code === 'key-invalid' || ke?.status === 401 || ke?.status === 403) ? 'key-invalid' : 'network' }
     }
+
+    // The line follows the steps, not the artefacts: a step's price is known when
+    // the step is over, which is after its words have arrived.
+    window.addEventListener('wa:workflow:step', () => { if (!$('#results-section').hidden) updateCost() })
 
     // --- streaming reveal, bound to wa:* events ---
     window.addEventListener('wa:ingested',   () => { rail.finish('ingest'); rail.start('transcribe') })
@@ -471,20 +484,50 @@ async function main() {
         $('#infographic-card').hidden = false
     }
 
+    /* Every step is paid for, and so is every question and redraw. This line used
+       to ask the engine, which only ever saw the transcription: a run that drew an
+       infographic was shown at about a twentieth of what it cost. */
     function updateCost() {
-        const c = window.__tool.getCostSummary?.()
-        Promise.resolve(c).then(sum => {
-            if (!sum) return
-            const item = (sum.perItem || []).slice(-1)[0]
-            cost.update({ passUsd: item ? item.usd : undefined, sessionUsd: sum.sessionUsd, fmt: fmtGbp })
-        }).catch(() => {})
+        cost.update({ passUsd: pipeline.spentUsd() ?? 0, sessionUsd: debugStore.spentUsd(), fmt: fmtGbp })
     }
 
     function showError(code, stage, message) {
         const [title, body] = ERROR_COPY[code] || ['Something failed on the model side.', 'Nothing was stored — try again. (' + (message || code) + ')']
         $('.error-title').textContent = title
         $('.error-body').textContent = body
-        show('#error-section', ...(pendingFile ? ['#file-section'] : []))
+        // Whatever a stopped or failed run had finished stays: it has been paid for.
+        show('#error-section', ...(pendingFile ? ['#file-section'] : []), ...(pipeline.results()?.transcript ? ['#results-section'] : []))
+    }
+
+    /* A run finished on the home page, one click ago (issue 052). Picked up here,
+       after the engine, because the chat, the redraw and the edits all act on it.
+       Announced like a handed-over file, and the recording comes too, so running
+       it again with other options does not mean finding it again. */
+    const { takeResult } = await import('../shared/handoff.js')
+    const carried = await takeResult().catch(() => null)
+    if (carried && !pendingFile) {
+        if (carried.demo) showDemoBanner()
+        show('#results-section')
+        const say = (key, en) => { const el = document.createElement(key === 'core.carriedAgain' ? 'button' : 'span')
+            el.dataset.i18n = key; el.textContent = tOr(key, en); return el }
+        const note = document.createElement('p')
+        note.className = 'handoff-note'
+        note.append(say('core.carried', 'This is the run you finished on the home page.'))
+        if (carried.file) {
+            const again = say('core.carriedAgain', 'Run it again with other options')
+            again.type = 'button'
+            again.addEventListener('click', () => {
+                wantTranslate.checked = !!carried.options.translate
+                wantInfog.checked = !!carried.options.infographic
+                takeFile(carried.file); updateQuote()
+            })
+            note.append(' ', again)
+        }
+        $('#results-section').prepend(note)
+        // Gone with the run it describes.
+        window.addEventListener('wa:pass:started', () => note.remove(), { once: true })
+        $('#again').addEventListener('click', () => note.remove(), { once: true })
+        pipeline.adopt(carried)
     }
 }
 

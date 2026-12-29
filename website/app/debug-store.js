@@ -109,6 +109,17 @@ function getExchanges(params = {}) {
     return list.slice(-limit).map(e => ({ ...e }))
 }
 
+/** The requests behind a pass that was carried here from another page. Numbered
+    afresh, so a later one can never be mistaken for the one it follows. */
+function adopt(list) {
+    for (const x of Array.isArray(list) ? list.slice(-MAX_ENTRIES) : []) entries.push({ ...x, id: ++seq })
+    if (entries.length > MAX_ENTRIES) entries.splice(0, entries.length - MAX_ENTRIES)
+    notify('wa:debug:exchange', { adopted: true })
+}
+
+/** Everything asked of a model on this page, chat and redraws included, in USD. */
+const spentUsd = () => entries.reduce((n, e) => n + (e.response?.costUsd ?? e.costUsd ?? 0), 0)
+
 function clearExchanges() {
     entries.length = 0
     notify('wa:debug:cleared', {})
@@ -179,7 +190,7 @@ function applyTranscribeOverride(req) {
 
 export const debugStore = {
     bindEmit, record, update, recordEngineExchange,
-    getExchanges, clearExchanges,
+    getExchanges, clearExchanges, adopt, spentUsd,
     getPrompt, getPromptOverride: getOverride, getPrompts, setPrompt, resetPrompt, setPromptDefault,
     applyTranscribeOverride,
 }

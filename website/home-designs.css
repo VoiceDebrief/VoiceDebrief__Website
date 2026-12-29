@@ -22,13 +22,17 @@
 /* A browser gives custom elements no height until their script has run. Holding
    their space open is what stops the page jumping as it loads. */
 :is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) wa-site-nav:not(:defined){display:block;height:75px;background:var(--vd-desk)}
-:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) vd-workflow:not(:defined){display:block;min-height:430px}
+:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) vd-workflow:not(:defined){display:block;min-height:466px}
+[data-vd-theme="reply"] vd-workflow:not(:defined){min-height:383px}
+@media (min-width:861px){[data-vd-theme="copies"] vd-workflow:not(:defined){min-height:330px}}
 @media (min-width:1001px){
-  [data-vd-theme="copies"] vd-workflow:not(:defined){min-height:273px}
-  [data-vd-theme="reply"] vd-workflow:not(:defined){min-height:367px}
+  [data-vd-theme="markedup"] vd-workflow:not(:defined){min-height:490px}
+  [data-vd-theme="copies"] vd-workflow:not(:defined){min-height:310px}
+  [data-vd-theme="reply"] vd-workflow:not(:defined){min-height:413px}
 }
-@media (min-width:861px) and (max-width:1000px){:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) wa-site-nav:not(:defined){height:124px}}
-@media (max-width:620px){:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) vd-workflow:not(:defined){min-height:574px}}
+@media (max-width:620px){:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) vd-workflow:not(:defined){min-height:440px}}
+@media (max-width:440px){:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) vd-workflow:not(:defined){min-height:512px}}
+@media (max-width:400px){:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) vd-workflow:not(:defined){min-height:530px}}
 
 :is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) h1,
 :is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) h2{font-weight:800}
@@ -40,13 +44,28 @@
 :is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .wrap{max-width:none;padding-inline:0}
 @media (max-width:620px){
   :is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]){--gut:20px}
-  /* On a phone the floating chat button covers the end of the recording
-     statement, the one paragraph that has to be readable before anyone presses
-     anything. So it waits at the foot of the page, and floats again as soon as
-     the chat is open. */
-  :is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) body{position:relative}
-  :is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .chat-window-wrapper:has(> .chat-window[style*="display: none"]){position:absolute}
-  :is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) footer{padding-bottom:104px}
+}
+
+/* The chat button until the chat has been asked for: the package's button in
+   every respect but the 440 KB behind it. On a phone it lay across the end of
+   the recording statement, the one paragraph that has to be readable before
+   anyone presses anything, so there the menu and the footer open the chat. */
+:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .vd-chat{position:fixed;right:16px;bottom:16px;z-index:9998;display:grid;place-items:center;width:60px;height:60px;padding:0;
+  border:0;border-radius:50%;background:var(--chat--toggle--background);cursor:pointer;
+  box-shadow:0 4px 14px var(--vd-sh),0 1px 4px var(--vd-sh);transition:transform .15s ease,box-shadow .15s ease}
+:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .vd-chat::before{content:"";width:30px;height:30px;background:var(--vd-ai);-webkit-mask:var(--vd-bubble) center/contain no-repeat;mask:var(--vd-bubble) center/contain no-repeat}
+:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .vd-chat:is(:hover,:focus-visible){transform:translateY(-2px);box-shadow:0 8px 22px var(--vd-sh),0 2px 6px var(--vd-sh)}
+:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .vd-chat:focus-visible{outline:3px solid var(--vd-a);outline-offset:3px;border-radius:50%}
+:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .vd-chat[aria-busy="true"]{opacity:.6;cursor:progress}
+:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .vd-chat-note{position:fixed;right:16px;bottom:88px;z-index:9998;max-width:min(320px,100vw - 32px);padding:12px 16px;
+  background:var(--vd-c);color:var(--vd-i);border:1px solid var(--vd-L);border-radius:var(--vd-r-card);box-shadow:0 8px 22px var(--vd-sh);font-size:.95rem}
+/* The window's own bar and letters, in the design's. */
+:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]){--chat--header--background:var(--vd-k);--chat--header--color:var(--vd-ki);--chat--font-family:var(--vd-font)}
+:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) footer [data-trial]{display:inline}
+@media (max-width:620px){
+  :is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .vd-chat{display:none}
+  :is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .vd-chat-note{bottom:16px;left:16px;max-width:none}
+  :is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .chat-window-wrapper:has(> .chat-window[style*="display: none"]){display:none}
 }
 :is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .eyebrow{letter-spacing:0;text-transform:none}
 
@@ -219,7 +238,8 @@
   [data-vd-theme="markedup"] :is(#sources,#workbench,#cost,#open){padding-block:52px}
   [data-vd-theme="markedup"] .hero h1{padding-top:24px}
   [data-vd-theme="markedup"] vd-workflow::part(body){padding:14px}
-  [data-vd-theme="markedup"] vd-workflow::part(drop){padding:18px 12px}
+  [data-vd-theme="markedup"] vd-workflow::part(drop){padding:0}
+  [data-vd-theme="markedup"] vd-workflow::part(drop-actions){margin-top:0}
   [data-vd-theme="markedup"] .pipe-row{display:block}
   [data-vd-theme="markedup"] .pipe-arrow{transform:rotate(90deg);width:fit-content;margin:4px 0 4px 18px}
   [data-vd-theme="markedup"] .pipe-out{grid-template-columns:minmax(0,1fr);gap:14px}
@@ -295,6 +315,16 @@
   [data-vd-theme="copies"] vd-workflow::part(head),[data-vd-theme="copies"] vd-workflow::part(stamp){grid-column:1/-1}
   [data-vd-theme="copies"] vd-workflow::part(routing),[data-vd-theme="copies"] vd-workflow::part(caveat){margin:20px 22px 22px 0;padding:16px 20px}
   [data-vd-theme="copies"] vd-workflow::part(caveat){align-self:start;border:1px solid var(--vd-wl)}
+  /* Finished: the words on the left, and on the right what can be done with
+     them, over the caveat. */
+  [data-vd-theme="copies"] vd-workflow[state="results"]{--acts:0px;--acts-line:0px}
+  [data-vd-theme="copies"] vd-workflow[state="results"]::part(panel){grid-template-rows:auto auto auto auto 1fr}
+  [data-vd-theme="copies"] vd-workflow[state="results"]::part(body){display:contents}
+  [data-vd-theme="copies"] vd-workflow[state="results"]::part(problem){grid-column:1/-1;margin:0 22px}
+  [data-vd-theme="copies"] vd-workflow[state="results"]::part(main){display:none}
+  [data-vd-theme="copies"] vd-workflow[state="results"]::part(arts){grid-area:4/1/6/2;margin:14px 22px 22px}
+  [data-vd-theme="copies"] vd-workflow[state="results"]::part(after){grid-area:4/2;margin:20px 22px 0 0}
+  [data-vd-theme="copies"] vd-workflow[state="results"]::part(caveat){grid-area:5/2;margin-top:18px}
 }
 
 /* The inventory: a row of slips off the same pad, in the colour of the sheet
@@ -367,9 +397,9 @@
 [data-vd-theme="copies"] footer{margin:0;padding-inline:var(--gut)}
 
 /* The chat button is the accent, and here the accent is the desk. */
-[data-vd-theme="copies"] .chat-window-toggle{--chat--toggle--color:var(--vd-i);--vd-ai:var(--vd-i);
+[data-vd-theme="copies"] :is(.vd-chat,.chat-window-toggle){--chat--toggle--color:var(--vd-i);--vd-ai:var(--vd-i);
   --chat--toggle--background:var(--vd-x2);--chat--toggle--hover--background:var(--vd-x2);--chat--toggle--active--background:var(--vd-x2)}
-[data-vd-theme="copies"] .chat-window-wrapper .chat-window-toggle:focus-visible{outline-color:var(--vd-ki)}
+[data-vd-theme="copies"] :is(.vd-chat,.chat-window-wrapper .chat-window-toggle):focus-visible{outline-color:var(--vd-ki)}
 
 /* The line at the foot of the yellow sheet takes two rows. On a narrower sheet
    so does the white one's. */
@@ -392,7 +422,8 @@
   [data-vd-theme="copies"] .hero h1{padding:24px 0 16px}
   [data-vd-theme="copies"] vd-workflow::part(head){margin:0 16px}
   [data-vd-theme="copies"] vd-workflow::part(body){padding:14px 16px 16px}
-  [data-vd-theme="copies"] vd-workflow::part(drop){padding:18px 12px}
+  [data-vd-theme="copies"] vd-workflow::part(drop){padding:0}
+  [data-vd-theme="copies"] vd-workflow::part(drop-actions){margin-top:0}
   /* No room to fan them, so the sheets lie one on the next. */
   [data-vd-theme="copies"] .example{display:block;padding:26px 0 0}
   [data-vd-theme="copies"] :is(.ex-said,.ex-written,.ex-drawn){min-height:0;padding:34px 18px 44px;font-size:1.06rem}
@@ -535,8 +566,8 @@
 @media (max-width:620px){
   [data-vd-theme="reply"] .hero{padding-top:22px}
   [data-vd-theme="reply"] .hero vd-workflow{margin-top:16px}
-  [data-vd-theme="reply"] vd-workflow::part(drop){display:block;text-align:center;padding:16px 12px}
-  [data-vd-theme="reply"] vd-workflow::part(drop-actions){margin-top:14px}
+  [data-vd-theme="reply"] vd-workflow::part(drop){display:block;text-align:center;padding:0}
+  [data-vd-theme="reply"] vd-workflow::part(drop-actions){margin-top:0}
   [data-vd-theme="reply"] .example{grid-template-columns:minmax(0,1fr) 62%}
   [data-vd-theme="reply"] .pipe-row{display:block}
   [data-vd-theme="reply"] .pipe-arrow{transform:rotate(90deg);width:fit-content;margin:2px 0 2px 20px}

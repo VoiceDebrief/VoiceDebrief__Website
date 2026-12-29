@@ -73,9 +73,10 @@ for (const [path, marker] of [['/', 'Getting the audio'], ['/app/', 'wa-drop-zon
 // 1b. One real URL per locale (issue 056). A translated page that 404s is worse
 //     than no translation: it is a link we published that does not work. The
 //     marker is the page's own lang attribute, so a generator that wrote four
-//     copies of the same page is caught too, not just a missing file.
-for (const [path, marker] of [['/app/en-gb/', 'lang="en-GB"'], ['/app/en-us/', 'lang="en-US"'],
-                              ['/app/pt-pt/', 'lang="pt-PT"'], ['/app/pt-br/', 'lang="pt-BR"']]) {
+//     copies of the same page is caught too, not just a missing file. The whole
+//     tag, because `hreflang="pt-PT"` is on every one of them.
+for (const [path, marker] of [['/app/en-gb/', '<html lang="en-GB"'], ['/app/en-us/', '<html lang="en-US"'],
+                              ['/app/pt-pt/', '<html lang="pt-PT"'], ['/app/pt-br/', '<html lang="pt-BR"']]) {
     const r = await get(path)
     check(`GET ${path} → 200 + correct lang`, r.ok && r.text.includes(marker), `status ${r.status}`)
 }
@@ -103,14 +104,15 @@ for (const ref of stamped) {
 // 4. The app's runtime fetches: prompts, samples, manifest.
 for (const path of ['/app/manifest.json', '/versions/versions.json',
                     '/llms.txt', '/sitemap.xml', '/robots.txt',
-                    '/components/wa-site-nav/v0/v0.1/v0.1.14/wa-site-nav.js',
-                    '/components/vd-workflow/v0/v0.1/v0.1.3/vd-workflow.js',
+                    '/components/wa-site-nav/v0/v0.1/v0.1.15/wa-site-nav.js',
+                    '/components/vd-workflow/v0/v0.1/v0.1.4/vd-workflow.js',
                     '/vd-tokens.css', '/vd-theme.js', '/home.js', '/home-designs.css',
                     '/fonts/atkinson-hyperlegible-next.woff2', '/fonts/archivo.woff2', '/fonts/gabarito.woff2',
                     '/tools/text-to-speech/tts-tool.js', '/tools/text-to-speech/manifest.json',
                     '/tools/extract-audio/extract-tool.js', '/tools/extract-audio/extract-page.js',
                     '/tools/extract-audio/manifest.json', '/tools/extract-audio/skills/SKILL__api.md',
-                    '/shared/handoff.js',
+                    '/shared/handoff.js', '/shared/save-files.js', '/shared/vd-chat.js',
+                    '/favicon.ico', '/apple-touch-icon.png', '/share.png',
                     '/tools/text-to-speech/skills/SKILL__api.md',
                     '/tools/text-to-speech/skills/SKILL__human.md',
                     '/tools/transcribe-media/transcribe-tool.js', '/tools/transcribe-media/transcribe-page.js',

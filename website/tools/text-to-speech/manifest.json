@@ -2,9 +2,9 @@
   "id": "text-to-speech",
   "name": "Text to speech",
   "slug": "text-to-speech",
-  "description": "Turn any text into a spoken WAV in the browser with a BYOK OpenRouter key. Six voices, streamed pcm16 wrapped to WAV in-page, real cost read back from the generation id. No backend.",
+  "description": "Turn any text into a spoken WAV from the browser with a BYOK OpenRouter key. Six voices, one request to OpenRouter’s speech endpoint, real cost read back from the generation id. No backend.",
   "icon": "🎙",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "beta",
   "category": "media",
   "keywords": [
@@ -21,16 +21,16 @@
     "engine-origin": "https://dev.tools.sgraph.ai",
     "core": [
       {
-        "module": "sg-tts-openrouter",
-        "path": "/core/sg-tts-openrouter/v0/v0.1/v0.1.0/sg-tts-openrouter.js",
-        "loaded": "on first synthesis — a visitor who only reads the page fetches none of it"
-      },
-      {
         "module": "sg-tool-api",
         "path": "/core/sg-tool-api/v0/v0.1/v0.1.0/sg-tool-api.js",
         "loaded": "on page load, to UPGRADE the API that is already published; if this origin is blocked or slow the local implementation serves every action unchanged"
       }
-    ]
+    ],
+    "openrouter": {
+      "endpoint": "POST https://openrouter.ai/api/v1/audio/speech",
+      "model": "google/gemini-3.8-flash-tts",
+      "replaces": "openai/gpt-audio, switched off on 20 January 2027"
+    }
   },
   "api": {
     "published_as": "window.__tool (assigned during module evaluation — no network wait, no lazy init)",
@@ -41,8 +41,8 @@
         "async": true,
         "params": {
           "text": "string (required)",
-          "voice": "one of getVoices().voices",
-          "model": "openrouter audio model",
+          "voice": "one of getVoices().voices. The names used before 0.2.0 (onyx, echo, alloy, fable, nova, shimmer) still work and get the voice that replaced them",
+          "model": "an OpenRouter speech model; openai/gpt-audio is read as the default",
           "apiKey": "optional; falls back to the stored key"
         },
         "returns": "{ base64, mime, bytes, durationMs, generationId, costUsd, voice, model, tookMs }"
@@ -95,8 +95,8 @@
       "no-key",
       "bad-voice",
       "tts-http",
-      "tts-no-audio",
-      "tts-no-stream"
+      "tts-network",
+      "tts-no-audio"
     ],
     "status_probe": "window.__toolStatus — { ready, mode: 'local'|'sg-tool-api', methods, engine: { origin, loaded, error } }; always present"
   },

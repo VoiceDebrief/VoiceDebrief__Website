@@ -57,5 +57,23 @@ What differs from the scope above, and why:
 - **No QA-to-docs journeys of their own.** The guide's screenshots stay in Signal.
   The candidates are measured in `tests/integration/home-workflow.test.mjs`.
 
+## 29 Dec 2026, later — the three become full versions of the redesign plan
+
+Decided the same day, after seeing them live: Signal stays as it is, repairs
+aside, and each of the three carries the whole plan that came out of the audit of
+the site. So the trial is no longer between layouts of the same words. It is
+between today's page and three complete proposals, and a preference can no longer
+be put down to the layout alone.
+
+In three steps, each on the QA estate before anything goes further:
+
+1. **Done:** the top menu, the tool and what happens to a result; and the repairs,
+   which reach Signal too.
+2. The home page: a headline for each design and the plan's sections.
+3. The other pages: the shared heading and footer, and what the audit found on each.
+
+Claims that need evidence ("~£0.003", "about two minutes") keep their wording in
+every design until somebody has the evidence.
+
 Still open: put them in front of people, pick one, then delete the others. The
 comment above the design blocks in `website/vd-tokens.css` lists where they live.

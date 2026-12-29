@@ -11,12 +11,16 @@
 <meta property="og:title" content="Text to speech — text in, a spoken file out">
 <meta property="og:description" content="Paste text, pick a voice, download the .wav. Runs in your browser on your own OpenRouter key, and publishes a JS API agents can drive.">
 <meta property="og:url" content="https://voicedebrief.ai/tools/text-to-speech/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://voicedebrief.ai/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="VoiceDebrief. Drop a voice note or an audio file. Get the debrief.">
+<meta name="twitter:card" content="summary_large_image">
 <!-- Same allowlist as the app (issue 037): the engine origin for the module,
      OpenRouter for the one call that costs money, and nothing else. The audio
      never leaves the page, so media-src needs only data: and blob:. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://dev.tools.sgraph.ai https://tools.sgraph.ai; connect-src 'self' https://dev.tools.sgraph.ai https://tools.sgraph.ai https://openrouter.ai; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
-<script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.14/wa-site-nav.js"></script>
+<script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.15/wa-site-nav.js"></script>
 <link rel="stylesheet" href="/vd-tokens.css">
 <script src="/vd-theme.js"></script>
 <style>
@@ -33,7 +37,11 @@
   .page-head h1{font-size:1.8rem}
   .page-head p{color:var(--vd-km);margin-top:8px;max-width:62ch}
   main{padding:34px 0 60px;display:flex;flex-direction:column;gap:26px}
-  .card{border:1px solid var(--line);border-radius:var(--radius);padding:20px;background:var(--vd-c)}
+  /* The page is as wide as the screen, and the developers' table scrolls inside
+     it. The other way round, the page grew to 840px on a phone. */
+  main>.wrap{width:100%}
+  .scroll{overflow-x:auto}
+  .card{border:1px solid var(--line);border-radius:var(--radius);padding:20px;background:var(--vd-c);min-width:0;overflow-wrap:break-word}
   .card.alt{background:var(--mist)}
   label{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
         color:var(--muted);display:block;margin-bottom:5px}
@@ -43,7 +51,7 @@
   .row{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px}
   .row>div{flex:1;min-width:190px}
   button{font:inherit;font-weight:700;font-size:.95rem;padding:12px 20px;border:0;border-radius:10px;
-         background:var(--green);color:var(--vd-ai);cursor:pointer;margin-top:16px}
+         background:var(--vd-a);color:var(--vd-ai);cursor:pointer;margin-top:16px}
   button:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
   .status{margin-top:12px;font-size:.9rem;color:var(--muted);min-height:1.3em}
   .status.err{color:var(--vd-e)}
@@ -91,15 +99,15 @@
       <label for="text">The text to read</label>
       <textarea id="text" spellcheck="true" placeholder="Paste or type anything. Punctuation and sentence length are how you steer the pacing — a short lead-in, then the story, reads like the news.">Here is the latest from VoiceDebrief. The tool now has a Tools section, and this is the first thing in it.
 
-Paste any text here and a synthetic voice will read it back. Nothing is uploaded to us, and nothing is stored anywhere: the audio is made in your browser and stays there until you download it.</textarea>
-      <select id="prefill" hidden style="margin-top:10px"></select>
+Paste any text here and a synthetic voice will read it back. When you press the button the text goes to OpenRouter, and the audio comes back to this browser. We keep neither.</textarea>
+      <select id="prefill" aria-label="Start from a published update" hidden style="margin-top:10px"></select>
       <div class="row">
         <div><label for="voice">Voice</label><select id="voice"></select></div>
         <div><label for="name">File name</label><input id="name" placeholder="speech" value="speech"></div>
         <div><label for="key">Your OpenRouter key</label><input id="key" type="password" placeholder="sk-or-v1-…"></div>
       </div>
       <button id="go">Generate the audio</button>
-      <p class="status" id="status"></p>
+      <p class="status" id="status" role="status"></p>
       <div id="out" hidden>
         <audio id="audio" controls></audio>
         <a id="dl" download>⬇ Download the .wav</a>
@@ -109,23 +117,20 @@ Paste any text here and a synthetic voice will read it back. Nothing is uploaded
 
     <section class="card alt">
       <h2>What actually happens</h2>
-      <p class="sub">The whole workflow, with nothing hidden — it is four steps and one HTTPS call.</p>
+      <p class="sub">The whole workflow, with nothing hidden: three steps, and one request that costs money.</p>
       <ol class="flow">
         <li><b>Your text stays here</b> until you press the button. Nothing is sent while you type.</li>
-        <li><b>The module loads on first use</b> — <code>core/sg-tts-openrouter</code> from
-          <code>dev.tools.sgraph.ai</code>, the same origin the transcription app imports its engine
-          from. A visitor who only reads this page fetches none of it.</li>
-        <li><b>One call to OpenRouter</b> with your key, the chosen voice and the model
-          <code>openai/gpt-audio</code>. Audio output must stream, and the only streamable format is
-          16-bit PCM at 24 kHz, so the module wraps the stream into a WAV in the page.</li>
+        <li><b>One request to OpenRouter</b> with your text, your key, the chosen voice and the model
+          <code>google/gemini-3.8-flash-tts</code>. OpenRouter passes the text to the model’s provider
+          and sends back a finished <code>.wav</code>.</li>
         <li><b>The cost is read back</b>, not guessed: the response carries a generation id, and the
           tool asks OpenRouter what that generation actually cost.</li>
       </ol>
       <p class="note" style="margin-top:14px"><b>Whose money, whose data.</b> The key is yours
         (<code>sk-or-v1-…</code>), kept in this browser under the same name the transcription app
-        uses, sent only to OpenRouter, and billed to you — a short read costs a fraction of a penny.
-        There is no backend here to store anything on. A long script may need splitting: audio
-        models cap the length of a single call.</p>
+        uses, sent only to OpenRouter, and billed to you — a short read costs about a penny.
+        There is no backend here to store anything on. A long script needs splitting: one request
+        makes about ten minutes of audio at most.</p>
     </section>
 
     <section class="card">
@@ -144,7 +149,7 @@ Paste any text here and a synthetic voice will read it back. Nothing is uploaded
         side, and <code>window.__toolStatus</code> tells you anyway:
         <code>{ ready, mode: 'local' | 'sg-tool-api', engine: { loaded, error } }</code>. It always
         exists and is never a <code>console.warn</code> you have to have been listening for.</p>
-      <table>
+      <div class="scroll" tabindex="0" role="region" aria-label="The seven actions"><table>
         <thead><tr><th>Action</th><th>params</th><th>returns</th></tr></thead>
         <tbody>
           <tr><td><code>synthesize</code></td><td><code>{ text, voice?, model?, apiKey? }</code></td>
@@ -156,15 +161,15 @@ Paste any text here and a synthetic voice will read it back. Nothing is uploaded
           <tr><td><code>saveLastAudio</code></td><td><code>{ filename? }</code></td><td>triggers a real download — Playwright can capture it</td></tr>
           <tr><td><code>newsScriptFor</code></td><td><code>{ post }</code></td><td><code>{ script }</code> — the news-read draft from an updates.json post</td></tr>
         </tbody>
-      </table>
-      <pre><code>// Playwright: text in, .wav on disk, no UI involved.
+      </table></div>
+      <pre tabindex="0" role="region" aria-label="Example script"><code>// Playwright: text in, .wav on disk, no UI involved.
 await page.goto('https://voicedebrief.ai/tools/text-to-speech/')
 await page.waitForFunction(() =&gt; window.__tool)        // present before load completes
 console.log(await page.evaluate(() =&gt; window.__toolStatus))   // mode, and why, if you care
 await page.evaluate(k =&gt; window.__tool.setApiKey({ apiKey: k }), process.env.OPENROUTER_KEY)
 
 const r = await page.evaluate(() =&gt; window.__tool.synthesize({
-  text: 'Here is the latest from VoiceDebrief…', voice: 'onyx' }))
+  text: 'Here is the latest from VoiceDebrief…', voice: 'Charon' }))
 
 console.log(r.durationMs, r.costUsd)                  // what it made, what it cost
 await writeFile('memo.wav', Buffer.from(r.base64, 'base64'))</code></pre>

@@ -160,7 +160,7 @@ const resolveModel = (step, options) =>
    does the work and returns { costUsd? }. `emit` gets the wa:workflow:* stream;
    the trace is the provenance record (which steps ran, what each cost, which
    path was taken) and is returned alongside being emitted live. */
-export async function runWorkflow(def, { options = {}, executors, emit = () => {} }) {
+export async function runWorkflow(def, { options = {}, executors, emit = () => {}, stopped = () => false }) {
     const byId = Object.fromEntries(def.steps.map(s => [s.id, s]))
     /* What the run has DISCOVERED so far. Executors return { facts } and it is
        merged here; `when: "facts.x"` transitions read it. It starts empty, which
@@ -192,6 +192,18 @@ export async function runWorkflow(def, { options = {}, executors, emit = () => {
             const step = byId[id]
             const t = tstep(id)
 
+            /* Stop means stop. It used to reach the transcription alone, so a run
+               stopped while its debrief was being written went on to draw an
+               infographic, the dearest step there is. What has already been sent
+               cannot be called back, but nothing more goes. */
+            if (stopped()) {
+                for (const s of trace.steps) if (s.status === 'pending') { s.status = 'skipped'; s.skippedBecause = 'stopped before it ran' }
+                trace.stopped = true
+                trace.status = 'failed'
+                tell(id); emit('wa:workflow:complete', { trace })
+                throw Object.assign(new Error('Stopped'), { code: 'cancelled' })
+            }
+
             // The entry gate: a run that has already overrun cannot keep spending.
             if (trace.spentUsd + step.budget.usd > quote + 1e-9) {
                 t.status = 'blocked'
@@ -215,6 +227,8 @@ export async function runWorkflow(def, { options = {}, executors, emit = () => {
             } catch (e) {
                 t.ms = Date.now() - t.startedAt
                 t.error = e.code || e.message || 'error'
+                // An answer that could not be used was still paid for.
+                if (e?.costUsd) { t.costUsd = e.costUsd; trace.spentUsd += e.costUsd }
                 /* A step that degrades may still have something to say about
                    what happens next. classify attaches { needsTranslation: true }
                    to its failure precisely so that losing the metadata cannot

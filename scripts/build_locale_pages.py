@@ -33,6 +33,7 @@ import argparse, json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE_DEFAULT = os.path.join(ROOT, 'website')
 PROD = 'https://voicedebrief.ai'
+HTML_LANG = re.compile(r'(<html\b[^>]*?\slang=")[^"]*"')
 
 
 def bcp47(name):
@@ -64,6 +65,9 @@ def build(out_dir, check_only=False):
     with open(src, encoding='utf-8') as f:
         page = f.read()
 
+    if not HTML_LANG.search(page):
+        problems.append('website/app/index.html must open with <html lang="…"> — the locale pages '
+                        'rewrite it, and a page that announces the wrong language is read out in it')
     if '<base href="./">' not in page:
         problems.append('website/app/index.html must declare <base href="./"> — the locale pages '
                         'rewrite it to ../, and without a pinned base a language switch breaks '
@@ -107,11 +111,15 @@ def build(out_dir, check_only=False):
 
     for name, meta in sorted(locales.items()):
         html = page
-        html = html.replace('<html lang="en-gb">', f'<html lang="{bcp47(name)}">', 1)
+        # The tag carries other attributes too. Matching the whole of it meant that
+        # adding one left every translated page announcing itself as English.
+        html = HTML_LANG.sub(rf'\g<1>{bcp47(name)}"', html, count=1)
         # One level deeper, so the same relative references resolve to /app/.
         html = html.replace('<base href="./">', '<base href="../">', 1)
         html = re.sub(r'<link rel="canonical" href="[^"]*">',
                       f'<link rel="canonical" href="{PROD}/app/{name}/">', html, count=1)
+        html = html.replace(f'<meta property="og:url" content="{PROD}/app/">',
+                            f'<meta property="og:url" content="{PROD}/app/{name}/">', 1)
         html = html.replace('</head>', alts + '\n</head>', 1)
         # A generated page must say so — someone will open it and try to edit it.
         html = html.replace('<!DOCTYPE html>',

@@ -45,7 +45,7 @@ an earlier build where the whole API really did wait on the engine origin.)
 | Action | params | returns |
 |---|---|---|
 | `synthesize` | `{ text, voice?, model?, apiKey? }` | `{ base64, mime, bytes, durationMs, generationId, costUsd, voice, model, tookMs }` |
-| `getVoices` | `{}` | `{ voices: [onyx, echo, alloy, fable, nova, shimmer], default, model }` |
+| `getVoices` | `{}` | `{ voices: [Charon, Orus, Kore, Puck, Aoede, Achernar], default, model }` |
 | `setApiKey` | `{ apiKey }` | `{ saved }` — stored in this browser only (`sg-openrouter-mgmt-key`) |
 | `hasApiKey` | `{}` | `{ present }` |
 | `getLastAudio` | `{}` | the last result (base64 included), or `null` |
@@ -54,8 +54,14 @@ an earlier build where the whole API really did wait on the engine origin.)
 
 Events: `tts:done` (the result, minus the base64).
 
-Typed errors: `no-text`, `no-key`, `bad-voice`, plus the module's own
-`tts-http` (provider refused — message included), `tts-no-audio`, `tts-no-stream`.
+Typed errors: `no-text`, `no-key`, `bad-voice`, `tts-http` (OpenRouter refused —
+its message and `status` are included), `tts-network`, `tts-no-audio`.
+
+**The voices changed in 0.2.0.** `openai/gpt-audio` is switched off on 20 January
+2027, so the tool now uses `google/gemini-3.8-flash-tts`, which has voices of its
+own. A script that asks for an old name still works and gets the voice that took
+its place: onyx → Charon, echo → Orus, alloy → Kore, fable → Puck, nova → Aoede,
+shimmer → Achernar. The result's `voice` and `model` say what was used.
 
 ## Playwright
 
@@ -66,7 +72,7 @@ console.log(await page.evaluate(() => window.__toolStatus))   // mode, and why
 await page.evaluate(k => window.__tool.setApiKey({ apiKey: k }), process.env.OPENROUTER_KEY)
 
 const r = await page.evaluate(() => window.__tool.synthesize({
-    text: 'Here is the latest from VoiceDebrief…', voice: 'onyx',
+    text: 'Here is the latest from VoiceDebrief…', voice: 'Charon',
 }))
 await writeFile('memo.wav', Buffer.from(r.base64, 'base64'))
 console.log(r.durationMs, r.costUsd)   // what it made, what it actually cost
@@ -79,14 +85,14 @@ console.log(r.durationMs, r.costUsd)   // what it made, what it actually cost
 - `costUsd` is read back from the generation id after the call. It is `null`
   when OpenRouter has not finished accounting — a missing number, never a
   guessed one.
-- Audio models cap the length of a single call. Split long scripts into
-  paragraphs, synthesize each, and join the PCM (strip each WAV's 44-byte
-  header, concatenate, re-wrap) — the module exports `pcm16ToWav` for that.
+- One call makes about ten minutes of audio at most (OpenRouter stops at 32 MiB).
+  Split long scripts into paragraphs, synthesize each, and join the sound: take
+  what follows each WAV's `data` header, concatenate, and write one new header.
 - Output is WAV, 24 kHz mono 16-bit — roughly 2.9 MB per minute. Convert
   outside the browser if you need MP3 or Opus.
 
 ## Testing without spending anything
 
 `window.__ttsSynthesize = async (text, opts) => ({ blob, durationMs, generationId })`
-replaces the real call — the same seam the module itself offers through
-`fetchImpl`. The estate's own browser tests use it: no key, no network, no cost.
+replaces the real call. The estate's own browser tests use it: no key, no
+network, no cost.
