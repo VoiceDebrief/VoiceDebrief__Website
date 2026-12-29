@@ -16,7 +16,7 @@ the Updates page is the story. One entry per tag, newest first, grounded in
 
 ---
 
-## Unreleased (next tag)
+## [v0.1.34](https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/compare/v0.1.33...v0.1.34) — 29 Dec 2026
 
 - **Three candidate designs for the home page, chosen from the header** (issue
   052). The header's colour button is now a design button. Its menu lists Signal,
