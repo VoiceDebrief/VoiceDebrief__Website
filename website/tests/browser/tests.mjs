@@ -284,6 +284,26 @@ QUnit.module('wa-site-nav — real custom-element upgrade', () => {
         window.__vdTheme.set(saved || 'signal')
     })
 
+    /* Some browsers refuse localStorage outright: cookies blocked, a sandboxed
+       frame. The choice cannot be remembered there, but it was made, and the
+       button has to name the design that is on screen. */
+    QUnit.test('a browser that will not store the choice still names it (v0.1.14)', assert => {
+        if (!window.__vdTheme) return assert.ok(true, 'no theme script on this harness')
+        const saved = window.__vdTheme.get()
+        const el = document.createElement('wa-site-nav')
+        document.getElementById('qunit-fixture').appendChild(el)
+        const { getItem, setItem } = Storage.prototype
+        Storage.prototype.getItem = Storage.prototype.setItem = () => { throw new DOMException('blocked', 'SecurityError') }
+        try {
+            window.__vdTheme.set('copies')
+            assert.strictEqual(document.documentElement.getAttribute('data-vd-theme'), 'copies', 'the design is applied')
+            assert.strictEqual(el.shadowRoot.querySelector('[data-scheme-toggle]').getAttribute('aria-label'), 'Design: Three copies')
+        } finally {
+            Object.assign(Storage.prototype, { getItem, setItem })
+            window.__vdTheme.set(saved)
+        }
+    })
+
     /* BETA is a standing statement about the product, so it cannot depend on a
        page remembering to ask for it. v0.1.7 put it on the app page alone while
        the home page made the same claim in hero copy that scrolls away. */

@@ -30,6 +30,8 @@ the Updates page is the story. One entry per tag, newest first, grounded in
   are not deleted, and anybody who had already chosen one keeps it.
 - Every page: no more sideways scrolling in windows about 860 to 1,010 pixels
   wide. The closed Engineering menu was hanging over the right-hand edge.
+- Every page: in a browser that refuses to store the choice, the header button now
+  names the design on screen. It used to go on saying Signal.
 - Internal: the v0.1.33 release record written — `content/versions/v0.1.33.md`
   was missing, blocking dev from deploying.
 

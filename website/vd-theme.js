@@ -50,11 +50,16 @@
         ember:     { label: 'Ember',        note: 'Dark, amber',                 offered: false },
     }
 
+    // What was chosen on this page. Only needed by a browser that refuses to
+    // store it: without this the page changed and the menu went on naming the
+    // old design.
+    var picked = DEFAULT
+
     function stored() {
         try {
             var v = localStorage.getItem(KEY)
             return Object.prototype.hasOwnProperty.call(SCHEMES, v) ? v : DEFAULT
-        } catch (e) { return DEFAULT }        // private browsing: no memory, still a colour
+        } catch (e) { return picked }         // storage blocked: no memory, still a colour
     }
 
     function apply(name) {
@@ -78,6 +83,7 @@
         },
         set: function (name) {
             if (!Object.prototype.hasOwnProperty.call(SCHEMES, name)) return stored()
+            picked = name
             try { localStorage.setItem(KEY, name) } catch (e) { /* unremembered, still applied */ }
             apply(name)
             window.dispatchEvent(new CustomEvent('vd:theme-changed', { detail: { scheme: name } }))
