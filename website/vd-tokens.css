@@ -43,6 +43,7 @@
    --vd-f   faint (eyebrows)         --vd-off inert control fill
    --vd-sh  shadow                   --vd-offi ink on inert fill
    --vd-pz  phone bezel              --vd-ps  phone status bar
+   --vd-sw  its dot in the header menu (any CSS background)
 
    Contrast (stated by the design pack): --vd-i, --vd-t and --vd-at meet 4.5:1
    on --vd-p in all five schemes; --vd-ai meets 4.5:1 on --vd-a. --vd-m is for
@@ -69,6 +70,7 @@
   --vd-k:#12283C; --vd-k2:#1B3A55;
   --vd-scrim:rgba(11,27,43,.62);
   --vd-ki:#F2F6FA; --vd-km:#A9BDD2; --vd-kl:rgba(255,255,255,.12);
+  --vd-sw:var(--vd-a);
 }
 
 [data-vd-theme="night"] {
@@ -83,6 +85,7 @@
   --vd-k:#050D16; --vd-k2:#12202E;
   --vd-ki:#F2F6FA; --vd-km:#8CA2B8; --vd-kl:rgba(255,255,255,.10);
   --vd-scrim:rgba(0,0,0,.70);
+  --vd-sw:var(--vd-a);
 }
 
 [data-vd-theme="paper"] {
@@ -96,6 +99,7 @@
   --vd-k:#2E2619; --vd-k2:#3B3125;
   --vd-ki:#FBF7F0; --vd-km:#C3B49B; --vd-kl:rgba(255,255,255,.13);
   --vd-scrim:rgba(33,28,21,.62);
+  --vd-sw:var(--vd-a);
 }
 
 [data-vd-theme="blueprint"] {
@@ -109,6 +113,7 @@
   --vd-k:#101318; --vd-k2:#1D222B;
   --vd-ki:#FFFFFF; --vd-km:#A8B0BE; --vd-kl:rgba(255,255,255,.14);
   --vd-scrim:rgba(16,19,24,.62);
+  --vd-sw:var(--vd-a);
 }
 
 [data-vd-theme="ember"] {
@@ -123,13 +128,15 @@
   --vd-k:#100D0A; --vd-k2:#2A241C;
   --vd-ki:#F7F1E7; --vd-km:#A99A85; --vd-kl:rgba(255,255,255,.10);
   --vd-scrim:rgba(0,0,0,.70);
+  --vd-sw:var(--vd-a);
 }
 
 
 /* ── Shape and type ──────────────────────────────────────────────────────────
-   Not per-scheme: a scheme changes colour, never layout. Values from the design
-   pack's closing note. 16px is the floor for any input — anything smaller makes
-   iOS zoom the page on focus. */
+   Not per-scheme: a colour scheme changes colour, never layout. Values from the
+   design pack's closing note. 16px is the floor for any input — anything smaller
+   makes iOS zoom the page on focus. The trial designs below are the one
+   exception: a design is a scheme that ALSO redefines every name in this block. */
 
 :root {
   --vd-r-panel:18px;   /* the workflow panel                    */
@@ -138,6 +145,124 @@
   --vd-r-chip:999px;   /* pills                                 */
   --vd-font: system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --vd-font-mono: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --vd-caps:uppercase; /* small labels: how they are set…                  */
+  --vd-track:1;        /* …how much of their letterspacing they keep, 0–1… */
+  --vd-lbl:1;          /* …and how much bigger they are. Capitals carry at
+                          11px; the same word in sentence case does not       */
+}
+
+
+/* ── The design trial (issue 052, 29 Dec 2026) ───────────────────────────────
+   Three candidate designs, chosen from the header menu next to Signal, which
+   stays the default. Each one is a scheme like the five above, so every page
+   follows it in colour and type. The home page also gets a layout of its own,
+   in /home-designs.css.
+
+   Every design must declare the same names, exactly as every scheme must
+   (check_themes.py). Beyond the scheme set, that is all of Shape and type, plus:
+
+     --vd-desk          what the home page and the header sit on
+     --vd-font-btn      the header's own buttons, which keep the browser's face
+                        in Signal
+     --vd-x1/-x2/-x3    the three colours of the worked example: highlighters in
+                        Marked up, sheets of paper in Three copies, messages in
+                        The reply
+
+   WHEN THE TRIAL ENDS: keep the winner's blocks, delete the others here, in
+   vd-theme.js, in app/themes/index.json and in home-designs.css, and delete the
+   fonts nobody uses. 404.html and engineering/eng.css name the designs too. */
+
+/* Self-hosted, because the CSP allows no other origin for a font. A browser
+   fetches one only when a design that uses it is on screen, so Signal pays
+   nothing for these. Unmodified latin files from Fontsource 6.0 (variable), each
+   under the SIL Open Font Licence kept beside it. */
+@font-face { font-family:"Atkinson Hyperlegible Next"; font-weight:200 800; font-display:swap;
+  src:url("/fonts/atkinson-hyperlegible-next.woff2") format("woff2"); }
+@font-face { font-family:"Archivo"; font-weight:100 900; font-stretch:62% 125%; font-display:swap;
+  src:url("/fonts/archivo.woff2") format("woff2"); }
+@font-face { font-family:"Gabarito"; font-weight:400 900; font-display:swap;
+  src:url("/fonts/gabarito.woff2") format("woff2"); }
+
+/* Marked up: the words that matter in a voice note, highlighted. */
+[data-vd-theme="markedup"] {
+  --vd-p:#FFFFFF; --vd-b:#F6F3FB; --vd-c:#FFFFFF; --vd-l:#DDD6EA; --vd-L:#8D80A8;
+  --vd-i:#24123F; --vd-t:#463A5C; --vd-m:#5F5573; --vd-f:#5F5573;
+  --vd-a:#4A22B8; --vd-ai:#FFFFFF; --vd-at:#4A22B8;
+  --vd-tn:#F1ECFC; --vd-tl:#B9A5EC; --vd-ti:#24123F;
+  --vd-wl:#8F6A00; --vd-wb:#FFF8DC; --vd-wi:#5E4600; --vd-ws:#3F2F00;
+  --vd-e:#B3261E; --vd-sh:rgba(36,18,63,.12); --vd-pz:#24123F; --vd-ps:#F6F3FB;
+  --vd-off:#EDE8F6; --vd-offi:#5F5573;
+  --vd-k:#24123F; --vd-k2:#3A2260;
+  --vd-ki:#FFFFFF; --vd-km:#CFC4E6; --vd-kl:rgba(255,255,255,.10);
+  --vd-scrim:rgba(36,18,63,.62);
+  --vd-sw:linear-gradient(90deg,#A9DCFF 0 34%,#FFB3CF 34% 67%,#FFE34D 67%);
+
+  --vd-r-panel:12px; --vd-r-card:10px; --vd-r-ctl:9px; --vd-r-chip:999px;
+  --vd-font:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",Verdana,system-ui,sans-serif;
+  --vd-font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --vd-font-btn:var(--vd-font);
+  --vd-caps:none; --vd-track:0; --vd-lbl:1.36;
+
+  --vd-desk:#FFFFFF; --vd-x1:#A9DCFF; --vd-x2:#FFB3CF; --vd-x3:#FFE34D;
+}
+
+/* Three copies: a carbon-copy pad on a ballpoint-blue desk. */
+[data-vd-theme="copies"] {
+  --vd-p:#FFFFFF; --vd-b:#F3F5FF; --vd-c:#FFFFFF; --vd-l:#C9D0F2; --vd-L:#7F8CD8;
+  --vd-i:#1B2A94; --vd-t:#2F3B8F; --vd-m:#4A56A3; --vd-f:#4A56A3;
+  --vd-a:#2338C4; --vd-ai:#FFFFFF; --vd-at:#2338C4;
+  --vd-tn:#FFF4CC; --vd-tl:#E3C547; --vd-ti:#1B2A94;
+  --vd-wl:#8F6A00; --vd-wb:#FFF8DC; --vd-wi:#5E4600; --vd-ws:#3F2F00;
+  --vd-e:#B3261E; --vd-sh:rgba(8,14,70,.34); --vd-pz:#1B2A94; --vd-ps:#F3F5FF;
+  --vd-off:#E6EAFB; --vd-offi:#4A56A3;
+  --vd-k:#1B2A94; --vd-k2:#1F31AC;
+  --vd-ki:#FFFFFF; --vd-km:#D5DBFF; --vd-kl:rgba(255,255,255,.10);
+  --vd-scrim:rgba(8,14,70,.62);
+  --vd-sw:linear-gradient(135deg,#2338C4 50%,#FFE98A 50%);
+
+  --vd-r-panel:3px; --vd-r-card:3px; --vd-r-ctl:3px; --vd-r-chip:3px;
+  --vd-font:"Archivo","Arial Narrow",Arial,system-ui,sans-serif;
+  --vd-font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --vd-font-btn:var(--vd-font);
+  --vd-caps:none; --vd-track:0; --vd-lbl:1.36;
+
+  --vd-desk:#2338C4; --vd-x1:#FFFFFF; --vd-x2:#FFE98A; --vd-x3:#FBC6D6;
+}
+
+/* The reply: one message thread on flat tangerine. */
+[data-vd-theme="reply"] {
+  --vd-p:#FFFFFF; --vd-b:#FFF1E4; --vd-c:#FFFFFF; --vd-l:#F0D3BC; --vd-L:#B07048;
+  --vd-i:#3A0D12; --vd-t:#57262A; --vd-m:#74433F; --vd-f:#74433F;
+  --vd-a:#3A0D12; --vd-ai:#FFFFFF; --vd-at:#8A2C06;
+  --vd-tn:#FFE9D6; --vd-tl:#F2B98B; --vd-ti:#3A0D12;
+  --vd-wl:#8F6A00; --vd-wb:#FFF8DC; --vd-wi:#5E4600; --vd-ws:#3F2F00;
+  --vd-e:#B3261E; --vd-sh:rgba(58,13,18,.16); --vd-pz:#3A0D12; --vd-ps:#FFF1E4;
+  --vd-off:#F8E4D4; --vd-offi:#74433F;
+  --vd-k:#3A0D12; --vd-k2:#571A1F;
+  --vd-ki:#FFFFFF; --vd-km:#FFD9B8; --vd-kl:rgba(255,255,255,.18);
+  --vd-scrim:rgba(58,13,18,.62);
+  --vd-sw:linear-gradient(135deg,#FF7A1A 50%,#3A0D12 50%);
+
+  --vd-r-panel:26px; --vd-r-card:22px; --vd-r-ctl:22px; --vd-r-chip:999px;
+  --vd-font:"Gabarito","Trebuchet MS",system-ui,sans-serif;
+  --vd-font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --vd-font-btn:var(--vd-font);
+  --vd-caps:none; --vd-track:0; --vd-lbl:1.36;
+
+  --vd-desk:#FF7A1A; --vd-x1:#FFFFFF; --vd-x2:#3A0D12; --vd-x3:#FFD9B8;
+}
+
+/* What sits straight on a coloured desk: the header on every page, and on the
+   home page anything marked .vd-desk. The names stay the same and the values
+   change, so nothing inside has to know which surface it landed on. */
+[data-vd-theme="copies"] :is(wa-site-nav,.vd-desk) {
+  --vd-p:var(--vd-desk); --vd-b:#1B2A94; --vd-c:#1B2A94;
+  --vd-l:rgba(255,255,255,.26); --vd-L:rgba(255,255,255,.55);
+  --vd-i:#FFFFFF; --vd-t:#E7EAFF; --vd-m:#D5DBFF; --vd-f:#D5DBFF;
+  --vd-a:#FFE98A; --vd-ai:#1B2A94; --vd-at:#FFE98A;
+  --vd-tn:rgba(255,255,255,.14); --vd-tl:rgba(255,255,255,.55); --vd-ti:#FFFFFF;
+}
+[data-vd-theme="reply"] :is(wa-site-nav,.vd-desk) {
+  --vd-p:var(--vd-desk); --vd-l:rgba(58,13,18,.26); --vd-L:rgba(58,13,18,.6);
+  --vd-t:#3A0D12; --vd-m:#4A1417; --vd-f:#4A1417; --vd-at:#3A0D12;
+  --vd-tl:#3A0D12;
 }
 
 

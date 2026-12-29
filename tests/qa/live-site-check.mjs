@@ -103,9 +103,10 @@ for (const ref of stamped) {
 // 4. The app's runtime fetches: prompts, samples, manifest.
 for (const path of ['/app/manifest.json', '/versions/versions.json',
                     '/llms.txt', '/sitemap.xml', '/robots.txt',
-                    '/components/wa-site-nav/v0/v0.1/v0.1.13/wa-site-nav.js',
-                    '/components/vd-workflow/v0/v0.1/v0.1.1/vd-workflow.js',
-                    '/vd-tokens.css', '/vd-theme.js', '/home.js',
+                    '/components/wa-site-nav/v0/v0.1/v0.1.14/wa-site-nav.js',
+                    '/components/vd-workflow/v0/v0.1/v0.1.3/vd-workflow.js',
+                    '/vd-tokens.css', '/vd-theme.js', '/home.js', '/home-designs.css',
+                    '/fonts/atkinson-hyperlegible-next.woff2', '/fonts/archivo.woff2', '/fonts/gabarito.woff2',
                     '/tools/text-to-speech/tts-tool.js', '/tools/text-to-speech/manifest.json',
                     '/tools/extract-audio/extract-tool.js', '/tools/extract-audio/extract-page.js',
                     '/tools/extract-audio/manifest.json', '/tools/extract-audio/skills/SKILL__api.md',

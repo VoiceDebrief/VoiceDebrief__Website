@@ -18,6 +18,23 @@ the Updates page is the story. One entry per tag, newest first, grounded in
 
 ## Unreleased (next tag)
 
+- **Three candidate designs for the home page, chosen from the header** (issue
+  052). The header's colour button is now a design button. Its menu lists Signal,
+  which is today's design and still the default, and three on trial: Marked up,
+  Three copies and The reply. All four carry the same words and run the same
+  tool. The three candidates add one thing, a worked example of a voice note
+  becoming a written debrief and a picture, and its first line says that it is
+  scripted. Other pages follow the chosen design's colours and header; the
+  workbench stays on Signal.
+- While the trial runs, Night, Paper, Blueprint and Ember are off the menu. They
+  are not deleted, and anybody who had already chosen one keeps it.
+- Every page: no more sideways scrolling in windows about 860 to 1,010 pixels
+  wide. The closed Engineering menu was hanging over the right-hand edge.
+- Internal: the v0.1.33 release record written — `content/versions/v0.1.33.md`
+  was missing, blocking dev from deploying.
+
+## [v0.1.33](https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/compare/v0.1.32...v0.1.33) — 4 Dec 2026
+
 - Home page: support chat button restyled (round chat-bubble launcher, keyboard accessible).
 
 ## [v0.1.32](https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/compare/v0.1.31...v0.1.32) — 4 Dec 2026

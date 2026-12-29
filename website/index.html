@@ -213,7 +213,11 @@
     section{padding:44px 0 0;margin-top:40px}
   }
 </style>
-<script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.13/wa-site-nav.js"></script>
+<!-- The design trial (issue 052): layouts for the three candidates. Every rule in
+     it is scoped to a design, so Signal never matches one. After the page's own
+     styles, because it has to win ties with them. -->
+<link rel="stylesheet" href="/home-designs.css">
+<script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.14/wa-site-nav.js"></script>
 <script type="module" src="/home.js"></script>
 <script type="module" src="/shared/vd-chat.js"></script>
 </head>
@@ -224,8 +228,8 @@
 <div class="wrap">
 
   <section class="hero">
-    <div>
-      <h1>Drop a voice note or an audio file. Get the debrief.</h1>
+    <div class="hero-words vd-desk">
+      <h1>Drop a voice note or an audio file. <span>Get the debrief.</span></h1>
       <p class="lede">One pass, in your browser. No account, no upload to us, nothing to
         install. You bring an OpenRouter key and pay the model provider directly — a few
         pence at most.</p>
@@ -242,6 +246,84 @@
             <div class="artefact opt"><b>Infographic</b><span>optional · only if asked</span></div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- The worked example (issue 052, the design trial). Hidden in every colour
+         scheme: Signal is the control, so it keeps the page as it was. The three
+         trial designs each show it their own way, and /home-designs.css is the
+         only thing that turns it on.
+
+         The words are the scripted demo's own (app/demo.js), cut where an
+         ellipsis stands. The debrief lines are its key points, shortened. The
+         picture was drawn by hand, because no real one exists yet. That is what
+         the first line says, and a design may move that line but not drop it. -->
+    <div class="example" role="group" aria-label="Example" data-nosnippet hidden>
+      <p class="ex-note">This is a scripted example, not a real recording. The picture is an illustration.</p>
+      <div class="ex-said">
+        <b class="ex-name">Transcript</b>
+        <div class="ex-wave">
+          <svg viewBox="0 0 364 40" preserveAspectRatio="none" aria-hidden="true">
+            <rect class="t1" x="44.7" y="1" width="78.4" height="38" rx="4"/>
+            <rect class="t2" x="126.1" y="1" width="106" height="38" rx="4"/>
+            <rect class="t3" x="235.1" y="1" width="93" height="38" rx="4"/>
+            <path d="M4 10.3v19.4M9 7.9v24.2M14 3.4v33.2M19 8.6v22.8M24 9.6v20.8M29 13.3v13.4M34 15.1v9.8M39 14.4v11.2M44 13.5v13M49 10.3v19.4M54 9.9v20.2M59 17.8v4.4M64 17.4v5.2M69 4.3v31.4M74 6.9v26.2M79 6.6v26.8M84 4.7v30.6M89 4.6v30.8M94 7.7v24.6M99 10.2v19.6M104 10.7v18.6M109 14.3v11.4M114 14.5v11M119 14.7v10.6M124 17.8v4.4M129 17.8v4.4M134 7v26M139 4.2v31.6M144 7.7v24.6M149 9.3v21.4M154 13.2v13.6M159 14.9v10.2M164 12.9v14.2M169 10.9v18.2M174 8.4v23.2M179 6.4v27.2M184 4.4v31.2M189 17.8v4.4M194 17.8v4.4M199 12.8v14.4M204 14.4v11.2M209 15v10M214 14.4v11.2M219 13.7v12.6M224 13.4v13.2M229 11.5v17M234 10.2v19.6M239 7.2v25.6M244 6v28M249 7v26M254 16.7v6.6M259 17.7v4.6M264 5.8v28.4M269 6.2v27.6M274 11.7v16.6M279 13.6v12.8M284 15.1v9.8M289 13.1v13.8M294 8.7v22.6M299 5.4v29.2M304 4.1v31.8M309 7.3v25.4M314 9.5v21M319 17.8v4.4M324 17.8v4.4M329 13.4v13.2M334 9.3v21.4M339 5.1v29.8M344 5.4v29.2M349 3.3v33.4M354 7.6v24.8M359 4.4v31.2"/>
+          </svg>
+          <span>1:37</span>
+        </div>
+        <p>Three things from the Thursday call. First, the Nakamura contract… they want the
+          termination notice moved from <mark class="t1">thirty days to sixty</mark>. … Second
+          thing, the migration… <mark class="t2">read-only traffic moves this weekend, writes the
+          weekend after</mark>. … And third… We’re <mark class="t3">about eleven thousand over on
+          contractors</mark>… come back to me <mark class="t3">before Friday</mark>?</p>
+        <span class="ex-foot">in the language spoken</span>
+      </div>
+      <div class="ex-written">
+        <b class="ex-name">Debrief</b>
+        <dl>
+          <div class="t1"><dt>Contract</dt><dd>60 days’ notice wanted, not 30</dd></div>
+          <div class="t2"><dt>Migration</dt><dd>Read-only this weekend, writes the next</dd></div>
+          <div class="t3"><dt>Budget</dt><dd>About £11,000 over. Reply before Friday</dd></div>
+        </dl>
+        <p class="ex-line">Three items from Thursday’s call — the contract terms are agreed, the
+          migration slips to two weekends, and the Q4 contractor overspend needs an answer by
+          Friday.</p>
+        <span class="ex-foot">points, actions, one sentence</span>
+      </div>
+      <div class="ex-drawn">
+        <b class="ex-name">Infographic</b>
+        <svg viewBox="0 0 480 330" role="img" aria-label="Infographic. Thursday call: three items. Notice period, 30 days, 60 days requested. Migration, split in two: read-only this weekend, writes next weekend. Q4 contractors, £11,000 over, roughly. Reply before Friday.">
+          <rect class="bg" width="480" height="330"/>
+          <text class="ink h" x="18" y="36" font-size="25">Thursday call: three items</text>
+          <g class="t1">
+            <rect class="box" x="18" y="54" width="262" height="118" rx="8"/>
+            <text class="on b" x="32" y="80" font-size="19">Notice period</text>
+            <rect class="chip" x="32" y="91" width="112" height="28" rx="4"/>
+            <text class="ink" x="41" y="111" font-size="18">30 days</text>
+            <rect class="solid" x="32" y="127" width="224" height="32" rx="4"/>
+            <text class="inv b" x="41" y="150" font-size="20">60 days requested</text>
+          </g>
+          <g class="t2">
+            <rect class="box" x="18" y="184" width="262" height="128" rx="8"/>
+            <text class="on b" x="32" y="210" font-size="19">Migration, split in two</text>
+            <rect class="chip" x="32" y="222" width="112" height="76" rx="4"/>
+            <text class="ink" x="42" y="248" font-size="16">This weekend</text>
+            <text class="ink b" x="42" y="278" font-size="21">read-only</text>
+            <rect class="chip" x="152" y="222" width="114" height="76" rx="4"/>
+            <text class="ink" x="162" y="248" font-size="16">Next weekend</text>
+            <text class="ink b" x="162" y="278" font-size="21">writes</text>
+          </g>
+          <g class="t3">
+            <rect class="box" x="292" y="54" width="170" height="150" rx="8"/>
+            <text class="on b" x="306" y="82" font-size="19">Q4 contractors</text>
+            <text class="on h" x="305" y="138" font-size="37">£11,000</text>
+            <text class="on" x="306" y="170" font-size="20">over, roughly</text>
+            <rect class="solid" x="292" y="216" width="170" height="96" rx="8"/>
+            <text class="inv" x="306" y="246" font-size="19">Reply before</text>
+            <text class="inv h" x="305" y="290" font-size="38">Friday</text>
+          </g>
+        </svg>
+        <span class="ex-foot">optional, only if asked</span>
       </div>
     </div>
 
@@ -367,7 +449,7 @@
       always right is the maximum quoted on screen before a pass starts.</p>
   </section>
 
-  <section id="open">
+  <section id="open" class="vd-desk">
     <div class="eyebrow">Built in the open</div>
     <h2>Everything about this product is public, including what is wrong with it</h2>
     <p class="lede">The code, the documentation, the design decisions and the issue queue are
@@ -383,7 +465,7 @@
 
 </div>
 
-<footer>
+<footer class="vd-desk">
   <div class="wrap">
     <div class="line">VoiceDebrief <b>beta</b> — voice notes and recordings, turned into a
       debrief. Runs in your browser; we have no server holding your audio.

@@ -18,7 +18,7 @@ import { validateWorkflow, pathFor, pathUsd, maxUsd, runWorkflow } from '../../a
 import { ORIGIN, fmtGbp, USD_TO_GBP } from '../../app/config.js'
 import { sniffAudio, normaliseAudioFile } from '../../app/audio-normalise.js'
 import { debugStore } from '../../app/debug-store.js'
-import '../../components/wa-site-nav/v0/v0.1/v0.1.13/wa-site-nav.js'
+import '../../components/wa-site-nav/v0/v0.1/v0.1.14/wa-site-nav.js'
 import '../../components/wa-locale-picker/v0/v0.1/v0.1.4/wa-locale-picker.js'
 import { newsScript, speak, wirePage, publishApi, bytesToBase64, VOICES } from '../../tools/text-to-speech/tts-tool.js'
 import { extract, publishApi as publishExtractApi } from '../../tools/extract-audio/extract-tool.js'
@@ -200,11 +200,12 @@ QUnit.module('wa-site-nav — real custom-element upgrade', () => {
             'the key guide is in the menu')
     })
 
-    /* The five schemes, offered (Dinis). The picker is chrome, so it is asserted
-       here rather than on one page — and on the COMPUTED result of switching,
-       inside the shadow root, because an attribute on <html> proves only that
-       something was set, not that anything was painted. */
-    QUnit.test('the colour scheme can be chosen, and switching repaints the shadow DOM (v0.1.11)', assert => {
+    /* The design menu (issue 052; it was the colour menu until v0.1.14). It is
+       chrome, so it is asserted here rather than on one page — and on the
+       COMPUTED result of switching, inside the shadow root, because an attribute
+       on <html> proves only that something was set, not that anything was
+       painted. */
+    QUnit.test('a design can be chosen, and switching repaints the shadow DOM (v0.1.14)', assert => {
         const done = assert.async()
         const saved = window.__vdTheme && window.__vdTheme.get()
         const el = document.createElement('wa-site-nav')
@@ -215,28 +216,72 @@ QUnit.module('wa-site-nav — real custom-element upgrade', () => {
                 'without vd-theme.js the control does not render — the nav never depends on it')
             return done()
         }
-        const options = [...sr.querySelectorAll('[data-scheme]')].map(b => b.dataset.scheme)
-        assert.deepEqual(options, ['signal', 'night', 'paper', 'blueprint', 'ember'],
-            'all five schemes are offered')
+        const listed = () => [...sr.querySelectorAll('[data-scheme]')].map(b => b.dataset.scheme)
+        const names = () => sr.querySelector('[data-scheme-toggle]').getAttribute('aria-label')
+        window.__vdTheme.set('signal')
+        assert.deepEqual(listed(), ['signal', 'markedup', 'copies', 'reply'],
+            'today\'s design first, then the three on trial, and none of the other four colours')
 
+        // The nav re-renders on vd:theme-changed, so the header is read again each time.
         const bg = () => getComputedStyle(sr.querySelector('header')).backgroundColor
         const before = bg()
+        window.__vdTheme.set('copies')
+        assert.notStrictEqual(bg(), before, `the header repainted (${before} → ${bg()})`)
+        assert.strictEqual(document.documentElement.getAttribute('data-vd-theme'), 'copies')
+        assert.strictEqual(names(), 'Design: Three copies',
+            'and the button names the design now in force, however it was changed')
+
+        // Off the menu is not gone: somebody who chose Night before the trial
+        // still gets Night, and still sees it in the list their button opens.
         window.__vdTheme.set('night')
-        // The nav re-renders on vd:theme-changed, so read the header again.
-        const after = getComputedStyle(el.shadowRoot.querySelector('header')).backgroundColor
-        assert.notStrictEqual(after, before, `the header repainted (${before} → ${after})`)
         assert.strictEqual(document.documentElement.getAttribute('data-vd-theme'), 'night')
-        assert.strictEqual(el.shadowRoot.querySelector('[data-scheme-toggle]').textContent.includes('Night'), true,
-            'and the button names the scheme now in force, however it was changed')
+        assert.strictEqual(names(), 'Design: Night')
+        assert.deepEqual(listed(), ['signal', 'markedup', 'copies', 'reply', 'night'],
+            'a colour chosen before the trial is still listed, for that person')
 
         // An unknown value must degrade to a readable page, never to an unstyled
         // one — and must not reach the DOM at all (the issue-041 rule).
         window.__vdTheme.set('nonsense-scheme')
         assert.strictEqual(document.documentElement.getAttribute('data-vd-theme'), 'night',
-            'an unknown scheme is refused rather than applied')
+            'an unknown design is refused rather than applied')
 
         window.__vdTheme.set(saved || 'signal')
         done()
+    })
+
+    /* Comparing designs means opening this menu again and again, and choosing one
+       re-renders the header it lives in. Without care that throws a keyboard user
+       back to the top of the page on every single choice. */
+    QUnit.test('the design menu keeps its place for someone on a keyboard (v0.1.14)', assert => {
+        const saved = window.__vdTheme && window.__vdTheme.get()
+        const el = document.createElement('wa-site-nav')
+        document.getElementById('qunit-fixture').appendChild(el)
+        const sr = el.shadowRoot
+        if (!window.__vdTheme) return assert.strictEqual(sr.querySelector('.scheme'), null)
+        const toggle = () => sr.querySelector('[data-scheme-toggle]')
+        const menu = () => sr.querySelector('.designs')
+
+        toggle().focus()
+        toggle().click()
+        assert.false(menu().hidden, 'the button opens it')
+        assert.strictEqual(toggle().getAttribute('aria-expanded'), 'true')
+
+        sr.querySelector('[data-scheme="reply"]').focus()
+        sr.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true }))
+        assert.true(menu().hidden, 'Escape closes it')
+        assert.strictEqual(sr.activeElement, toggle(), 'and gives the focus back to the button')
+
+        toggle().click()
+        sr.querySelector('[data-scheme="markedup"]').click()
+        assert.strictEqual(document.documentElement.getAttribute('data-vd-theme'), 'markedup')
+        assert.true(menu().hidden, 'choosing closes it')
+        assert.strictEqual(sr.activeElement, toggle(), 'and the focus is on the button that now names the choice')
+        assert.strictEqual(sr.querySelector('[data-scheme="markedup"]').getAttribute('aria-current'), 'true')
+
+        toggle().click()
+        document.body.click()
+        assert.true(menu().hidden, 'a click anywhere else closes it')
+        window.__vdTheme.set(saved || 'signal')
     })
 
     /* BETA is a standing statement about the product, so it cannot depend on a
@@ -325,8 +370,9 @@ QUnit.module('wa-site-nav — real custom-element upgrade', () => {
         // And it is the accent the design asks for, read from the token rather
         // than written here — a test that hardcodes #0A7D5A would have to be
         // edited every time the scheme moves, which is the thing tokens exist
-        // to stop.
-        const accent = getComputedStyle(document.documentElement).getPropertyValue('--vd-at').trim()
+        // to stop. Read on the nav itself: a design may put the header on a
+        // coloured desk, where the same name has another value (v0.1.14).
+        const accent = getComputedStyle(el).getPropertyValue('--vd-at').trim()
         if (accent) {
             const probe = document.createElement('span')
             probe.style.color = accent

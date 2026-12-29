@@ -23,7 +23,7 @@
 import { bootEngine } from './app/engine.js'
 import { createPipeline } from './app/pipeline.js'
 import { fmtGbp } from './app/config.js'
-import './components/vd-workflow/v0/v0.1/v0.1.2/vd-workflow.js'
+import './components/vd-workflow/v0/v0.1/v0.1.3/vd-workflow.js'
 
 const panel = document.querySelector('vd-workflow')
 if (panel) main().catch(e => {

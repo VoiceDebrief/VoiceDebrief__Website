@@ -74,3 +74,8 @@ ol.flow b{color:var(--ink)}
    in v0.1.6 on exactly this background; one rule stops it recurring on every
    engineering page that puts a link in its opening sentence. */
 .hero p a{color:var(--vd-tl)}
+/* The design trial (issue 052). In all three candidates the accent is close to
+   the ink, so a link told apart by colour alone reads as plain text; and the
+   hero's pale ink cannot be read on the pale chip a <code> gets. */
+:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) :is(.receipts,td) a{text-decoration:underline}
+:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .hero code{background:none}

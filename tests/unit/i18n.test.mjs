@@ -121,6 +121,30 @@ test('the theme checker FAILS a scheme that omits a token', () => {
     }
 })
 
+/* The design trial (issue 052) added three rules to the gate. Each is broken
+   here too, by changing one thing in the real files. */
+for (const [what, file, from, to, says] of [
+    ['a design that leaves out a name the others declare', 'website/vd-tokens.css',
+        '--vd-lbl:1.36;', '', /design \[data-vd-theme="markedup"\] is missing --vd-lbl/],
+    ['a font the sheet names and the repo does not have', 'website/vd-tokens.css',
+        '/fonts/gabarito.woff2', '/fonts/gabarit0.woff2', /gabarit0\.woff2, which is not in the repo/],
+    ['a menu that offers what the allowlist does not', 'website/app/themes/index.json',
+        '"status": "trial",\n      "offered": true', '"status": "trial",\n      "offered": false',
+        /"markedup" is \('Marked up', True\) in vd-theme\.js/],
+]) test(`the theme checker FAILS ${what}`, () => {
+    const p = path.join(repo, file)
+    const saved = readFileSync(p, 'utf8')
+    assert.ok(saved.includes(from), 'the text this test changes is there to change')
+    try {
+        writeFileSync(p, saved.replace(from, to))
+        const r = run('check_themes.py')
+        assert.equal(r.ok, false)
+        assert.match(r.out, says)
+    } finally {
+        writeFileSync(p, saved)
+    }
+})
+
 test('the theme checker FAILS a stylesheet that writes its own colour', () => {
     const sheet = path.join(repo, 'website/zz-test.css')
     try {

@@ -1,31 +1,57 @@
 {
-  "note": "The colour-scheme allowlist (issue 050, retargeted by issue 060). A scheme is one block of --vd-* tokens in website/vd-tokens.css, selected by data-vd-theme on <html>. Selection may only ever name a key from this file — never a URL, never a query parameter (the issue-041 rule: nothing outside the repo decides what the page loads). CI checks every scheme declares exactly the tokens Signal declares, so a half-finished scheme fails the build instead of shipping with holes. Nothing at runtime reads this file yet: no scheme picker is exposed to users, and until one is, Signal is what everybody gets.",
+  "note": "The allowlist behind the header menu (issue 050, retargeted by issue 060; the design trial, issue 052). A scheme is one block of --vd-* tokens in website/vd-tokens.css, selected by data-vd-theme on <html>. A design (kind: design) is a scheme that also redefines shape and type, and that the home page lays out its own way in website/home-designs.css. Selection may only ever name a key from this file — never a URL, never a query parameter (the issue-041 rule: nothing outside the repo decides what the page loads). CI checks every scheme declares exactly the tokens Signal declares, and every design the same longer set, so a half-finished one fails the build instead of shipping with holes. Nothing at runtime reads this file: website/vd-theme.js carries its own copy, because it has to run before the first paint, and the same check fails if the two disagree. offered: true puts an entry in the header menu. During the trial that is Signal and the three designs; the other four schemes still work for anyone who had already chosen one.",
   "default": "signal",
   "schemes": {
     "signal": {
       "label": "Signal",
       "status": "live",
-      "description": "Light, green. The default and the only scheme any visitor currently sees. The accent moved off Meta's #25d366 to #0E9E72 — same family, cooler, dark enough to hold 4.5:1 as text on white."
+      "description": "Today's design. Light, green. The default, and what every visitor sees until they choose otherwise. The accent moved off Meta's #25d366 to #0E9E72 — same family, cooler, dark enough to hold 4.5:1 as text on white.",
+      "offered": true
+    },
+    "markedup": {
+      "label": "Marked up",
+      "kind": "design",
+      "status": "trial",
+      "offered": true,
+      "description": "White pages, large type aligned left, and highlighter strokes as the only decoration: one colour per topic, followed from what was said into the debrief and the infographic. Atkinson Hyperlegible Next."
+    },
+    "copies": {
+      "label": "Three copies",
+      "kind": "design",
+      "status": "trial",
+      "offered": true,
+      "description": "A carbon-copy pad on a ballpoint-blue desk: the same recording comes back on a white, a yellow and a pink sheet, and each section of the home page is a sheet of its own. Archivo."
+    },
+    "reply": {
+      "label": "The reply",
+      "kind": "design",
+      "status": "trial",
+      "offered": true,
+      "description": "One message thread on flat tangerine: a long voice note arrives and the short version comes back as the answer. The drop zone is the message box. Gabarito."
     },
     "night": {
       "label": "Night",
       "status": "draft",
-      "description": "Dark, green. DRAFT because the --wa-* bridge layer conflates a card surface with text-on-dark; a component must be ported to --vd-* before it can claim to support a dark scheme."
+      "description": "Dark, green. DRAFT because the --wa-* bridge layer conflates a card surface with text-on-dark; a component must be ported to --vd-* before it can claim to support a dark scheme.",
+      "offered": false
     },
     "paper": {
       "label": "Paper",
       "status": "draft",
-      "description": "Warm off-white, terracotta. Same caveat as Night for any --wa-* component, though it is a light scheme so the bridge mostly holds."
+      "description": "Warm off-white, terracotta. Same caveat as Night for any --wa-* component, though it is a light scheme so the bridge mostly holds.",
+      "offered": false
     },
     "blueprint": {
       "label": "Blueprint",
       "status": "draft",
-      "description": "White, electric blue, hard greys. Light, so the bridge holds."
+      "description": "White, electric blue, hard greys. Light, so the bridge holds.",
+      "offered": false
     },
     "ember": {
       "label": "Ember",
       "status": "draft",
-      "description": "Dark, amber. Same caveat as Night."
+      "description": "Dark, amber. Same caveat as Night.",
+      "offered": false
     }
   }
 }

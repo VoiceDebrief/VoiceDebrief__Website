@@ -1,7 +1,15 @@
-/* vd-theme.js — the colour scheme, chosen and remembered (issue 060).
+/* vd-theme.js — how the site looks, chosen and remembered (issue 060).
 
-   Five schemes ship in vd-tokens.css. This is the twelve lines that let a person
-   pick one.
+   Five colour schemes and three trial designs ship in vd-tokens.css. This is the
+   few lines that let a person pick one.
+
+   THE DESIGN TRIAL (issue 052, 29 Dec 2026). The header menu used to list the
+   five colours. While the trial runs it lists four designs instead: Signal,
+   which is today's page and stays the default, and the three candidates.
+   Four designs in five colours each would be twenty versions to keep working,
+   so the other four colours are off the menu for now. They are not gone:
+   `offered` only decides what the menu shows, and anyone who had already chosen
+   Night, Paper, Blueprint or Ember still gets it.
 
    A CLASSIC SCRIPT, NOT A MODULE, AND NOT DEFERRED. It has to run before the
    first paint: a module is deferred by definition, so the page would paint in
@@ -26,15 +34,20 @@
 (function () {
     var KEY = 'vd.theme'
     var DEFAULT = 'signal'
-    // Mirrors website/app/themes/index.json, which CI checks against the
-    // stylesheet. Inlined because this file must not wait on a fetch to decide
-    // what colour the page is.
+    // Mirrors website/app/themes/index.json: scripts/check_themes.py fails if the
+    // two disagree, or if either disagrees with the stylesheet. Inlined because
+    // this file must not wait on a fetch to decide what the page looks like.
+    // The order is the menu's. `short` is what the header button says on a phone,
+    // where the full name would push the menu onto a second row.
     var SCHEMES = {
-        signal:    { label: 'Signal',    note: 'Light, green' },
-        night:     { label: 'Night',     note: 'Dark, green' },
-        paper:     { label: 'Paper',     note: 'Warm off-white, terracotta' },
-        blueprint: { label: 'Blueprint', note: 'White, electric blue' },
-        ember:     { label: 'Ember',     note: 'Dark, amber' },
+        signal:    { label: 'Signal',       note: 'Today’s design',              offered: true },
+        markedup:  { label: 'Marked up',    note: 'White, with highlighter',     offered: true, short: 'Marked' },
+        copies:    { label: 'Three copies', note: 'Blue, with coloured sheets',  offered: true, short: 'Copies' },
+        reply:     { label: 'The reply',    note: 'Orange, a message thread',    offered: true, short: 'Reply' },
+        night:     { label: 'Night',        note: 'Dark, green',                 offered: false },
+        paper:     { label: 'Paper',        note: 'Warm off-white, terracotta',  offered: false },
+        blueprint: { label: 'Blueprint',    note: 'White, electric blue',        offered: false },
+        ember:     { label: 'Ember',        note: 'Dark, amber',                 offered: false },
     }
 
     function stored() {

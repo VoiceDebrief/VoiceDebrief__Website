@@ -3,8 +3,10 @@
 
 Colour lives in ONE file — website/vd-tokens.css — which declares five --vd-*
 schemes and derives from them the --wa-* names the shipped components read and
-the --navy/--ink/… names the static pages read. That arrangement only holds if
-four things stay true, and none of them is self-enforcing:
+the --navy/--ink/… names the static pages read. Since the design trial (issue
+052) it also declares three DESIGNS: a design is a scheme that redefines shape
+and type as well. That arrangement only holds if four things stay true, and none
+of them is self-enforcing:
 
   1. Every token READ is DECLARED. A `var(--wa-thing)` with no declaration
      silently falls back to the literal beside it (or to nothing), so the design
@@ -14,7 +16,9 @@ four things stay true, and none of them is self-enforcing:
   2. Every SCHEME declares exactly the same --vd-* set. A scheme missing a token
      inherits Signal's value for it, which is how a theme ends up half-applied
      and unreadable: you cannot tell whether it lost on its design or on the
-     parts of it that never arrived.
+     parts of it that never arrived. A design is held to the same rule over a
+     longer list: the scheme set, every shape and type name, and the names the
+     designs share between them (the desk, the three example colours).
 
   3. No stylesheet the site ships writes a COLOUR of its own. This is the rule
      the design pack asked for in one line ("no colour arrives outside
@@ -29,6 +33,9 @@ four things stay true, and none of them is self-enforcing:
 
 Extra tokens are an error too — a declared token nothing reads is either a typo
 or dead weight, and both should be said out loud rather than sit in the sheet.
+So are two things that fail without a sound: a menu (website/vd-theme.js) that
+offers something the allowlist does not, and a font the sheet names that is not
+in the repo.
 
 Run:  python3 scripts/check_themes.py
 """
@@ -39,6 +46,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, 'website')
 TOKENS = os.path.join(SITE, 'vd-tokens.css')
 INDEX = os.path.join(SITE, 'app/themes/index.json')
+MENU = os.path.join(SITE, 'vd-theme.js')
 
 # ANY custom property, not only the --vd-/--wa- prefixed ones. Restricting these
 # to the prefixes left a hole exactly where the rule matters: a page declaring
@@ -68,6 +76,12 @@ EXEMPT = {
 }
 
 
+# vd-theme.js runs before the first paint, so it carries its own copy of the
+# allowlist: one line per entry.
+MENU_RE = re.compile(r"^\s+([a-z]+):\s*\{\s*label:\s*'([^']+)'.*?offered:\s*(true|false)", re.M)
+FONT_RE = re.compile(r'url\("(/fonts/[^"]+)"\)')
+
+
 def rel(path):
     return os.path.relpath(path, ROOT).replace(os.sep, '/')
 
@@ -87,11 +101,18 @@ def strip_fallbacks(text):
     return text
 
 
+# The attribute selector ALONE is a scheme or a design. Anything longer — the
+# header, a .vd-desk block — is a surface inside one, which borrows the rest of
+# its names from that design rather than from Signal, so it is checked as such.
+SCHEME_SEL = re.compile(r'^(?::root,\s*)?\[data-vd-theme="([a-z]+)"\]$')
+SURFACE_SEL = re.compile(r'\[data-vd-theme="([a-z]+)"\]\s+\S')
+
+
 def scheme_blocks(text):
     """{selector: {token: value}} for every rule in the tokens file that
-    declares --vd-* names. The five schemes are the blocks that declare the
-    colour set; the shape/type and derived blocks declare their own names and
-    are compared separately."""
+    declares --vd-* names. The schemes and designs are the blocks SCHEME_SEL
+    matches; the shape/type and derived blocks declare their own names and are
+    compared separately."""
     out = {}
     for sel, body in re.findall(r'([^{}]+)\{([^{}]*)\}', re.sub(r'/\*.*?\*/', '', text, flags=re.S)):
         # The trailing semicolon is OPTIONAL — CSS allows the last declaration
@@ -210,24 +231,45 @@ def main():
         problems.append(f'{tok} is now read, so take it off the AHEAD list in this script '
                         f'({AHEAD[tok]} has landed)')
 
-    # 2. every scheme declares the same --vd-* colour set
+    with open(INDEX, encoding='utf-8') as f:
+        index = json.load(f)
+    design_names = {n for n, d in index.get('schemes', {}).items() if d.get('kind') == 'design'}
+
+    # 2. every scheme declares the same --vd-* colour set, and every design the
+    #    same longer one
     blocks = scheme_blocks(tokens_text)
-    schemes = {sel: toks for sel, toks in blocks.items() if 'data-vd-theme' in sel or sel.startswith(':root,')}
+    schemes = {sel: toks for sel, toks in blocks.items() if SCHEME_SEL.match(sel)}
+    shape = set(blocks.get(':root', {}))       # radii, fonts, how small labels are set
     if len(schemes) < 5:
         problems.append(f'expected five schemes in vd-tokens.css, found {len(schemes)}: {sorted(schemes)}')
     base_sel = next((s for s in schemes if s.startswith(':root,')), None)
+    designs = {sel: toks for sel, toks in schemes.items() if SCHEME_SEL.match(sel).group(1) in design_names}
     if base_sel is None:
         problems.append('no default scheme — the first block must be `:root, [data-vd-theme="signal"]`, '
                         'so an unknown scheme degrades to a readable page rather than an unstyled one')
     else:
         base = set(schemes[base_sel])
         for sel, toks in sorted(schemes.items()):
-            if sel == base_sel:
+            if sel == base_sel or sel in designs:
                 continue
             for tok in sorted(base - set(toks)):
                 problems.append(f'scheme {sel} is missing {tok} — it would silently inherit Signal\'s value')
             for tok in sorted(set(toks) - base):
                 problems.append(f'scheme {sel} declares {tok}, which Signal does not — a scheme may only redefine')
+        # A name only one design declares is either a typo or a hole in the
+        # other two, so the full set is whatever any of them declares.
+        full = base | shape | {t for toks in designs.values() for t in toks}
+        for sel, toks in sorted(designs.items()):
+            for tok in sorted(full - set(toks)):
+                problems.append(f'design {sel} is missing {tok} — every design declares the same names, '
+                                f'or the page falls back to Signal\'s value for the ones that are not there')
+        for sel, toks in sorted(blocks.items()):
+            m = SURFACE_SEL.search(sel)
+            if not m:
+                continue
+            own = next((set(t) for s, t in schemes.items() if SCHEME_SEL.match(s).group(1) == m.group(1)), set())
+            for tok in sorted(set(toks) - own):
+                problems.append(f'{sel} sets {tok}, which its design never declares — a surface may only redefine')
 
     # 3. no colour outside this file
     for path in sheets:
@@ -265,23 +307,36 @@ def main():
 
     # 5. the scheme allowlist names real schemes (the issue-041 rule: a value
     #    that selects what the page loads must resolve to an allowlist key)
-    with open(INDEX, encoding='utf-8') as f:
-        index = json.load(f)
     listed = set(index.get('schemes', {}))
-    real = {re.search(r'"([a-z]+)"', s).group(1) for s in schemes if 'data-vd-theme' in s} | {'signal'}
+    real = {SCHEME_SEL.match(s).group(1) for s in schemes}
     for name in sorted(listed - real):
         problems.append(f'index.json lists scheme "{name}", which vd-tokens.css does not declare')
     for name in sorted(real - listed):
         problems.append(f'vd-tokens.css declares scheme "{name}", which index.json does not list')
     if index.get('default') not in listed:
         problems.append(f'index.json names default "{index.get("default")}", which it does not list')
+    #    …and the menu offers what the allowlist says it does
+    with open(MENU, encoding='utf-8') as f:
+        menu = {name: (label, offered == 'true') for name, label, offered in MENU_RE.findall(f.read())}
+    allowed = {name: (d.get('label'), d.get('offered')) for name, d in index.get('schemes', {}).items()}
+    for name in sorted(menu.keys() | allowed.keys()):
+        if menu.get(name) != allowed.get(name):
+            problems.append(f'"{name}" is {menu.get(name)} in vd-theme.js and {allowed.get(name)} in index.json — '
+                            f'label and offered must match, or the menu and the allowlist disagree')
+
+    # 6. every font the sheet names is in the repo, its licence beside it. A
+    #    missing one is silent: the page just renders in the next face along.
+    for font in FONT_RE.findall(tokens_text):
+        for path in (font, re.sub(r'\.woff2$', '.LICENSE.txt', font)):
+            if not os.path.isfile(SITE + path):
+                problems.append(f'vd-tokens.css needs website{path}, which is not in the repo')
 
     if problems:
         for p in problems:
             print(f'  ERROR  {p}', file=sys.stderr)
         return 1
     vd = len([t for t in declared if t.startswith('--vd-')])
-    print(f'themes ok: {vd} scheme token(s) × {len(schemes)} scheme(s), '
+    print(f'themes ok: {vd} scheme token(s) × {len(schemes) - len(designs)} scheme(s) + {len(designs)} design(s), '
           f'{len(declared) - vd} derived name(s), {len(pages)} page(s) linked, no colour outside the sheet')
     return 0
 

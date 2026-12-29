@@ -35,3 +35,27 @@ must not bake measurement hooks into the core flow before it is decided.
 
 Until it is answered, we can build and look at the variants but cannot honestly
 claim one "won".
+
+## 29 Dec 2026 — three candidates built, chosen from the header
+
+The three are **Marked up**, **Three copies** and **The reply**. They are not the
+three themes at `/design/` (issue 059), which stay where they are.
+
+What differs from the scope above, and why:
+
+- **They are layouts of the real home page, not prototypes under
+  `website/design/<variant>/`.** The header menu switches between them, so what is
+  compared is the page people get, running the tool they get.
+- **The words are the same in every design.** A candidate that also changed the
+  headline would be a test of the headline. The one addition is a worked example,
+  labelled as scripted, because the page had no way to show what comes back.
+- **The menu replaces the colour menu while the trial runs.** Four designs in five
+  colour schemes would be twenty pages to keep right.
+- **No measurement hooks.** The choice is kept in the browser that made it, and
+  nothing reports it. Comparing by looking and by asking people is open today;
+  counting is not, until the question above is answered.
+- **No QA-to-docs journeys of their own.** The guide's screenshots stay in Signal.
+  The candidates are measured in `tests/integration/home-workflow.test.mjs`.
+
+Still open: put them in front of people, pick one, then delete the others. The
+comment above the design blocks in `website/vd-tokens.css` lists where they live.

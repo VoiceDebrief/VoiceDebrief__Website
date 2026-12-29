@@ -1,0 +1,596 @@
+/* home-designs.css — the home page, laid out three other ways (issue 052).
+
+   The design trial, 29 Dec 2026. Signal is today's page and the control, so
+   nothing in this file may touch it: every rule starts with the design it
+   belongs to, or with .example, the worked example that Signal never shows.
+   Same words, same order, same tool, same anchors in all four. What changes is
+   how it looks.
+
+   Colour comes from vd-tokens.css, as everywhere else on this site: there is no
+   hex here, and CI fails the build if one appears. --vd-x1/-x2/-x3 are the three
+   colours of the example, --vd-desk is what the page sits on, and .vd-desk is
+   anything lying straight on that desk rather than on a sheet or in a bubble.
+
+   Two rules from <vd-workflow> that no design may trade away: the statement of
+   where a recording goes stays inside the tool, word for word, and it is on the
+   first screen at 1100×1000 and 1440×900. home-workflow.test.mjs measures both,
+   in every design. */
+
+
+/* ── What the three share ─────────────────────────────────────────────────── */
+
+/* A browser gives custom elements no height until their script has run. Holding
+   their space open is what stops the page jumping as it loads. */
+:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) wa-site-nav:not(:defined){display:block;height:75px;background:var(--vd-desk)}
+:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) vd-workflow:not(:defined){display:block;min-height:430px}
+@media (min-width:1001px){
+  [data-vd-theme="copies"] vd-workflow:not(:defined){min-height:273px}
+  [data-vd-theme="reply"] vd-workflow:not(:defined){min-height:367px}
+}
+@media (min-width:861px) and (max-width:1000px){:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) wa-site-nav:not(:defined){height:124px}}
+@media (max-width:620px){:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) vd-workflow:not(:defined){min-height:574px}}
+
+:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) h1,
+:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) h2{font-weight:800}
+:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) h1 span{display:inline-block}
+:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) section{border-top:0}
+/* Sections run the full width of the window and carry their own margins, so any
+   of them can be a band of colour. --gut lines the text up with the header. */
+:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]){--gut:max(32px,calc((100% - 1240px)/2))}
+:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .wrap{max-width:none;padding-inline:0}
+@media (max-width:620px){
+  :is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]){--gut:20px}
+  /* On a phone the floating chat button covers the end of the recording
+     statement, the one paragraph that has to be readable before anyone presses
+     anything. So it waits at the foot of the page, and floats again as soon as
+     the chat is open. */
+  :is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) body{position:relative}
+  :is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .chat-window-wrapper:has(> .chat-window[style*="display: none"]){position:absolute}
+  :is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) footer{padding-bottom:104px}
+}
+:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .eyebrow{letter-spacing:0;text-transform:none}
+
+/* The way in that costs nothing is the filled button: a first-time visitor has
+   no key, and this is the one thing here that does not need one. */
+:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) vd-workflow::part(try-demo){background:var(--vd-a);border-color:var(--vd-a);color:var(--vd-ai)}
+:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) vd-workflow::part(try-demo):hover{background:var(--vd-k2);border-color:var(--vd-k2)}
+
+/* The example's parts have names for people who cannot see which is which. A
+   design that prints the names shows them again. */
+:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) :is(.ex-name,.ex-foot){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.example :is(dl,dd,p){margin:0}
+.example svg{display:block;width:100%;height:auto}
+.example path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-width:3px;vector-effect:non-scaling-stroke}
+.example text{fill:var(--ink)}
+.example .on{fill:var(--on,var(--ink))}
+.example .inv{fill:var(--inv)}
+.example .b{font-weight:700}
+.example .h{font-weight:800}
+.example .bg{fill:var(--bg)}
+.example .chip{fill:var(--chip)}
+.example .solid{fill:var(--ink)}
+.example .box{fill:var(--hl)}
+
+
+/* ── Marked up ────────────────────────────────────────────────────────────────
+   Large type aligned left, 2px rules, and highlighter strokes as the only
+   decoration. One colour per topic, and it stays with that topic wherever it
+   turns up: the waveform, the words, the debrief, the picture. Each section's
+   small label is a topic too, so the page is marked up the way a debrief is. */
+
+[data-vd-theme="markedup"] .t1,[data-vd-theme="markedup"] #sources{--hl:var(--vd-x1)}
+[data-vd-theme="markedup"] .t2,[data-vd-theme="markedup"] #workbench{--hl:var(--vd-x2)}
+[data-vd-theme="markedup"] .t3,[data-vd-theme="markedup"] #cost{--hl:var(--vd-x3)}
+
+[data-vd-theme="markedup"] h1{font-size:clamp(2.1rem,4vw,3.6rem);line-height:1.03;letter-spacing:-.024em}
+[data-vd-theme="markedup"] h2{font-size:clamp(1.75rem,3.1vw,2.6rem);line-height:1.1;letter-spacing:-.02em;margin-top:16px}
+[data-vd-theme="markedup"] h3{font-size:1.18rem}
+[data-vd-theme="markedup"] .lede{font-size:1.12rem;line-height:1.56}
+[data-vd-theme="markedup"] .note{font-size:.94rem}
+
+/* A stroke of highlighter: uneven corners, a little wider than the word. */
+[data-vd-theme="markedup"] :is(mark,.eyebrow,dt,.cost-row span:last-child){background:linear-gradient(var(--hl),var(--hl)) 0 0/100% 100% no-repeat;color:var(--vd-i);border-radius:.18em .42em .26em .38em}
+[data-vd-theme="markedup"] mark{padding:.05em .16em;margin-inline:-.04em;font-weight:600;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+[data-vd-theme="markedup"] .eyebrow{width:fit-content;padding:.08em .5em .12em;font-size:1.06rem;font-weight:700}
+
+/* Hero: what to do on the left, what comes back on the right. */
+[data-vd-theme="markedup"] .hero{gap:0;padding:0;align-items:stretch;
+  grid-template-columns:var(--gut) minmax(0,1fr) 48px minmax(0,.49fr) minmax(0,.55fr) var(--gut);
+  grid-template-rows:auto auto 1fr auto}
+[data-vd-theme="markedup"] .hero-words{display:contents}
+[data-vd-theme="markedup"] .hero h1{grid-area:1/2;padding-top:36px}
+[data-vd-theme="markedup"] .hero .lede{grid-area:2/2;max-width:58ch;margin-top:16px}
+[data-vd-theme="markedup"] .hero vd-workflow{grid-area:3/2;align-self:start;margin:22px 0 40px}
+[data-vd-theme="markedup"] .hero .example{grid-area:1/4/4/7}
+[data-vd-theme="markedup"] .hero .pipeline{grid-area:4/1/5/7}
+
+[data-vd-theme="markedup"] vd-workflow::part(panel){border:2px solid var(--vd-i);box-shadow:none}
+[data-vd-theme="markedup"] vd-workflow::part(head){background:none;padding:11px 18px}
+[data-vd-theme="markedup"] vd-workflow::part(body){padding:18px}
+[data-vd-theme="markedup"] vd-workflow::part(drop){background:none;border-color:var(--vd-L);padding:24px 16px}
+[data-vd-theme="markedup"] vd-workflow::part(drop-actions){margin-top:18px}
+[data-vd-theme="markedup"] vd-workflow::part(routing){background:var(--vd-b);border-top-color:var(--vd-l);padding:14px 18px 16px}
+
+/* The dark half runs off the edge of the window, so the example borrows the
+   hero's own columns, outer margin included. */
+[data-vd-theme="markedup"] .example{display:grid;grid-template-rows:auto auto 1fr;
+  grid-template-columns:minmax(0,.49fr) minmax(0,.55fr) 32px;grid-template-columns:subgrid;
+  --ink:var(--vd-i);--inv:var(--vd-c);--bg:var(--vd-c);--chip:var(--vd-c)}
+[data-vd-theme="markedup"] .example::before{content:"";grid-area:3/1/4/-1;background:var(--vd-k)}
+[data-vd-theme="markedup"] .ex-said{grid-area:1/1/2/3;padding-top:40px}
+[data-vd-theme="markedup"] .ex-wave{display:flex;align-items:center;gap:18px;font-weight:600;color:var(--vd-i)}
+[data-vd-theme="markedup"] .ex-wave svg{flex:1;height:64px}
+[data-vd-theme="markedup"] .ex-wave rect{fill:var(--hl)}
+[data-vd-theme="markedup"] .ex-said p{margin-top:16px;font-size:clamp(1.15rem,1.66vw,1.5rem);line-height:1.5;color:var(--vd-m)}
+[data-vd-theme="markedup"] .ex-note{grid-area:2/1/3/3;padding:14px 0 24px;font-size:.94rem;color:var(--vd-m)}
+[data-vd-theme="markedup"] .ex-written{grid-area:3/1;align-self:center;padding:28px 12px 28px 32px;color:var(--vd-ki)}
+[data-vd-theme="markedup"] .ex-written dl{display:grid;gap:14px}
+[data-vd-theme="markedup"] .ex-written dt{width:fit-content;padding:.02em .4em;font-weight:700}
+[data-vd-theme="markedup"] .ex-written dd{margin-top:3px;font-size:1rem;line-height:1.4}
+[data-vd-theme="markedup"] .ex-drawn{grid-area:3/2;align-self:center;padding:28px 0 28px 16px}
+[data-vd-theme="markedup"] .ex-line{display:none}
+/* Once the tool is busy it grows downwards. The example stays level with the
+   reader rather than floating to the middle of a taller column. */
+[data-vd-theme="markedup"] .hero:has(vd-workflow:is([state="running"],[state="results"],[state="error"])) :is(.ex-written,.ex-drawn){align-self:start;position:sticky;top:0}
+
+/* The inventory: one line of it, under the example that shows it. */
+[data-vd-theme="markedup"] .pipeline{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 48px;align-items:center;
+  margin:0;border:0;padding:26px var(--gut) 28px;background:var(--vd-b)}
+[data-vd-theme="markedup"] .pipeline .eyebrow{padding-inline:0;font-size:1.25rem;letter-spacing:-.01em;max-width:9ch;line-height:1.2}
+[data-vd-theme="markedup"] .pipe-row{margin:0;gap:18px;align-items:center;flex-wrap:nowrap}
+[data-vd-theme="markedup"] .pipe-in{flex:none;border:2px dashed var(--vd-L);background:var(--vd-c)}
+[data-vd-theme="markedup"] :is(.pipe-in,.artefact) b{font-size:1.06rem;font-weight:700}
+[data-vd-theme="markedup"] .pipe-in code{font:inherit;font-size:.88rem}
+[data-vd-theme="markedup"] .pipe-arrow{font-size:1.5rem;color:var(--vd-i)}
+[data-vd-theme="markedup"] .pipe-out{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px}
+[data-vd-theme="markedup"] .artefact{border:0;border-left:2px solid var(--vd-i);border-radius:0;background:none;padding:2px 0 4px 14px}
+[data-vd-theme="markedup"] .artefact span{font-size:.94rem;line-height:1.35;color:var(--vd-m)}
+
+/* Everything below the hero: the claim on the left, the detail on the right. */
+[data-vd-theme="markedup"] :is(#sources,#workbench,#cost,#open){margin:0;padding:88px var(--gut)}
+[data-vd-theme="markedup"] #sources{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);grid-template-rows:auto auto auto 1fr;column-gap:72px}
+[data-vd-theme="markedup"] #sources>*{grid-column:1}
+[data-vd-theme="markedup"] #sources>.grid{grid-area:1/2/5/3;display:block;margin:0;border-bottom:2px solid var(--vd-i)}
+[data-vd-theme="markedup"] .card{border:0;border-top:2px solid var(--vd-i);border-radius:0;background:none;padding:15px 0 22px}
+[data-vd-theme="markedup"] .card-head{justify-content:space-between}
+[data-vd-theme="markedup"] .card .fmt{font:inherit;font-size:1rem;color:var(--vd-m)}
+[data-vd-theme="markedup"] .card p{font-size:1.03rem;max-width:62ch;margin-top:4px}
+
+[data-vd-theme="markedup"] #workbench{background:var(--vd-b)}
+[data-vd-theme="markedup"] :is(#workbench,#open){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:72px;align-items:start}
+[data-vd-theme="markedup"] :is(#workbench,#open)>.eyebrow{grid-column:1/-1}
+[data-vd-theme="markedup"] :is(#workbench,#open)>.lede{margin-top:20px}
+[data-vd-theme="markedup"] #workbench>.grid{grid-column:1/-1;margin-top:44px;gap:44px;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);align-items:start}
+[data-vd-theme="markedup"] .wb-quiet{background:none;border:0;border-top:2px solid var(--vd-i);border-radius:0;padding:16px 0 0}
+[data-vd-theme="markedup"] .wb-loud{background:var(--vd-c);border:2px solid var(--vd-i);border-radius:var(--vd-r-panel);padding:20px 24px 22px}
+[data-vd-theme="markedup"] :is(.wb-quiet,.wb-loud)>p{margin-top:4px;font-size:1.03rem}
+[data-vd-theme="markedup"] .tagm{font-size:.9rem;font-weight:600;letter-spacing:0;text-transform:none;background:none;padding:0 .45em;border:1.5px solid currentColor;color:var(--vd-m)}
+[data-vd-theme="markedup"] .points{gap:11px}
+[data-vd-theme="markedup"] .points div{font-size:1.03rem;gap:12px}
+/* The bullet is a dab of the same pen. */
+[data-vd-theme="markedup"] .points b{flex:none;width:13px;height:13px;margin-top:.4rem;font-size:0;background:var(--hl);border-radius:3px 6px 4px 5px}
+[data-vd-theme="markedup"] .wb-feats{gap:0 32px;margin-top:18px}
+[data-vd-theme="markedup"] .wb-feat{border:0;border-top:1px solid var(--vd-L);border-radius:0;background:none;padding:12px 0 16px}
+[data-vd-theme="markedup"] .wb-feat b{font-size:1.06rem}
+[data-vd-theme="markedup"] .wb-feat span{font-size:1rem;margin-top:2px}
+[data-vd-theme="markedup"] .wb-shared{font-size:1rem;margin:0;border-top:1px solid var(--vd-L);color:var(--vd-t)}
+
+[data-vd-theme="markedup"] .cost-grid{gap:72px}
+[data-vd-theme="markedup"] .cost-rows{gap:0;border-bottom:2px solid var(--vd-i)}
+[data-vd-theme="markedup"] .cost-row{align-items:center;border:0;border-top:2px solid var(--vd-i);border-radius:0;background:none;padding:20px 0;font-size:1.12rem;color:var(--vd-i)}
+[data-vd-theme="markedup"] .cost-row span:last-child{padding:.04em .3em .06em;font-size:1.7rem;line-height:1.2;font-weight:800;letter-spacing:-.015em}
+[data-vd-theme="markedup"] #cost .note{max-width:74ch;margin-top:26px}
+
+/* The closing band and the footer are the dark half again, right across. */
+[data-vd-theme="markedup"] :is(#open,footer){background:var(--vd-k);
+  --vd-i:var(--vd-ki);--vd-t:var(--vd-km);--vd-m:var(--vd-km);--vd-at:var(--vd-ki);--vd-l:color-mix(in srgb,var(--vd-ki) 18%,transparent);
+  --vd-a:var(--vd-ki);--vd-ai:var(--vd-k);--vd-c:var(--vd-k);--vd-L:var(--vd-km)}
+[data-vd-theme="markedup"] #open{--hl:var(--vd-x1)}
+[data-vd-theme="markedup"] #open .eyebrow{color:var(--vd-k)}
+[data-vd-theme="markedup"] #open .drop-actions{grid-area:3/1}
+[data-vd-theme="markedup"] #open .lede{grid-area:2/2/4/3}
+[data-vd-theme="markedup"] #open .btn-primary:hover{color:var(--vd-k);background:var(--vd-km);border-color:var(--vd-km)}
+[data-vd-theme="markedup"] footer{margin:0;padding-inline:var(--gut)}
+
+@media (max-width:1000px){
+  [data-vd-theme="markedup"] .hero{grid-template-columns:var(--gut) minmax(0,1fr) var(--gut);grid-template-rows:none}
+  [data-vd-theme="markedup"] .hero h1{padding-top:28px}
+  [data-vd-theme="markedup"] .hero vd-workflow{grid-area:2/2;order:0;margin:20px 0 0}
+  [data-vd-theme="markedup"] .hero .lede{grid-area:3/2;margin-top:22px}
+  [data-vd-theme="markedup"] .hero .example{grid-area:4/1/5/4;grid-template-columns:32px minmax(0,1fr) 32px;grid-template-columns:subgrid;grid-template-rows:auto}
+  [data-vd-theme="markedup"] .hero .pipeline{grid-area:5/1/6/4}
+  [data-vd-theme="markedup"] .ex-said{grid-area:1/2;padding-top:32px}
+  [data-vd-theme="markedup"] .ex-note{grid-area:2/2}
+  [data-vd-theme="markedup"] .example::before{grid-area:3/1/5/4}
+  [data-vd-theme="markedup"] .ex-written{grid-area:3/2;padding:30px 0 0}
+  [data-vd-theme="markedup"] .ex-drawn{grid-area:4/2;padding:24px 0 32px;max-width:520px}
+  [data-vd-theme="markedup"] .hero:has(vd-workflow) :is(.ex-written,.ex-drawn){position:static}
+  [data-vd-theme="markedup"] .pipeline{grid-template-columns:minmax(0,1fr);gap:16px}
+  [data-vd-theme="markedup"] .pipeline .eyebrow{max-width:none}
+  [data-vd-theme="markedup"] :is(#sources,#workbench,#cost,#open){padding-block:64px}
+  [data-vd-theme="markedup"] :is(#sources,#workbench,#open){display:block}
+  [data-vd-theme="markedup"] #sources>.grid{margin-top:32px}
+  [data-vd-theme="markedup"] :is(#workbench,#open)>.lede{margin-top:14px}
+  [data-vd-theme="markedup"] #workbench>.grid{grid-template-columns:minmax(0,1fr);gap:32px;margin-top:32px}
+  [data-vd-theme="markedup"] .cost-grid{gap:32px}
+}
+@media (max-width:760px){[data-vd-theme="markedup"] .pipe-out{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}}
+@media (max-width:620px){
+  [data-vd-theme="markedup"] :is(#sources,#workbench,#cost,#open){padding-block:52px}
+  [data-vd-theme="markedup"] .hero h1{padding-top:24px}
+  [data-vd-theme="markedup"] vd-workflow::part(body){padding:14px}
+  [data-vd-theme="markedup"] vd-workflow::part(drop){padding:18px 12px}
+  [data-vd-theme="markedup"] .pipe-row{display:block}
+  [data-vd-theme="markedup"] .pipe-arrow{transform:rotate(90deg);width:fit-content;margin:4px 0 4px 18px}
+  [data-vd-theme="markedup"] .pipe-out{grid-template-columns:minmax(0,1fr);gap:14px}
+  [data-vd-theme="markedup"] .cost-row{padding:16px 0}
+  [data-vd-theme="markedup"] .cost-row span:last-child{font-size:1.4rem}
+}
+
+
+/* ── Three copies ─────────────────────────────────────────────────────────────
+   A carbon-copy pad on a blue desk. One recording, three sheets: white for what
+   was said, yellow for what matters, pink for the picture. The rest of the page
+   is the same stack, one sheet per section, and the tool is the form you fill
+   in. Wide type for headings, narrow type for what is printed on the forms. */
+
+[data-vd-theme="copies"] body{background:var(--vd-desk)}
+[data-vd-theme="copies"]{--rule:color-mix(in srgb,var(--vd-i) 42%,transparent)}
+
+[data-vd-theme="copies"] h1{font-size:clamp(2.1rem,4vw,3.6rem);line-height:.99;letter-spacing:-.02em;font-stretch:118%}
+[data-vd-theme="copies"] h2{font-size:clamp(1.65rem,3vw,2.5rem);line-height:1.06;letter-spacing:-.018em;font-stretch:116%;margin-top:26px}
+[data-vd-theme="copies"] h3{font-size:1.18rem;font-stretch:104%}
+[data-vd-theme="copies"] .lede{font-size:1.1rem;line-height:1.5}
+[data-vd-theme="copies"] .note{font-size:.92rem;font-stretch:92%;color:var(--vd-t)}
+
+/* Hero: the pad beside the words, the form underneath, right across the desk. */
+[data-vd-theme="copies"] .hero{gap:0 28px;padding:0 var(--gut) 56px;align-items:center;
+  grid-template:"words pad" auto "tool tool" auto "how how" auto / minmax(0,.92fr) minmax(0,1.2fr)}
+[data-vd-theme="copies"] .hero-words{display:contents}
+[data-vd-theme="copies"] .hero h1{grid-area:words;align-self:start;padding-top:40px}
+[data-vd-theme="copies"] .hero .lede{grid-area:words;align-self:end;max-width:42ch;margin:0 0 30px;color:var(--vd-i)}
+[data-vd-theme="copies"] .hero vd-workflow{grid-area:tool;position:relative;z-index:5}
+[data-vd-theme="copies"] .hero .pipeline{grid-area:how}
+
+/* Each sheet is 42 parts wide and lies 13 of them over the one before. */
+[data-vd-theme="copies"] .example{grid-area:pad;display:grid;grid-template-columns:minmax(0,29fr) minmax(0,13fr) minmax(0,16fr) minmax(0,13fr) minmax(0,29fr);padding:26px 10px 0 0}
+[data-vd-theme="copies"] .ex-note{grid-area:2/1/3/-1;padding:20px 0 14px;text-align:right;font-size:.94rem;color:var(--vd-ki)}
+[data-vd-theme="copies"] :is(.ex-said,.ex-written,.ex-drawn){position:relative;min-height:366px;padding:36px 18px 44px;
+  background:var(--sheet);color:var(--vd-i);font-size:1rem;line-height:1.42;font-stretch:88%;
+  box-shadow:0 2px 0 var(--vd-sh),0 16px 26px -14px var(--vd-sh)}
+[data-vd-theme="copies"] .ex-said{grid-area:1/1/2/3;--sheet:var(--vd-x1);transform:rotate(-3.2deg);padding-right:41%;z-index:1}
+[data-vd-theme="copies"] .ex-written{grid-area:1/2/2/5;--sheet:var(--vd-x2);transform:translateY(12px) rotate(1deg);padding-right:38%;z-index:2}
+[data-vd-theme="copies"] .ex-drawn{grid-area:1/4/2/6;--sheet:var(--vd-x3);transform:translateY(4px) rotate(4.4deg);z-index:3;
+  --ink:var(--vd-i);--hl:var(--vd-desk);--on:var(--vd-x3);--inv:var(--vd-x3);--chip:var(--vd-x3);--bg:transparent}
+/* Punched holes: the desk showing through. */
+[data-vd-theme="copies"] :is(.ex-said,.ex-written,.ex-drawn,#sources,#workbench,#cost)::before{content:"";position:absolute;inset:11px 16px auto;height:10px;
+  background:radial-gradient(circle at 5px 5px,var(--vd-desk) 0 4px,transparent 4.5px) 0 0/22px 10px space no-repeat}
+[data-vd-theme="copies"] .ex-name{position:static;width:auto;height:auto;clip-path:none;display:block;overflow:visible;
+  font-size:1.15rem;font-weight:800;font-stretch:104%;border-bottom:2px solid;padding-bottom:7px;margin-bottom:10px}
+[data-vd-theme="copies"] .ex-foot{width:auto;height:auto;clip-path:none;left:18px;bottom:13px;font-size:.9rem;line-height:1.25;white-space:normal}
+[data-vd-theme="copies"] .ex-said .ex-foot{right:35%}
+[data-vd-theme="copies"] .ex-written .ex-foot{right:40%}
+/* As much of the words as the sheet holds. The rest is under the next one. */
+[data-vd-theme="copies"] .ex-said p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:12;line-clamp:12;overflow:hidden}
+[data-vd-theme="copies"] :is(.ex-wave,.ex-line){display:none}
+[data-vd-theme="copies"] mark{background:none;color:inherit}
+[data-vd-theme="copies"] .ex-written dl>div{border-bottom:1px solid var(--rule);padding:7px 0 8px}
+[data-vd-theme="copies"] .ex-written dt{font-weight:700}
+
+/* The tool, as the form at the front of the pad: what you fill in on the left,
+   the small print that is not small on the right. */
+[data-vd-theme="copies"] vd-workflow::part(panel){border:0;box-shadow:0 2px 0 var(--vd-sh),0 18px 30px -16px var(--vd-sh)}
+[data-vd-theme="copies"] vd-workflow::part(head){background:none;border-bottom:2px solid var(--vd-i);margin:0 22px;padding:14px 0 9px}
+[data-vd-theme="copies"] vd-workflow::part(body){padding:20px 22px 22px}
+[data-vd-theme="copies"] vd-workflow::part(drop){background:none;border-color:var(--vd-L);padding:22px 16px}
+[data-vd-theme="copies"] vd-workflow::part(drop-actions){margin-top:16px}
+[data-vd-theme="copies"] vd-workflow::part(try-demo){background:var(--vd-x2);border-color:var(--vd-x2);color:var(--vd-i)}
+[data-vd-theme="copies"] vd-workflow::part(try-demo):hover{background:var(--vd-i);border-color:var(--vd-i);color:var(--vd-c)}
+[data-vd-theme="copies"] vd-workflow::part(routing){background:var(--vd-b);border-top:0}
+/* Two columns in every state, so nothing moves house when a button is pressed:
+   what you do and what you get on the left, and what to know about it, the
+   statement first and the caveat after, in the same place on the right. */
+@media (min-width:861px){
+  [data-vd-theme="copies"] vd-workflow::part(panel){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+  [data-vd-theme="copies"] vd-workflow::part(head),[data-vd-theme="copies"] vd-workflow::part(stamp){grid-column:1/-1}
+  [data-vd-theme="copies"] vd-workflow::part(routing),[data-vd-theme="copies"] vd-workflow::part(caveat){margin:20px 22px 22px 0;padding:16px 20px}
+  [data-vd-theme="copies"] vd-workflow::part(caveat){align-self:start;border:1px solid var(--vd-wl)}
+}
+
+/* The inventory: a row of slips off the same pad, in the colour of the sheet
+   each one describes. */
+[data-vd-theme="copies"] .pipeline{border:0;margin:0;padding:46px 0 0}
+[data-vd-theme="copies"] .pipeline .eyebrow{font-size:1.25rem;font-stretch:112%}
+[data-vd-theme="copies"] .pipe-row{gap:16px;margin-top:16px;flex-wrap:nowrap}
+[data-vd-theme="copies"] .pipe-in{flex:none;border:2px dashed var(--vd-x2);padding:12px 18px}
+[data-vd-theme="copies"] .pipe-in b{font-size:1.06rem;font-weight:700}
+[data-vd-theme="copies"] .pipe-in code{font:inherit;font-size:.9rem;color:var(--vd-t)}
+[data-vd-theme="copies"] .pipe-arrow{color:var(--vd-x2);font-size:1.5rem}
+[data-vd-theme="copies"] .pipe-out{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+[data-vd-theme="copies"] .artefact{border:0;background:var(--vd-x1);padding:12px 16px 14px}
+[data-vd-theme="copies"] .artefact:nth-child(3){background:var(--vd-x2)}
+[data-vd-theme="copies"] .artefact:nth-child(4){background:var(--vd-x3)}
+[data-vd-theme="copies"] .artefact b{color:var(--vd-k);font-size:1.1rem;font-weight:800}
+[data-vd-theme="copies"] .artefact span{color:var(--vd-k);font-size:.94rem;font-stretch:92%}
+
+/* One sheet per section, laid down the desk. */
+[data-vd-theme="copies"] :is(#sources,#workbench,#cost){position:relative;width:min(100% - 2*20px,1288px);margin:0 auto 40px;
+  padding:46px 48px 52px;background:var(--sheet);box-shadow:0 2px 0 var(--vd-sh),0 24px 34px -22px var(--vd-sh)}
+[data-vd-theme="copies"] #sources{--sheet:var(--vd-x1)}
+[data-vd-theme="copies"] #workbench{--sheet:var(--vd-x2)}
+[data-vd-theme="copies"] #cost{--sheet:var(--vd-x3)}
+[data-vd-theme="copies"] .eyebrow{font-size:1.15rem;font-weight:800;font-stretch:104%;color:var(--vd-i)}
+[data-vd-theme="copies"] :is(#sources,#workbench,#cost) .eyebrow{border-bottom:2px solid;padding-bottom:9px}
+[data-vd-theme="copies"] :is(#sources,#workbench,.cost-grid){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 56px;align-items:start}
+[data-vd-theme="copies"] :is(#sources,#workbench)>:is(.eyebrow,.grid,.note){grid-column:1/-1}
+[data-vd-theme="copies"] :is(#sources,#workbench)>.lede{margin-top:27px}
+[data-vd-theme="copies"] :is(#sources,#workbench)>.grid{margin-top:36px}
+
+[data-vd-theme="copies"] .card{border:0;background:none;border-radius:0;padding:14px 0 0;border-top:1px solid var(--rule)}
+[data-vd-theme="copies"] #sources .grid{gap:26px 36px}
+[data-vd-theme="copies"] .card-head{justify-content:space-between}
+[data-vd-theme="copies"] .card .fmt{font:inherit;font-size:.96rem;font-stretch:88%;color:var(--vd-t)}
+[data-vd-theme="copies"] .card p{font-size:1.02rem;line-height:1.45;font-stretch:94%}
+
+[data-vd-theme="copies"] #workbench .grid{gap:36px;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);align-items:start}
+[data-vd-theme="copies"] .wb-quiet{background:none;border:0;border-top:1px solid var(--rule);border-radius:0;padding:14px 0 0}
+[data-vd-theme="copies"] :is(.wb-quiet,.wb-loud)>p{font-size:1.02rem;margin-top:5px}
+[data-vd-theme="copies"] .points div{font-size:1.02rem;line-height:1.45;color:var(--vd-i)}
+[data-vd-theme="copies"] .tagm{font-size:.9rem;font-weight:600;letter-spacing:0;text-transform:none;background:none;border:1.5px solid currentColor;padding:0 .45em;color:inherit}
+/* The louder half is the solid block of ink. */
+[data-vd-theme="copies"] .wb-loud{background:var(--vd-k);border:0;padding:20px 24px 24px;color:var(--vd-ki);--rule:color-mix(in srgb,var(--vd-ki) 26%,transparent)}
+[data-vd-theme="copies"] .wb-loud :is(h3,p,b,.wb-shared){color:var(--vd-ki)}
+[data-vd-theme="copies"] .wb-feats{gap:0 30px}
+[data-vd-theme="copies"] .wb-feat{border:0;border-top:1px solid var(--rule);background:none;border-radius:0;padding:12px 0 16px}
+[data-vd-theme="copies"] .wb-feat b{font-size:1.06rem}
+[data-vd-theme="copies"] .wb-feat span{font-size:1rem;line-height:1.42;color:var(--vd-km);font-stretch:94%}
+[data-vd-theme="copies"] .wb-shared{margin:0;font-size:1rem;border-color:var(--rule)}
+
+/* The bill, on the copy you would keep. */
+[data-vd-theme="copies"] .cost-grid{grid-template-rows:auto auto 1fr}
+[data-vd-theme="copies"] .cost-grid>div:first-child{display:contents}
+[data-vd-theme="copies"] #cost .eyebrow{grid-column:1/-1}
+[data-vd-theme="copies"] #cost .lede{grid-column:1}
+[data-vd-theme="copies"] #cost .cost-rows{grid-area:2/2/4/3;margin-top:14px;gap:0}
+[data-vd-theme="copies"] .cost-row{align-items:baseline;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:none;padding:14px 0;font-size:1.1rem;color:var(--vd-i)}
+[data-vd-theme="copies"] .cost-row:last-child{border-bottom:2px solid}
+[data-vd-theme="copies"] .cost-row span:last-child{font-size:1.8rem;line-height:1.1;font-weight:800;font-stretch:108%;color:var(--vd-i)}
+[data-vd-theme="copies"] #cost .note{max-width:86ch;margin-top:26px}
+
+[data-vd-theme="copies"] #open{margin:0;padding:52px var(--gut) 76px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:64px}
+[data-vd-theme="copies"] #open .eyebrow{grid-column:1/-1}
+[data-vd-theme="copies"] #open h2{margin-top:12px}
+[data-vd-theme="copies"] #open .lede{grid-area:2/2/4/3;margin-top:14px}
+[data-vd-theme="copies"] #open .drop-actions{grid-area:3/1}
+[data-vd-theme="copies"] #open .btn-primary:hover{background:var(--vd-i);border-color:var(--vd-i);color:var(--vd-ai)}
+[data-vd-theme="copies"] #open .btn-quiet{background:none;border-color:var(--vd-i)}
+[data-vd-theme="copies"] footer{margin:0;padding-inline:var(--gut)}
+
+/* The chat button is the accent, and here the accent is the desk. */
+[data-vd-theme="copies"] .chat-window-toggle{--chat--toggle--color:var(--vd-i);--vd-ai:var(--vd-i);
+  --chat--toggle--background:var(--vd-x2);--chat--toggle--hover--background:var(--vd-x2);--chat--toggle--active--background:var(--vd-x2)}
+[data-vd-theme="copies"] .chat-window-wrapper .chat-window-toggle:focus-visible{outline-color:var(--vd-ki)}
+
+/* On a narrower sheet the line at the foot takes two rows. */
+@media (max-width:1279px){[data-vd-theme="copies"] :is(.ex-said,.ex-written){padding-bottom:62px}}
+@media (max-width:1000px){
+  [data-vd-theme="copies"] .hero{grid-template:"h1" auto "tool" auto "lede" auto "pad" auto "how" auto / minmax(0,1fr)}
+  [data-vd-theme="copies"] .hero h1{grid-area:h1;padding:30px 0 20px}
+  [data-vd-theme="copies"] .hero vd-workflow{order:0}
+  [data-vd-theme="copies"] .hero .lede{grid-area:lede;max-width:60ch;margin:24px 0 0}
+  [data-vd-theme="copies"] .example{padding-top:34px}
+  [data-vd-theme="copies"] .ex-note{text-align:left}
+  [data-vd-theme="copies"] .pipe-out{grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-vd-theme="copies"] :is(#sources,#workbench,#cost){padding:44px 32px 40px;margin-bottom:28px}
+  [data-vd-theme="copies"] :is(#sources,#workbench,.cost-grid,#open){display:block}
+  [data-vd-theme="copies"] :is(#sources,#workbench)>.lede{margin-top:14px}
+  [data-vd-theme="copies"] #workbench .grid{grid-template-columns:minmax(0,1fr);gap:28px}
+  [data-vd-theme="copies"] #open{padding-block:36px 60px}
+}
+@media (max-width:620px){
+  [data-vd-theme="copies"] .hero h1{padding:24px 0 16px}
+  [data-vd-theme="copies"] vd-workflow::part(head){margin:0 16px}
+  [data-vd-theme="copies"] vd-workflow::part(body){padding:14px 16px 16px}
+  [data-vd-theme="copies"] vd-workflow::part(drop){padding:18px 12px}
+  /* No room to fan them, so the sheets lie one on the next. */
+  [data-vd-theme="copies"] .example{display:block;padding:26px 0 0}
+  [data-vd-theme="copies"] :is(.ex-said,.ex-written,.ex-drawn){min-height:0;padding:34px 18px 44px;font-size:1.06rem}
+  [data-vd-theme="copies"] :is(.ex-said,.ex-written){padding-bottom:62px}
+  [data-vd-theme="copies"] :is(.ex-said,.ex-written) .ex-foot{right:18px;bottom:32px}
+  [data-vd-theme="copies"] .ex-said p{display:block}
+  [data-vd-theme="copies"] :is(.ex-written,.ex-drawn){margin-top:-18px}
+  [data-vd-theme="copies"] .ex-said{transform:rotate(-.9deg)}
+  [data-vd-theme="copies"] .ex-written{transform:rotate(.6deg)}
+  [data-vd-theme="copies"] .ex-drawn{transform:rotate(-.5deg)}
+  [data-vd-theme="copies"] .pipe-row{display:block}
+  [data-vd-theme="copies"] .pipe-arrow{transform:rotate(90deg);width:fit-content;margin:2px 0 2px 20px}
+  [data-vd-theme="copies"] :is(#sources,#workbench,#cost){width:calc(100% - 2*10px);padding:40px 20px 34px;margin-bottom:18px}
+  [data-vd-theme="copies"] .wb-loud{padding:18px 18px 20px}
+  [data-vd-theme="copies"] .cost-row span:last-child{font-size:1.4rem}
+}
+
+
+/* ── The reply ────────────────────────────────────────────────────────────────
+   One message thread. A long voice note arrives on the left, the short version
+   goes back on the right, and the tool is the box you would type in. Below it
+   the page stays a thread: what you might ask on the left, in white, and what
+   VoiceDebrief says back on the right, in maroon. */
+
+[data-vd-theme="reply"] body{background:var(--vd-desk)}
+[data-vd-theme="reply"]{--in:var(--vd-r-card) var(--vd-r-card) var(--vd-r-card) 5px;--out:var(--vd-r-card) var(--vd-r-card) 5px var(--vd-r-card)}
+
+[data-vd-theme="reply"] h1{font-size:clamp(2.4rem,4.9vw,4.4rem);line-height:.97;letter-spacing:-.02em}
+[data-vd-theme="reply"] h2{font-size:clamp(1.9rem,3.5vw,3rem);line-height:1.02;letter-spacing:-.016em;margin-top:22px}
+[data-vd-theme="reply"] h3{font-size:1.25rem}
+[data-vd-theme="reply"] .lede{font-size:1.17rem;line-height:1.48;color:var(--vd-i)}
+[data-vd-theme="reply"] .lede a{color:inherit}
+[data-vd-theme="reply"] .note{font-size:1rem;color:var(--vd-i)}
+
+/* A line across the thread, the way messaging apps mark a new day. */
+[data-vd-theme="reply"] .eyebrow{display:flex;align-items:center;gap:18px;font-size:1.06rem;font-weight:600;color:var(--vd-i)}
+[data-vd-theme="reply"] .eyebrow::before,[data-vd-theme="reply"] .eyebrow::after{content:"";flex:1;height:2px;border-radius:2px;background:currentColor;opacity:.28}
+
+[data-vd-theme="reply"] .hero{gap:10px 64px;padding:34px var(--gut) 72px;align-items:start;
+  grid-template:"words thread" auto "words tool" 1fr / minmax(0,1fr) minmax(0,1.05fr)}
+[data-vd-theme="reply"] .hero-words{grid-area:words}
+[data-vd-theme="reply"] .hero .lede{max-width:36ch;margin-top:20px}
+
+[data-vd-theme="reply"] .example{grid-area:thread;display:grid;gap:10px;align-items:end;font-size:1.06rem;line-height:1.38;
+  grid-template:"in in" auto "out out" auto "note pic" auto / minmax(0,1fr) 250px;
+  --ink:var(--vd-i);--inv:var(--vd-c);--bg:var(--vd-c);--chip:var(--vd-c)}
+[data-vd-theme="reply"] .example :is(.t1,.t2){--hl:var(--vd-x3)}
+[data-vd-theme="reply"] .example .t3{--hl:var(--vd-desk)}
+[data-vd-theme="reply"] .ex-said{grid-area:in;justify-self:start;width:min(100%,340px);padding:12px 20px 12px 18px;background:var(--vd-x1);border-radius:var(--in)}
+[data-vd-theme="reply"] .ex-said p{display:none}
+[data-vd-theme="reply"] .ex-wave{display:flex;align-items:center;gap:16px;color:var(--vd-i)}
+[data-vd-theme="reply"] .ex-wave svg{flex:1;height:36px}
+[data-vd-theme="reply"] .ex-wave path{stroke-width:2.4px}
+[data-vd-theme="reply"] .ex-wave rect{display:none}
+[data-vd-theme="reply"] .ex-written{grid-area:out;justify-self:end;max-width:88%;padding:13px 19px 14px;background:var(--vd-x2);color:var(--vd-ki);border-radius:var(--out)}
+[data-vd-theme="reply"] .ex-written dl{display:none}
+[data-vd-theme="reply"] .ex-drawn{grid-area:pic;padding:12px;background:var(--vd-x1);border-radius:var(--out)}
+[data-vd-theme="reply"] .ex-note{grid-area:note;max-width:26ch;font-size:.94rem;color:var(--vd-i)}
+
+/* The message box: what to do on the left, the ways to do it on the right. */
+[data-vd-theme="reply"] .hero vd-workflow{grid-area:tool;margin-top:4px}
+[data-vd-theme="reply"] vd-workflow::part(panel){border:0;box-shadow:none}
+[data-vd-theme="reply"] vd-workflow::part(head){background:none;border:0;padding:14px 22px 10px}
+[data-vd-theme="reply"] vd-workflow::part(body){padding:2px 14px 14px}
+[data-vd-theme="reply"] vd-workflow[state="running"]::part(body){padding-top:16px}
+[data-vd-theme="reply"] vd-workflow::part(drop){background:none;border-color:var(--vd-L);display:grid;grid-template:auto 1fr / minmax(0,1fr) auto;gap:0 20px;align-items:start;text-align:left;padding:18px 18px 18px 20px}
+[data-vd-theme="reply"] vd-workflow::part(drop-actions){grid-area:1/2/3/3;margin:0;flex-direction:column;align-items:stretch;gap:8px}
+[data-vd-theme="reply"] vd-workflow::part(routing){background:var(--vd-tn);border-top:0;padding:15px 22px 18px}
+
+[data-vd-theme="reply"] .pipeline{border:0;margin-top:34px;padding:0}
+[data-vd-theme="reply"] .pipe-row{gap:12px}
+[data-vd-theme="reply"] .pipe-in{border:2px dashed var(--vd-i);padding:12px 18px}
+[data-vd-theme="reply"] .pipe-in b{font-size:1.06rem}
+[data-vd-theme="reply"] .pipe-in code{font:inherit;font-size:.94rem;max-width:12ch;color:var(--vd-i)}
+[data-vd-theme="reply"] .pipe-arrow{color:var(--vd-i);font-size:1.4rem}
+[data-vd-theme="reply"] .artefact{border:0;background:var(--vd-x3);padding:10px 16px 12px;border-radius:18px 18px 18px 5px}
+[data-vd-theme="reply"] .artefact b{font-size:1.06rem;font-weight:700}
+[data-vd-theme="reply"] .artefact span{font-size:.94rem;line-height:1.3;color:var(--vd-i)}
+
+[data-vd-theme="reply"] :is(#sources,#workbench,#cost,#open){margin:0;padding:0 var(--gut) 84px}
+[data-vd-theme="reply"] :is(#sources,#workbench,#open){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 64px;align-items:start}
+[data-vd-theme="reply"] :is(#sources,#workbench,#open)>:is(.eyebrow,.grid,.note){grid-column:1/-1}
+[data-vd-theme="reply"] :is(#sources,#workbench,#open)>.lede{margin-top:24px}
+[data-vd-theme="reply"] .grid{margin-top:34px}
+
+[data-vd-theme="reply"] .card{border:0;background:var(--vd-c);border-radius:var(--in);padding:18px 22px 22px}
+[data-vd-theme="reply"] .card-head{justify-content:space-between}
+[data-vd-theme="reply"] .card .fmt{font:inherit;font-size:1rem;color:var(--vd-m)}
+[data-vd-theme="reply"] .card p{font-size:1.06rem;line-height:1.45}
+
+[data-vd-theme="reply"] #workbench .grid{gap:14px 0;grid-template-columns:minmax(0,1fr)}
+[data-vd-theme="reply"] .wb-quiet{justify-self:start;width:min(100%,620px);border:0;background:var(--vd-c);border-radius:var(--in);padding:20px 24px 24px}
+[data-vd-theme="reply"] .wb-loud{justify-self:end;width:min(100%,900px);border:0;background:var(--vd-k);border-radius:var(--out);padding:20px 24px 24px}
+[data-vd-theme="reply"] :is(.wb-quiet,.wb-loud)>p{font-size:1.06rem;margin-top:4px}
+[data-vd-theme="reply"] .wb-loud :is(h3,p,b,.tagm,.wb-shared){color:var(--vd-ki)}
+[data-vd-theme="reply"] .tagm{font-size:.94rem;font-weight:500;letter-spacing:0;text-transform:none;background:none;border:1.5px solid currentColor;border-radius:99px;padding:0 .6em}
+[data-vd-theme="reply"] .points div{font-size:1.06rem;line-height:1.45}
+[data-vd-theme="reply"] .wb-feat{border:0;background:var(--vd-k2);border-radius:18px;padding:13px 18px 16px}
+[data-vd-theme="reply"] .wb-feat b{font-size:1.06rem}
+[data-vd-theme="reply"] .wb-feat span{font-size:1rem;line-height:1.42;color:var(--vd-km);margin-top:3px}
+[data-vd-theme="reply"] .wb-shared{border:0;padding:0;font-size:1rem}
+
+/* Three questions, three answers. */
+[data-vd-theme="reply"] .cost-grid{grid-template:auto auto 1fr / minmax(0,1fr) minmax(0,1fr);gap:0 64px}
+[data-vd-theme="reply"] .cost-grid>div:first-child{display:contents}
+[data-vd-theme="reply"] #cost .eyebrow{grid-column:1/-1}
+[data-vd-theme="reply"] #cost .lede{grid-column:1}
+[data-vd-theme="reply"] #cost .cost-rows{grid-area:2/2/4/3;margin-top:26px;gap:12px}
+[data-vd-theme="reply"] .cost-row{display:grid;justify-content:stretch;gap:6px;border:0;background:none;border-radius:0;padding:0;font-size:1.1rem}
+[data-vd-theme="reply"] .cost-row span{width:fit-content;padding:11px 19px 12px;line-height:1.35}
+[data-vd-theme="reply"] .cost-row span:first-child{background:var(--vd-c);border-radius:var(--in)}
+[data-vd-theme="reply"] .cost-row span:last-child{justify-self:end;background:var(--vd-k);color:var(--vd-ki);border-radius:var(--out);font-size:1.5rem;line-height:1.2;font-weight:700}
+[data-vd-theme="reply"] #cost .note{max-width:80ch;margin-top:28px}
+
+[data-vd-theme="reply"] #open .lede{grid-area:2/2/4/3}
+[data-vd-theme="reply"] #open .drop-actions{grid-area:3/1}
+[data-vd-theme="reply"] .btn-primary:hover{background:var(--vd-k2);border-color:var(--vd-k2)}
+[data-vd-theme="reply"] .btn-quiet{border-color:var(--vd-c)}
+[data-vd-theme="reply"] footer{margin:0;padding-inline:var(--gut)}
+
+@media (min-width:1001px) and (max-width:1279px){
+  [data-vd-theme="reply"] .hero{column-gap:52px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+  [data-vd-theme="reply"] .pipe-row{display:block}
+  [data-vd-theme="reply"] .pipe-in{width:fit-content}
+  [data-vd-theme="reply"] .pipe-in code{max-width:none}
+  [data-vd-theme="reply"] .pipe-arrow{transform:rotate(90deg);width:fit-content;margin:2px 0 2px 20px}
+}
+@media (max-width:1000px){
+  [data-vd-theme="reply"] .hero{grid-template:"h1" auto "tool" auto "thread" auto "lede" auto "how" auto / minmax(0,1fr);gap:0;padding:28px var(--gut) 56px}
+  [data-vd-theme="reply"] .hero-words{display:contents}
+  [data-vd-theme="reply"] .hero h1{grid-area:h1}
+  [data-vd-theme="reply"] .hero .lede{grid-area:lede;max-width:60ch;margin-top:30px}
+  [data-vd-theme="reply"] .hero .pipeline{grid-area:how}
+  [data-vd-theme="reply"] .hero vd-workflow{order:0;margin-top:20px}
+  [data-vd-theme="reply"] .example{margin-top:28px}
+  [data-vd-theme="reply"] :is(#sources,#workbench,#cost,#open){padding-bottom:64px}
+  [data-vd-theme="reply"] :is(#sources,#workbench,#open,.cost-grid){display:block}
+  [data-vd-theme="reply"] :is(#sources,#workbench,#open)>.lede{margin-top:16px}
+}
+@media (max-width:620px){
+  [data-vd-theme="reply"] .hero{padding-top:22px}
+  [data-vd-theme="reply"] .hero vd-workflow{margin-top:16px}
+  [data-vd-theme="reply"] vd-workflow::part(drop){display:block;text-align:center;padding:16px 12px}
+  [data-vd-theme="reply"] vd-workflow::part(drop-actions){margin-top:14px}
+  [data-vd-theme="reply"] .example{grid-template-columns:minmax(0,1fr) 62%}
+  [data-vd-theme="reply"] .pipe-row{display:block}
+  [data-vd-theme="reply"] .pipe-arrow{transform:rotate(90deg);width:fit-content;margin:2px 0 2px 20px}
+  [data-vd-theme="reply"] .pipe-out{grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-vd-theme="reply"] .cost-row span:last-child{font-size:1.3rem}
+}
+
+
+/* ── Clear of the chat button ─────────────────────────────────────────────────
+   Wider than a phone, the chat button floats as it does today, and until the
+   window has a margin to spare it floats over the right-hand edge of the page.
+   The statement keeps its words out of that strip, so the button cannot cover
+   them wherever the page is scrolled to. Down here because it has to win over
+   each design's own padding. Marked up needs it only in one column: in two, its
+   tool is on the left. */
+
+@media (min-width:621px) and (max-width:1000px){
+  :is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) vd-workflow::part(routing){padding-right:66px}
+}
+@media (min-width:1001px) and (max-width:1365px){
+  [data-vd-theme="copies"] vd-workflow::part(routing){padding-right:46px}
+  [data-vd-theme="reply"] vd-workflow::part(routing){padding-right:66px}
+}
+
+
+/* ── One opening moment each ──────────────────────────────────────────────────
+   Played once, when the page opens or the design is chosen. Nothing on the page
+   waits for it, and anyone who has asked for less motion gets the end state. */
+
+@media (prefers-reduced-motion:no-preference){
+  /* Marked up: the pen goes through the words, then the debrief is there. */
+  [data-vd-theme="markedup"] .ex-said mark{animation:vd-stroke .45s ease-out backwards}
+  [data-vd-theme="markedup"] .ex-wave rect{transform-origin:left;transform-box:fill-box;animation:vd-grow .45s ease-out backwards}
+  [data-vd-theme="markedup"] :is(.ex-written .t1,.ex-written .t2,.ex-written .t3,.ex-drawn .t1,.ex-drawn .t2,.ex-drawn .t3){animation:vd-appear .4s ease-out backwards}
+  [data-vd-theme="markedup"] .ex-said .t1{animation-delay:.25s}
+  [data-vd-theme="markedup"] .ex-said .t2{animation-delay:.6s}
+  [data-vd-theme="markedup"] .ex-said .t3{animation-delay:.95s}
+  [data-vd-theme="markedup"] :is(.ex-written,.ex-drawn) .t1{animation-delay:1.35s}
+  [data-vd-theme="markedup"] :is(.ex-written,.ex-drawn) .t2{animation-delay:1.5s}
+  [data-vd-theme="markedup"] :is(.ex-written,.ex-drawn) .t3{animation-delay:1.65s}
+
+  /* The reply: each message lands in turn, from the corner it was sent from. */
+  [data-vd-theme="reply"] :is(.ex-said,.ex-written,.ex-drawn){animation:vd-land .38s cubic-bezier(.2,.9,.3,1.15) backwards}
+  [data-vd-theme="reply"] .ex-said{transform-origin:0 100%;animation-delay:.15s}
+  [data-vd-theme="reply"] .ex-written{transform-origin:100% 100%;animation-delay:.75s}
+  [data-vd-theme="reply"] .ex-drawn{transform-origin:100% 100%;animation-delay:1.2s}
+}
+@media (prefers-reduced-motion:no-preference) and (min-width:621px){
+  /* Three copies: the pad fans open. */
+  [data-vd-theme="copies"] :is(.ex-written,.ex-drawn){animation:vd-fan .8s cubic-bezier(.2,.8,.25,1) .25s backwards}
+  [data-vd-theme="copies"] .ex-written{--from:-69%}
+  [data-vd-theme="copies"] .ex-drawn{--from:-138%}
+}
+@keyframes vd-stroke{from{background-size:0 100%}}
+@keyframes vd-grow{from{transform:scaleX(0)}}
+@keyframes vd-appear{from{opacity:0}}
+@keyframes vd-land{from{opacity:0;transform:translateY(12px) scale(.94)}}
+@keyframes vd-fan{from{transform:translate(var(--from),0) rotate(-3.2deg)}}

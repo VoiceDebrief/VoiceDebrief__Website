@@ -14,6 +14,9 @@
    3. THE ROUTING STATEMENT IS ON SCREEN, in every pre-result state, welded to
       the panel, and not styled as a warning. Also asserted by measurement: it is
       inside the panel's bounding box and above the fold at 1100x1000.
+   4. ALL OF THAT HOLDS IN EVERY DESIGN ON TRIAL (issue 052). The candidates lay
+      this page out their own way, so what a layout can break is measured in each:
+      the statement, the words, and whether the page fits its window.
 
    No key is set for the keyless part, and every request to OpenRouter is ABORTED
    rather than mocked — so if the home panel ever reached the network without a
@@ -354,6 +357,111 @@ try {
         fit.natural === 1600 && fit.img > 0 && fit.img <= fit.pane + 0.5, JSON.stringify(fit))
     check('no page errors on the drawing run', p2errs.length === 0, p2errs.slice(0, 3).join(' | '))
     await p2.close()
+
+    /* ── 7. the designs on trial (issue 052) ─────────────────────────────
+       Only layout is asked about here, so nothing outside this origin answers.
+       The engine is left LOADING rather than refused: that is the first screen a
+       visitor gets, and a refusal would swap it for an error. */
+    const DESIGNS = ['signal', 'markedup', 'copies', 'reply']
+    const SIZES = [[1440, 900], [1100, 1000], [1280, 800], [1010, 900], [900, 1000], [768, 1024], [390, 844], [360, 740]]
+    const openIn = async (design, w, h, page = '/') => {
+        const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' })
+        await ctx.addInitScript(d => { if (!sessionStorage.getItem('seeded')) {
+            sessionStorage.setItem('seeded', '1'); localStorage.setItem('vd.theme', d) } }, design)
+        const p = await ctx.newPage()
+        p.on('pageerror', e => errs.push(`${design}: ${String(e).slice(0, 180)}`))
+        await p.route(u => u.hostname !== '127.0.0.1', r => r.request().url().startsWith(TOOLS_ORIGIN) ? undefined : r.abort())
+        await p.goto(`http://127.0.0.1:${PORT}${page}`, { waitUntil: 'load' })
+        if (page === '/') await p.waitForFunction(() => document.querySelector('vd-workflow')?.shadowRoot?.querySelector('.panel'))
+        await p.evaluate(() => document.fonts.ready)
+        return p
+    }
+    const measure = (p) => p.evaluate(() => {
+        const sr = document.querySelector('vd-workflow').shadowRoot
+        const h = sr.querySelector('.honesty'), hb = h.getBoundingClientRect()
+        const pb = sr.querySelector('.panel').getBoundingClientRect()
+        const words = document.createRange(); words.selectNodeContents(h)
+        const example = document.querySelector('.example')
+        // Every run of words outside the example that has a box to be read in.
+        const seen = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+        for (let n; (n = walk.nextNode());) {
+            if (!/\w/.test(n.data) || example.contains(n) || !n.parentElement.closest('.wrap,footer')) continue
+            const r = document.createRange(); r.selectNodeContents(n)
+            const b = r.getBoundingClientRect()
+            if (b.width > 2 && b.height > 2 && getComputedStyle(n.parentElement).visibility === 'visible')
+                seen.push(n.data.replace(/\s+/g, ' ').trim())
+        }
+        return {
+            design: document.documentElement.getAttribute('data-vd-theme'),
+            state: document.querySelector('vd-workflow').state,
+            text: h.textContent.replace(/\s+/g, ' ').trim(),
+            inside: hb.top >= pb.top - 1 && hb.bottom <= pb.bottom + 1 && hb.left >= pb.left - 1 && hb.right <= pb.right + 1,
+            whole: hb.top >= 0 && hb.bottom <= innerHeight, bottom: Math.round(hb.bottom),
+            px: parseFloat(getComputedStyle(h.querySelector('p')).fontSize),
+            right: Math.max(...[...words.getClientRects()].map(r => r.right)),
+            wide: document.documentElement.scrollWidth - innerWidth,
+            example: example.getBoundingClientRect().height > 0,
+            note: example.querySelector('.ex-note').getBoundingClientRect().height > 10,
+            seen,
+        }
+    })
+    const at = {}
+    await Promise.all(DESIGNS.map(async (design) => {
+        const p = await openIn(design, ...SIZES[0])
+        for (const [w, h] of SIZES) {               // one load, resized: every layout here is CSS
+            await p.setViewportSize({ width: w, height: h })
+            await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
+            at[`${design} ${w}x${h}`] = await measure(p)
+        }
+        await p.context().close()
+    }))
+    const says = at['signal 1440x900'].text
+    for (const design of DESIGNS) {
+        const all = SIZES.map(([w, h]) => [`${w}x${h}`, at[`${design} ${w}x${h}`]])
+        const not = (f) => all.filter(([, m]) => !f(m)).map(([s]) => s).join(' ')
+        check(`${design}: the page is in that design, and waiting for a recording, at every size`,
+            !not(m => m.design === design && m.state === 'empty'), not(m => m.design === design && m.state === 'empty'))
+        check(`${design}: the statement is word for word the same, inside the panel, at body size`,
+            !not(m => m.text === says && m.inside && m.px >= 14), not(m => m.text === says && m.inside && m.px >= 14))
+        for (const s of ['1440x900', '1100x1000'])
+            check(`${design}: the whole statement is on the first screen at ${s}`, at[`${design} ${s}`].whole, `ends at ${at[`${design} ${s}`].bottom}px`)
+        check(`${design}: nothing makes the page scroll sideways`, !not(m => m.wide <= 0), not(m => m.wide <= 0))
+        if (design === 'signal') {
+            check('signal: today\'s page does not show the worked example', !not(m => !m.example), not(m => !m.example))
+            continue
+        }
+        const lost = all.flatMap(([s, m]) => at[`signal ${s}`].seen.filter(t => !m.seen.includes(t)).map(t => `${s}: ${t.slice(0, 40)}`))
+        check(`${design}: every word on today's page is still on it, at every size`, !lost.length, lost.slice(0, 4).join(' | '))
+        check(`${design}: the example is shown, with the line that says what it is`, !not(m => m.example && m.note), not(m => m.example && m.note))
+        // The chat button floats 16px in from the right and is 60px wide. On a
+        // phone these designs park it at the foot of the page instead.
+        const under = all.filter(([s, m]) => parseInt(s) > 620 && parseInt(s) < 1366 && m.right > parseInt(s) - 76).map(([s]) => s)
+        check(`${design}: the statement's words stay clear of the chat button`, !under.length, under.join(' '))
+    }
+
+    // The 404 page puts its only link on the dark chrome colour, and a design's
+    // accent can BE that colour: in The reply it was, and the way back was gone.
+    await Promise.all(DESIGNS.slice(1).map(async (design) => {
+        const p = await openIn(design, 1280, 800, '/404.html')
+        const ratio = await p.evaluate(() => {
+            const light = (el, prop) => getComputedStyle(el)[prop].match(/\d+/g).slice(0, 3)
+                .map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+                .reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], .05)
+            const [a, b] = [light(document.querySelector('a'), 'color'), light(document.body, 'backgroundColor')]
+            return Math.max(a, b) / Math.min(a, b)
+        })
+        check(`${design}: the way back from the 404 page can be read`, ratio >= 4.5, `${ratio.toFixed(1)}:1`)
+        await p.context().close()
+    }))
+
+    // Chosen the way a person does it, from the header, and still there on return.
+    const p3 = await openIn('signal', 1440, 900)
+    await p3.getByRole('button', { name: 'Design: Signal' }).press('Enter')
+    await p3.getByRole('button', { name: /^Three copies/ }).press('Enter')
+    check('a design chosen from the header menu is applied', (await measure(p3)).design === 'copies')
+    await p3.reload({ waitUntil: 'load' })
+    check('and is still in force on the next visit', (await measure(p3)).design === 'copies')
+    await p3.context().close()
 
     check('no page errors', errs.length === 0, errs.slice(0, 3).join(' | '))
 } catch (e) {
