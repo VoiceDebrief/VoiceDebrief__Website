@@ -46,7 +46,7 @@ What differs from the scope above, and why:
 - **They are layouts of the real home page, not prototypes under
   `website/design/<variant>/`.** The header menu switches between them, so what is
   compared is the page people get, running the tool they get.
-- **The words are the same in every design.** A candidate that also changed the
+- **The words are the same in every design** (until later that day: see below). A candidate that also changed the
   headline would be a test of the headline. The one addition is a worked example,
   labelled as scripted, because the page had no way to show what comes back.
 - **The menu replaces the colour menu while the trial runs.** Four designs in five
@@ -69,7 +69,8 @@ In three steps, each on the QA estate before anything goes further:
 
 1. **Done:** the top menu, the tool and what happens to a result; and the repairs,
    which reach Signal too.
-2. The home page: a headline for each design and the plan's sections.
+2. **Done:** the home page: a headline for each design and the plan's sections. The
+   two sets of words live in the one page, and Signal's is unchanged.
 3. The other pages: the shared heading and footer, and what the audit found on each.
 
 Claims that need evidence ("~£0.003", "about two minutes") keep their wording in

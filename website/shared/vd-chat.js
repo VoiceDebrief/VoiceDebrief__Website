@@ -11,8 +11,7 @@
    the send button has a name. */
 
 const PACKAGE = 'https://cdn.jsdelivr.net/npm/@n8n/chat@2.4.2/dist/'
-const TRIAL = ['markedup', 'copies', 'reply']
-const onTrial = () => TRIAL.includes(document.documentElement.getAttribute('data-vd-theme'))
+const onTrial = () => document.documentElement.hasAttribute('data-vd-trial')
 
 const settings = () => ({
     webhookUrl: 'https://n8n.itwithus.com/webhook/36e75f25-36dd-4a69-89bc-ff9bf853c82b/chat',
@@ -161,7 +160,10 @@ const asked = () => {
     open(from === document.body ? null : from)
 }
 
-const start = () => { onTrial() ? lazily() : load().catch(() => {}) }
+const start = () => {
+    if (launcher) launcher.hidden = !onTrial()        // Signal has no style for it, and waits for the package's
+    onTrial() ? lazily() : load().catch(() => {})
+}
 start()
 asked()
 window.addEventListener('hashchange', asked)

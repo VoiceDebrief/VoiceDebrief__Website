@@ -15,6 +15,12 @@ matrix against real fixture bytes), `config` (GBP formatting, `?origin=` overrid
 `debug-store` (exchange capture, pending→done folding, prompt overrides, the
 transport-level transcription-prompt override). Node 20+ (File/Blob globals).
 
+While the design trial runs, the home page holds two sets of words in one file:
+today's, and the three designs' in `<template>`s. A test that reads that page asks
+`unit/page-versions.mjs` for it as each design shows it. `designs` checks what the
+three say against the workflow, the tool and the scripted demo; `home-anchors` that
+every published address is there in each.
+
 ## Integration (`integration/app-boot.test.mjs`) — `node tests/integration/app-boot.test.mjs`
 Boots the real app headless (Playwright) and exercises everything that works without
 an OpenRouter key: engine import, the full `window.__tool` action contract from the
@@ -22,6 +28,11 @@ manifest, real-fixture ingest, sample chips, the debug pane's three views, promp
 override round-trip. Env knobs: `TOOLS_ORIGIN` (default dev.tools.sgraph.ai),
 `MIRROR_DIR` (serve the origin from a local mirror in sandboxed environments),
 `CHROMIUM_PATH`, `SITE_DIR`.
+
+`integration/home-workflow.test.mjs` holds the home page to its promises: no key
+before Run, the statement and the caveat where they belong, a labelled demo that sends
+nothing. It then measures all four designs at ten window sizes, laptops and phones with
+their browser's own bars included.
 
 `integration/home-journeys.test.mjs` walks the home page's tool from arrival to a
 saved file, in Signal and in the designs on trial, on the days when something goes

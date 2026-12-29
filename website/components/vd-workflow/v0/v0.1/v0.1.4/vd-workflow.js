@@ -31,6 +31,10 @@
    - a file is looked at when it arrives, not after the key
    - only what changed is redrawn. Rebuilding the panel on every step dropped a
      keyboard's place and whatever the reader had selected in the transcript
+   - the rest of the page can ask for a recording (pick) and bring the keyboard
+     here (focus), so a button further down is not only a jump to the top
+   - on a phone, waiting for a recording takes little enough room for the whole
+     statement to be on the first screen
 
    Rules 1 to 3 below hold in both. The two statements are the same constants.
 
@@ -136,6 +140,7 @@
      el.showError({title, body, detail, actions:[{label,event}]})
      el.reset()                       → empty
      On trial also: problem · setKeySaved · checkingKey · picture · cost · back · say
+                    · pick · focus
    Listen:
      vd:file {file} · vd:sample · vd:demo · vd:run {translate,infographic}
      vd:key-save {apiKey} · vd:reset · vd:state {state} · vd:option {…}
@@ -328,9 +333,8 @@ input[type=password]{flex:1;min-width:220px;font:inherit;font-size:1rem;padding:
 /* ── the three designs on trial ─────────────────────────────────────────────
    Their colours, type and corners arrive through the same --vd-* names; how each
    one arranges the parts is in website/home-designs.css. This is what is common
-   to all three. */
-const TRIAL = new Set(['markedup', 'copies', 'reply'])
-const onTrial = () => TRIAL.has(document.documentElement.getAttribute('data-vd-theme'))
+   to all three. Which designs they are is in vd-theme.js, which marks the page. */
+const onTrial = () => document.documentElement.hasAttribute('data-vd-trial')
 
 const TRIAL_CSS = `
 .trial [hidden]{display:none}
@@ -345,7 +349,7 @@ const TRIAL_CSS = `
 .trial .btn-quiet{background:none}
 .trial .btn[aria-disabled=true]{background:var(--vd-off);color:var(--vd-t);border-color:var(--vd-off);cursor:progress}
 .trial .wide{width:100%;margin-top:14px}
-.trial .small{margin:10px 0 0;font-size:.86rem;line-height:1.5;color:var(--vd-t)}
+.trial .small{max-width:64ch;margin:10px 0 0;font-size:.86rem;line-height:1.5;color:var(--vd-t)}
 .trial h3{margin:0;font-size:1.22rem;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--vd-i)}
 .trial .link{padding:3px 0;text-align:left}
 .trial .drop .row{align-items:center}
@@ -403,9 +407,19 @@ const TRIAL_CSS = `
   .trial .drop .words,.trial .desk{display:none}
   .trial .phone{display:revert}
   .trial .btn.phone{display:inline-flex}
-  .trial .drop .row{margin:0;gap:10px}
-  .trial .drop .btn{width:100%;min-height:52px;font-size:1rem}
-  .trial .also{margin-top:10px}
+  .trial .drop .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));margin:0;gap:10px}
+  .trial .drop .btn{min-height:52px;padding-inline:6px;font-size:1rem}
+  .trial .also .phone{display:block}
+  .trial .honesty p{line-height:1.45}
+  /* Before anything is added, a phone's first screen has to hold the headline,
+     the example, both buttons and the whole statement. So the statement comes
+     straight after the buttons, and what can wait comes after that. */
+  .trial.empty{display:flex;flex-direction:column}
+  .trial.empty .head{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:0}
+  .trial.empty .body,.trial.empty [data-r=main]{display:contents}
+  .trial.empty .drop{margin:var(--gap,14px) var(--side,16px)}
+  .trial.empty .problem{margin:var(--gap,14px) var(--side,16px) 0}
+  .trial.empty .also{order:1;margin:12px var(--side,16px) 14px}
   .trial .keyrow{flex-wrap:wrap}
   .trial .keyrow input{flex-basis:100%}
   .trial .keyrow .btn{flex:1}
@@ -873,6 +887,9 @@ ${this._stepRecordHtml()}`
     setKeySaved(on) { this._keySaved = !!on; if (this._trial) this.render() }
     checkingKey(on) { this._checking = !!on; if (this._state === 'key') this.render() }
     back() { this._forget(); this._go(this._file ? 'ready' : 'empty') }
+    /* For the buttons elsewhere on the page that lead here. */
+    pick() { this.shadowRoot.querySelector('[data-el=file]').click() }
+    focus() { this.shadowRoot.querySelector('[data-r=state]')?.focus({ preventScroll: true }) }
     /* Read out by a screen reader, and shown nowhere. */
     say(text) {
         const live = this.shadowRoot.querySelector('[data-r=live]')
@@ -919,6 +936,7 @@ ${this._stepRecordHtml()}`
         }
 
         const st = this._state, r = this._shown, tabs = this._tabs(), tab = this._activeTab(tabs)
+        sr.querySelector('.panel').classList.toggle('empty', st === 'empty')
         put('state', this._stateWords()).classList.toggle('done', st === 'results')
         put('headacts', st === 'results' || st === 'error'
             ? `<button type="button" class="btn btn-quiet btn-sm" data-act="${this._demo && this._file ? 'back' : 'reset'}">${
@@ -995,10 +1013,10 @@ ${this._stepRecordHtml()}`
     <button type="button" class="btn btn-primary" part="try-demo" data-act="demo">Watch the sample</button>
     <button type="button" class="btn btn-quiet phone" part="add" data-act="pick">Add a recording</button>
     <span class="nokey desk">No key needed</span>
-    <span class="nokey phone">The sample needs no key. Nothing is sent until you press Run.</span>
   </div>
 </div>
-<p class="also">Nothing to hand? <button type="button" class="link" part="try-sample" data-act="sample">Load a short test recording</button></p>`
+<p class="also"><span class="phone">The sample needs no key. Nothing is sent until you press Run.</span>
+  Nothing to hand? <button type="button" class="link" part="try-sample" data-act="sample">Load a short test recording</button></p>`
     }
 
     _fileRow(end) {
@@ -1094,7 +1112,7 @@ ${this._stepRecordHtml()}`
         const field = () => sr.querySelector('[data-el=key]')
         const note = (text) => { this._key.note = text; this.render(); field()?.focus() }
         const act = {
-            pick: () => sr.querySelector('[data-el=file]').click(),
+            pick: () => this.pick(),
             reset: () => { this.reset(); this._fire('vd:reset') },
             back: () => { this.back(); this._fire('vd:back') },
             run: () => this._fire('vd:run', { ...this._opts }),

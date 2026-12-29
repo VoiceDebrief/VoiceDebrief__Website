@@ -232,7 +232,7 @@
 <div class="wrap">
 
   <section class="hero">
-    <div class="hero-words vd-desk">
+    <div class="hero-words vd-desk" data-own>
       <h1>Drop a voice note or an audio file. <span>Get the debrief.</span></h1>
       <p class="lede">One pass, in your browser. No account, no upload to us, nothing to
         install. You bring an OpenRouter key and pay the model provider directly — a few
@@ -253,83 +253,124 @@
       </div>
     </div>
 
-    <!-- The worked example (issue 052, the design trial). Hidden in every colour
-         scheme: Signal is the control, so it keeps the page as it was. The three
-         trial designs each show it their own way, and /home-designs.css is the
-         only thing that turns it on.
+    <!-- What the three designs on trial show instead (issue 052): the wording and
+         the example from the redesign plan. How the two are told apart is in
+         /vd-theme.js, and how each design lays them out in /home-designs.css.
 
-         The words are the scripted demo's own (app/demo.js), cut where an
-         ellipsis stands. The debrief lines are its key points, shortened. The
+         The example's words are the scripted demo's own (app/demo.js), cut where
+         an ellipsis stands, and its debrief lines are that debrief, shortened. The
          picture was drawn by hand, because no real one exists yet. That is what
-         the first line says, and a design may move that line but not drop it. -->
-    <div class="example" role="group" aria-label="Example" data-nosnippet hidden>
-      <p class="ex-note">This is a scripted example, not a real recording. The picture is an illustration.</p>
-      <div class="ex-said">
-        <b class="ex-name">Transcript</b>
-        <div class="ex-wave">
-          <svg viewBox="0 0 364 40" preserveAspectRatio="none" aria-hidden="true">
-            <rect class="t1" x="44.7" y="1" width="78.4" height="38" rx="4"/>
-            <rect class="t2" x="126.1" y="1" width="106" height="38" rx="4"/>
-            <rect class="t3" x="235.1" y="1" width="93" height="38" rx="4"/>
-            <path d="M4 10.3v19.4M9 7.9v24.2M14 3.4v33.2M19 8.6v22.8M24 9.6v20.8M29 13.3v13.4M34 15.1v9.8M39 14.4v11.2M44 13.5v13M49 10.3v19.4M54 9.9v20.2M59 17.8v4.4M64 17.4v5.2M69 4.3v31.4M74 6.9v26.2M79 6.6v26.8M84 4.7v30.6M89 4.6v30.8M94 7.7v24.6M99 10.2v19.6M104 10.7v18.6M109 14.3v11.4M114 14.5v11M119 14.7v10.6M124 17.8v4.4M129 17.8v4.4M134 7v26M139 4.2v31.6M144 7.7v24.6M149 9.3v21.4M154 13.2v13.6M159 14.9v10.2M164 12.9v14.2M169 10.9v18.2M174 8.4v23.2M179 6.4v27.2M184 4.4v31.2M189 17.8v4.4M194 17.8v4.4M199 12.8v14.4M204 14.4v11.2M209 15v10M214 14.4v11.2M219 13.7v12.6M224 13.4v13.2M229 11.5v17M234 10.2v19.6M239 7.2v25.6M244 6v28M249 7v26M254 16.7v6.6M259 17.7v4.6M264 5.8v28.4M269 6.2v27.6M274 11.7v16.6M279 13.6v12.8M284 15.1v9.8M289 13.1v13.8M294 8.7v22.6M299 5.4v29.2M304 4.1v31.8M309 7.3v25.4M314 9.5v21M319 17.8v4.4M324 17.8v4.4M329 13.4v13.2M334 9.3v21.4M339 5.1v29.8M344 5.4v29.2M349 3.3v33.4M354 7.6v24.8M359 4.4v31.2"/>
-          </svg>
-          <span>1:37</span>
+         the note says, and a design may move the note but not drop it. A phone
+         gets the short version above the tool, and the whole of it below. -->
+    <template>
+      <div class="hero-words vd-desk">
+        <h1 data-in="markedup">Turn a voice note into a written debrief</h1>
+        <p class="lede" data-in="markedup">Add a recording. Get back what was said, the key points
+          and what you need to do. <span class="extra">Add an infographic if you want one.</span></p>
+        <h1 data-in="copies"><span>Record it once.</span> <span>Get three copies.</span></h1>
+        <p class="lede" data-in="copies">What was said, what matters and what it looks like, from a
+          single recording.</p>
+        <h1 data-in="reply"><span>Long voice note in.</span> <span>Short reply out.</span></h1>
+        <p class="lede" data-in="reply">Add the recording someone sent you and read the short version.</p>
+      </div>
+
+      <div class="short" role="group" aria-label="Example" data-in="markedup">
+        <p class="short-said">“We’re <mark class="t3">about eleven thousand over on
+          contractors</mark>… come back to me <mark class="t3">before Friday</mark>?”</p>
+        <p class="short-back">Q4 budget: about £11,000 over. Reply before Friday.
+          <span class="short-note">Scripted example</span></p>
+      </div>
+      <div class="short" role="group" aria-label="Example" data-in="copies">
+        <div class="short-said"><b>Transcript</b> …about eleven thousand over on contractors… come
+          back to me before Friday?</div>
+        <div class="short-back"><b>Debrief</b> About £11,000 over. Reply before Friday</div>
+        <div class="short-drawn"><b>Infographic <span class="short-note">Scripted example, with an illustration</span></b>
+          <svg viewBox="0 0 150 78" aria-hidden="true"><text class="ink h" x="0" y="31" font-size="37">£11,000</text>
+            <text class="ink" x="1" y="51" font-size="16">over, roughly</text>
+            <text class="ink b" x="1" y="73" font-size="16">Reply before Friday</text></svg></div>
+      </div>
+      <div class="short" role="group" aria-label="Example" data-in="reply">
+        <div class="short-said"><svg viewBox="0 0 364 40" preserveAspectRatio="none" aria-hidden="true"><use href="#vd-wave"/></svg>
+          <span>1:37</span></div>
+        <p class="short-back">Q4 budget: about £11,000 over. Reply before Friday.</p>
+        <p class="short-note">Scripted example</p>
+      </div>
+
+      <div class="example" role="group" aria-label="Example">
+        <p class="ex-note">This is a scripted example, not a real recording. The picture is an illustration.</p>
+        <div class="ex-said">
+          <b class="ex-name">Transcript</b>
+          <div class="ex-wave">
+            <svg viewBox="0 0 364 40" preserveAspectRatio="none" aria-hidden="true">
+              <rect class="t1" x="44.7" y="1" width="78.4" height="38" rx="4"/>
+              <rect class="t2" x="126.1" y="1" width="106" height="38" rx="4"/>
+              <rect class="t3" x="235.1" y="1" width="93" height="38" rx="4"/>
+              <path id="vd-wave" d="M4 10.3v19.4M9 7.9v24.2M14 3.4v33.2M19 8.6v22.8M24 9.6v20.8M29 13.3v13.4M34 15.1v9.8M39 14.4v11.2M44 13.5v13M49 10.3v19.4M54 9.9v20.2M59 17.8v4.4M64 17.4v5.2M69 4.3v31.4M74 6.9v26.2M79 6.6v26.8M84 4.7v30.6M89 4.6v30.8M94 7.7v24.6M99 10.2v19.6M104 10.7v18.6M109 14.3v11.4M114 14.5v11M119 14.7v10.6M124 17.8v4.4M129 17.8v4.4M134 7v26M139 4.2v31.6M144 7.7v24.6M149 9.3v21.4M154 13.2v13.6M159 14.9v10.2M164 12.9v14.2M169 10.9v18.2M174 8.4v23.2M179 6.4v27.2M184 4.4v31.2M189 17.8v4.4M194 17.8v4.4M199 12.8v14.4M204 14.4v11.2M209 15v10M214 14.4v11.2M219 13.7v12.6M224 13.4v13.2M229 11.5v17M234 10.2v19.6M239 7.2v25.6M244 6v28M249 7v26M254 16.7v6.6M259 17.7v4.6M264 5.8v28.4M269 6.2v27.6M274 11.7v16.6M279 13.6v12.8M284 15.1v9.8M289 13.1v13.8M294 8.7v22.6M299 5.4v29.2M304 4.1v31.8M309 7.3v25.4M314 9.5v21M319 17.8v4.4M324 17.8v4.4M329 13.4v13.2M334 9.3v21.4M339 5.1v29.8M344 5.4v29.2M349 3.3v33.4M354 7.6v24.8M359 4.4v31.2"/>
+            </svg>
+            <span data-in="markedup copies">1 min 37 s</span><span data-in="reply">1:37</span>
+          </div>
+          <p>Three things from the Thursday call. First, the Nakamura contract… they want the
+            termination notice moved from <mark class="t1">thirty days to sixty</mark>. … Second
+            thing, the migration… <mark class="t2">read-only traffic moves this weekend, writes the
+            weekend after</mark>. … And third… We’re <mark class="t3">about eleven thousand over on
+            contractors</mark>… come back to me <mark class="t3">before Friday</mark>?</p>
+          <span class="ex-foot">what was said</span>
         </div>
-        <p>Three things from the Thursday call. First, the Nakamura contract… they want the
-          termination notice moved from <mark class="t1">thirty days to sixty</mark>. … Second
-          thing, the migration… <mark class="t2">read-only traffic moves this weekend, writes the
-          weekend after</mark>. … And third… We’re <mark class="t3">about eleven thousand over on
-          contractors</mark>… come back to me <mark class="t3">before Friday</mark>?</p>
-        <span class="ex-foot">in the language spoken</span>
+        <div class="ex-written">
+          <b class="ex-name">Debrief</b>
+          <dl data-in="markedup">
+            <div class="t1"><dt>Contract</dt><dd>60 days’ notice, not 30</dd></div>
+            <div class="t2"><dt>Migration</dt><dd>Split over two weekends</dd></div>
+            <div class="t3"><dt>Budget</dt><dd>About £11,000 over</dd></div>
+          </dl>
+          <dl data-in="copies">
+            <div><dt>Contract</dt><dd>60 days’ notice wanted, not 30</dd></div>
+            <div><dt>Migration</dt><dd>Read-only this weekend, writes the next</dd></div>
+            <div><dt>Budget</dt><dd>About £11,000 over</dd></div>
+            <div><dt>To do</dt><dd>Reply before Friday</dd></div>
+          </dl>
+          <p class="ex-line" data-in="reply">Three items from Thursday’s call — the contract terms are agreed, the
+            migration slips to two weekends, and the Q4 contractor overspend needs an answer by
+            Friday.</p>
+          <span class="ex-foot">what matters</span>
+        </div>
+        <div class="ex-drawn">
+          <b class="ex-name">Infographic</b>
+          <svg viewBox="0 0 480 330" role="img" aria-label="Infographic. Thursday call: three items. Notice period, 30 days, 60 days requested. Migration, split in two: read-only this weekend, writes next weekend. Q4 contractors, £11,000 over, roughly. Reply before Friday.">
+            <rect class="bg" width="480" height="330"/>
+            <text class="ink h" x="18" y="36" font-size="25">Thursday call: three items</text>
+            <g class="t1">
+              <rect class="box" x="18" y="54" width="262" height="118" rx="8"/>
+              <text class="on b" x="32" y="80" font-size="19">Notice period</text>
+              <rect class="chip" x="32" y="91" width="112" height="28" rx="4"/>
+              <text class="ink" x="41" y="111" font-size="18">30 days</text>
+              <rect class="solid" x="32" y="127" width="224" height="32" rx="4"/>
+              <text class="inv b" x="41" y="150" font-size="20">60 days requested</text>
+            </g>
+            <g class="t2">
+              <rect class="box" x="18" y="184" width="262" height="128" rx="8"/>
+              <text class="on b" x="32" y="210" font-size="19">Migration, split in two</text>
+              <rect class="chip" x="32" y="222" width="112" height="76" rx="4"/>
+              <text class="ink" x="42" y="248" font-size="16">This weekend</text>
+              <text class="ink b" x="42" y="278" font-size="21">read-only</text>
+              <rect class="chip" x="152" y="222" width="114" height="76" rx="4"/>
+              <text class="ink" x="162" y="248" font-size="16">Next weekend</text>
+              <text class="ink b" x="162" y="278" font-size="21">writes</text>
+            </g>
+            <g class="t3">
+              <rect class="box" x="292" y="54" width="170" height="150" rx="8"/>
+              <text class="on b" x="306" y="82" font-size="19">Q4 contractors</text>
+              <text class="on h" x="305" y="138" font-size="37">£11,000</text>
+              <text class="on" x="306" y="170" font-size="20">over, roughly</text>
+              <rect class="solid" x="292" y="216" width="170" height="96" rx="8"/>
+              <text class="inv" x="306" y="246" font-size="19">Reply before</text>
+              <text class="inv h" x="305" y="290" font-size="38">Friday</text>
+            </g>
+          </svg>
+          <span class="ex-foot">what it looks like</span>
+        </div>
       </div>
-      <div class="ex-written">
-        <b class="ex-name">Debrief</b>
-        <dl>
-          <div class="t1"><dt>Contract</dt><dd>60 days’ notice wanted, not 30</dd></div>
-          <div class="t2"><dt>Migration</dt><dd>Read-only this weekend, writes the next</dd></div>
-          <div class="t3"><dt>Budget</dt><dd>About £11,000 over. Reply before Friday</dd></div>
-        </dl>
-        <p class="ex-line">Three items from Thursday’s call — the contract terms are agreed, the
-          migration slips to two weekends, and the Q4 contractor overspend needs an answer by
-          Friday.</p>
-        <span class="ex-foot">points, actions, one sentence</span>
-      </div>
-      <div class="ex-drawn">
-        <b class="ex-name">Infographic</b>
-        <svg viewBox="0 0 480 330" role="img" aria-label="Infographic. Thursday call: three items. Notice period, 30 days, 60 days requested. Migration, split in two: read-only this weekend, writes next weekend. Q4 contractors, £11,000 over, roughly. Reply before Friday.">
-          <rect class="bg" width="480" height="330"/>
-          <text class="ink h" x="18" y="36" font-size="25">Thursday call: three items</text>
-          <g class="t1">
-            <rect class="box" x="18" y="54" width="262" height="118" rx="8"/>
-            <text class="on b" x="32" y="80" font-size="19">Notice period</text>
-            <rect class="chip" x="32" y="91" width="112" height="28" rx="4"/>
-            <text class="ink" x="41" y="111" font-size="18">30 days</text>
-            <rect class="solid" x="32" y="127" width="224" height="32" rx="4"/>
-            <text class="inv b" x="41" y="150" font-size="20">60 days requested</text>
-          </g>
-          <g class="t2">
-            <rect class="box" x="18" y="184" width="262" height="128" rx="8"/>
-            <text class="on b" x="32" y="210" font-size="19">Migration, split in two</text>
-            <rect class="chip" x="32" y="222" width="112" height="76" rx="4"/>
-            <text class="ink" x="42" y="248" font-size="16">This weekend</text>
-            <text class="ink b" x="42" y="278" font-size="21">read-only</text>
-            <rect class="chip" x="152" y="222" width="114" height="76" rx="4"/>
-            <text class="ink" x="162" y="248" font-size="16">Next weekend</text>
-            <text class="ink b" x="162" y="278" font-size="21">writes</text>
-          </g>
-          <g class="t3">
-            <rect class="box" x="292" y="54" width="170" height="150" rx="8"/>
-            <text class="on b" x="306" y="82" font-size="19">Q4 contractors</text>
-            <text class="on h" x="305" y="138" font-size="37">£11,000</text>
-            <text class="on" x="306" y="170" font-size="20">over, roughly</text>
-            <rect class="solid" x="292" y="216" width="170" height="96" rx="8"/>
-            <text class="inv" x="306" y="246" font-size="19">Reply before</text>
-            <text class="inv h" x="305" y="290" font-size="38">Friday</text>
-          </g>
-        </svg>
-        <span class="ex-foot">optional, only if asked</span>
-      </div>
-    </div>
+    </template><vd-words hidden></vd-words>
 
     <!-- The workflow itself (M3). The component owns the empty → ready → key →
          running → results machine and the welded routing statement; home.js owns
@@ -340,8 +381,10 @@
     <!-- id="privacy" rides on the ELEMENT, not on the statement inside it: the
          routing block now lives in the shadow root, and a fragment anchor cannot
          address anything in there. Scrolling to the panel does land the reader on
-         it, which is what the published /#privacy link has always meant. -->
-    <vd-workflow id="privacy">
+         it, which is what the published /#privacy link has always meant. The three
+         designs on trial have a section about it, so there #privacy is that section
+         and the tool is #add. -->
+    <vd-workflow id="privacy" data-trial-id="add">
       <!-- The infographic renders HERE, in the page's light DOM, and is slotted
            into the panel's Infographic tab. It has to be a connected node: the
            renderer appends a custom element into it and waits for it, and a
@@ -353,7 +396,7 @@
     </vd-workflow>
   </section>
 
-  <section id="sources">
+  <section id="sources" data-own>
     <div class="eyebrow">Getting the audio</div>
     <h2>Wherever the recording came from, getting it out is one step</h2>
     <p class="lede">Most people arrive with a voice message from a chat app; plenty arrive with
@@ -396,7 +439,7 @@
       with, or endorsed by, any of them.</p>
   </section>
 
-  <section id="workbench">
+  <section id="workbench" data-own>
     <div class="eyebrow">Two surfaces, one product</div>
     <h2>This page does one pass. The workbench does everything else.</h2>
     <p class="lede">The home page stays deliberately thin: a stranger with a recording should
@@ -431,7 +474,7 @@
     </div>
   </section>
 
-  <section id="cost">
+  <section id="cost" data-own>
     <div class="cost-grid">
       <div>
         <div class="eyebrow">What it costs</div>
@@ -453,7 +496,7 @@
       always right is the maximum quoted on screen before a pass starts.</p>
   </section>
 
-  <section id="open" class="vd-desk">
+  <section id="open" class="vd-desk" data-own>
     <div class="eyebrow">Built in the open</div>
     <h2>Everything about this product is public, including what is wrong with it</h2>
     <p class="lede">The code, the documentation, the design decisions and the issue queue are
@@ -467,9 +510,213 @@
     </div>
   </section>
 
+  <!-- The three designs on trial: the plan's sections, in the plan's order. The
+       prices are the workflow's own limits, and tests/unit/designs.test.mjs fails
+       if the two stop agreeing. The typical costs stand as they were. -->
+  <template>
+    <section class="gets" id="example">
+      <h2 class="vd-desk">What comes back from one voice note</h2>
+      <div class="topics vd-desk" role="radiogroup" aria-labelledby="topics-ask">
+        <p id="topics-ask">Pick a topic to follow it from what was said to the picture.</p>
+        <label><input type="radio" name="topic" value="all" checked> <span>All three</span></label>
+        <label class="t1"><input type="radio" name="topic" value="1"> <span>Contract</span></label>
+        <label class="t2"><input type="radio" name="topic" value="2"> <span>Migration</span></label>
+        <label class="t3"><input type="radio" name="topic" value="3"> <span>Budget</span></label>
+      </div>
+      <div class="gets-wave">
+        <svg viewBox="0 0 364 40" preserveAspectRatio="none" aria-hidden="true">
+          <rect class="t1" x="44.7" y="1" width="78.4" height="38" rx="4"/>
+          <rect class="t2" x="126.1" y="1" width="106" height="38" rx="4"/>
+          <rect class="t3" x="235.1" y="1" width="93" height="38" rx="4"/>
+          <use href="#vd-wave"/>
+        </svg>
+        <span>1 min 37 s</span>
+      </div>
+      <div class="gets-said">
+        <h3>What was said</h3>
+        <p>“Three things from the Thursday call. First, the Nakamura contract: legal came back and
+          they’re fine with the indemnity clause as drafted, but they want the termination notice
+          moved from <mark class="t1">thirty days to sixty</mark>. … Second thing, the migration.
+          Priya’s team hit the rate limit on the export API about forty per cent through, so the
+          <mark class="t2">weekend cutover is not happening</mark>. She’s proposing we split it:
+          <mark class="t2">read-only traffic moves this weekend, writes the weekend after</mark>. …
+          And third — and this is the one I actually need an answer on — the budget line for Q4.
+          We’re <mark class="t3">about eleven thousand over on contractors</mark>… Can you have a look
+          at the actuals and <mark class="t3">come back to me before Friday</mark>?”</p>
+      </div>
+      <div class="gets-written">
+        <h3>The debrief</h3>
+        <ul>
+          <li class="t1"><b>Nakamura contract:</b> legal accept the indemnity clause as drafted. The
+            counterparty wants termination notice at 60 days rather than 30; the speaker’s view is to
+            accept.</li>
+          <li class="t2"><b>Migration:</b> the export API rate-limited at about 40%, so the weekend
+            cutover is off. Priya proposes splitting it — read-only this weekend, writes the following
+            weekend…</li>
+          <li class="t3"><b>Q4 budget:</b> roughly £11,000 over on contractors, and the speaker does not
+            want this surfacing in October.</li>
+        </ul>
+      </div>
+      <div class="gets-todo">
+        <h3>Actions</h3>
+        <ul>
+          <li class="t2">Agree the customer comms wording with Marcus, now the migration is split across
+            two weekends</li>
+          <li class="t3">Review the Q4 contractor actuals and come back before Friday</li>
+        </ul>
+      </div>
+      <div class="gets-drawn">
+        <h3>The infographic</h3>
+        <svg viewBox="0 0 480 330" role="img" aria-label="Infographic. Thursday call: three items. Notice period, 30 days, 60 days requested. Migration, split in two: read-only this weekend, writes next weekend. Q4 contractors, £11,000 over, roughly. Reply before Friday.">
+          <rect class="bg" width="480" height="330"/>
+          <text class="ink h" x="18" y="36" font-size="25">Thursday call: three items</text>
+          <g class="t1">
+            <rect class="box" x="18" y="54" width="262" height="118" rx="8"/>
+            <text class="on b" x="32" y="80" font-size="19">Notice period</text>
+            <rect class="chip" x="32" y="91" width="112" height="28" rx="4"/>
+            <text class="ink" x="41" y="111" font-size="18">30 days</text>
+            <rect class="solid" x="32" y="127" width="224" height="32" rx="4"/>
+            <text class="inv b" x="41" y="150" font-size="20">60 days requested</text>
+          </g>
+          <g class="t2">
+            <rect class="box" x="18" y="184" width="262" height="128" rx="8"/>
+            <text class="on b" x="32" y="210" font-size="19">Migration, split in two</text>
+            <rect class="chip" x="32" y="222" width="112" height="76" rx="4"/>
+            <text class="ink" x="42" y="248" font-size="16">This weekend</text>
+            <text class="ink b" x="42" y="278" font-size="21">read-only</text>
+            <rect class="chip" x="152" y="222" width="114" height="76" rx="4"/>
+            <text class="ink" x="162" y="248" font-size="16">Next weekend</text>
+            <text class="ink b" x="162" y="278" font-size="21">writes</text>
+          </g>
+          <g class="t3">
+            <rect class="box" x="292" y="54" width="170" height="150" rx="8"/>
+            <text class="on b" x="306" y="82" font-size="19">Q4 contractors</text>
+            <text class="on h" x="305" y="138" font-size="37">£11,000</text>
+            <text class="on" x="306" y="170" font-size="20">over, roughly</text>
+            <rect class="solid" x="292" y="216" width="170" height="96" rx="8"/>
+            <text class="inv" x="306" y="246" font-size="19">Reply before</text>
+            <text class="inv h" x="305" y="290" font-size="38">Friday</text>
+          </g>
+        </svg>
+        <p class="note">Illustration only</p>
+      </div>
+      <div class="gets-foot">
+        <p>This is a scripted example. We added the highlights to show where each point came from.</p>
+        <a class="btn btn-primary" href="#add" data-tool="demo">Watch the sample</a>
+      </div>
+    </section>
+
+    <section id="how">
+      <h2 class="vd-desk">From recording to debrief in three steps</h2>
+      <ol class="steps">
+        <li><b class="num">1</b> <h3>Add a recording</h3> <p>Nothing is sent yet.</p>
+          <p class="bit" aria-hidden="true"><span>Thursday call</span> <span>1 min 37 s</span></p></li>
+        <li><b class="num">2</b> <h3>Check the price, then add your key</h3> <p>You pay OpenRouter directly.</p>
+          <p class="bit" aria-hidden="true"><span>Maximum cost</span> <b>8.7p</b></p></li>
+        <li><b class="num">3</b> <h3>Read it, then keep it</h3> <p>Copy the debrief, or save every file.</p>
+          <p class="bit" aria-hidden="true"><span>Thursday call - debrief.txt</span> <span>Saved</span></p></li>
+      </ol>
+      <div class="how-foot vd-desk">
+        <p>You’ll need an OpenRouter account and a little credit. Getting a key takes about two minutes.</p>
+        <div class="btns">
+          <a class="btn btn-primary" href="#add" data-tool="pick">Add a recording</a>
+          <a class="btn btn-quiet" href="openrouter-key/" target="_blank" rel="noopener">Get an OpenRouter key<span class="vd-sr"> (opens in a new tab)</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="sources">
+      <h2>Voice notes, memos, meetings and dictation</h2>
+      <div class="grid">
+        <div class="card"><h3>Chat voice messages</h3> <span class="fmt">Opus, M4A</span>
+          <p>On a phone, share the message and save it to Files. On a computer, download it.</p></div>
+        <div class="card"><h3>Voice Memos</h3> <span class="fmt">M4A</span>
+          <p>Tap Share, then Save to Files.</p></div>
+        <div class="card"><h3>Android recorder</h3> <span class="fmt">M4A</span>
+          <p>Look in Files, under Recordings or Sounds.</p></div>
+        <div class="card"><h3>Meeting recordings</h3> <span class="fmt">MP3, M4A</span>
+          <p>Download the audio from Zoom, Teams or Meet. A file can be up to 25 MB.</p></div>
+        <div class="card"><h3>Dictaphones and cameras</h3> <span class="fmt">WAV, MP3</span>
+          <p>Copy the file off the device.</p></div>
+        <div class="card"><h3>Anything else</h3>
+          <p>If your device can produce an audio file, this will read it. We read the format from the
+            file itself, not its name.</p></div>
+      </div>
+      <!-- The trademark position, not decoration. It stays on the page. -->
+      <p class="note">Chat apps are named here descriptively. VoiceDebrief is not affiliated
+        with, or endorsed by, any of them.</p>
+      <div class="btns"><a class="btn btn-quiet" href="#add" data-tool="pick">Add a recording</a></div>
+    </section>
+
+    <section id="cost">
+      <h2>You see the most it can cost before it runs</h2>
+      <p class="lede">There is no plan, no credit and no card on this site. You pay OpenRouter directly,
+        and it charges a small fee when you buy credit. VoiceDebrief adds nothing.</p>
+      <div class="btns"><a class="btn btn-quiet" href="openrouter-key/" target="_blank" rel="noopener">Get a key and set a spending limit<span class="vd-sr"> (opens in a new tab)</span></a></div>
+      <div class="prices">
+        <h3>The most one run can cost</h3>
+        <div class="most">
+          <p><b>Up to 8.7p</b> <span>Transcript, translation and debrief</span></p>
+          <p><b>Up to 24p in total</b> <span>With an infographic, only if you tick it</span></p>
+        </div>
+        <h3>A guide to what it does cost</h3>
+        <div class="cost-rows">
+          <div class="cost-row"><span>A 42-second note, transcript + debrief</span> <span>~£0.003</span></div>
+          <div class="cost-row"><span>A three-minute note, everything on</span> <span>under £0.20</span></div>
+          <div class="cost-row"><span>What VoiceDebrief adds</span> <span>nothing</span></div>
+        </div>
+        <p class="note">Those two figures are a guide at current model prices, not a tariff —
+          OpenRouter sets the price and it changes. The number that is always right is the maximum
+          quoted on screen before a pass starts.</p>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <h2>Where your recording goes, and what we don’t know</h2>
+      <ol class="route">
+        <li><b>Your browser</b> Holds the file and your key</li>
+        <li><b>OpenRouter</b> Bills you and picks a provider</li>
+        <li><b>A model provider</b> We can’t tell you which</li>
+      </ol>
+      <p>The text comes back to your browser. We can’t control what the provider does with your
+        recording, so don’t send anything you wouldn’t hand to a stranger.</p>
+      <p><b>Two parts of the site work differently.</b> The support chat and the podcast tool send what
+        you enter to other services.</p>
+      <div class="btns"><a class="btn btn-quiet" href="engineering/security/">Read about security</a></div>
+    </section>
+
+    <section id="workbench">
+      <h2>Ask your recording a question</h2>
+      <div class="ask">
+        <p class="ask-q">What do I need to ask Marcus?</p>
+        <p class="ask-a">To agree the wording for customers. The migration now takes two weekends, so
+          they’ll get two messages.</p>
+        <p class="note">Illustration, based on the scripted demo</p>
+      </div>
+      <div class="also">
+        <p>The workbench opens your result, so you can also:</p>
+        <ul>
+          <li>redraw the infographic</li>
+          <li>change the instructions</li>
+          <li>see every step, request and cost</li>
+        </ul>
+        <div class="btns"><a class="btn btn-quiet" href="app/">Open the workbench</a></div>
+      </div>
+    </section>
+
+    <section id="open" class="vd-desk">
+      <h2>See how it’s built, including what’s still wrong</h2>
+      <p class="lede">The code, design decisions, test results and open problems are public.</p>
+      <div class="btns">
+        <a class="btn btn-quiet" href="engineering/">See the engineering pages</a>
+        <a class="btn btn-quiet" href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription">View the code</a>
+      </div>
+    </section>
+  </template><vd-words hidden></vd-words>
+
 </div>
 
-<footer class="vd-desk">
+<footer class="vd-desk" data-own>
   <div class="wrap">
     <div class="line">VoiceDebrief <b>beta</b> — voice notes and recordings, turned into a
       debrief. Runs in your browser; we have no server holding your audio.
@@ -482,11 +729,48 @@
       <a href="updates/">Updates</a>
       <a href="engineering/">Engineering</a>
       <a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription">Repository</a>
-      <!-- The three designs on trial open the chat from here on a phone. -->
-      <a href="#support-chat" data-trial hidden>Support chat</a>
     </nav>
   </div>
 </footer>
+
+<!-- The three designs on trial: every page, grouped by what a visitor wants. Who
+     runs the site and how to reach them belong under About, once that page exists. -->
+<template>
+  <footer class="vd-desk">
+    <nav aria-label="Every page">
+      <div><p id="foot-product">Product</p>
+        <ul aria-labelledby="foot-product">
+          <li><a href="#add" data-tool="pick">Add a recording</a></li>
+          <li><a href="app/">Workbench</a></li>
+          <li><a href="#cost">What it costs</a></li>
+          <li><a href="tools/">Tools</a></li>
+        </ul></div>
+      <div><p id="foot-help">Help</p>
+        <ul aria-labelledby="foot-help">
+          <li><a href="openrouter-key/">Key guide</a></li>
+          <li><a href="user-guide/">User guide</a></li>
+          <li><a href="videos/">Videos</a></li>
+          <li><a href="#support-chat">Support chat</a></li>
+        </ul></div>
+      <div><p id="foot-built">How it’s built</p>
+        <ul aria-labelledby="foot-built">
+          <li><a href="library/">Library</a></li>
+          <li><a href="updates/">Updates</a></li>
+          <li><a href="versions/">Versions</a></li>
+          <li><a href="engineering/">Engineering</a></li>
+        </ul></div>
+      <div><p id="foot-about">About</p>
+        <ul aria-labelledby="foot-about">
+          <li><a href="#privacy">Where your recording goes</a></li>
+          <li><a href="engineering/security/">Security</a></li>
+          <li><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription">The code</a></li>
+        </ul></div>
+    </nav>
+    <p class="line">VoiceDebrief beta: voice notes and recordings, turned into a debrief. We have no
+      server holding your audio. Site content under CC BY 4.0, code under Apache 2.0.
+      <a href="versions/">Version <span id="site-version">dev</span></a></p>
+  </footer>
+</template><vd-words hidden></vd-words>
 
 <!-- Where #support-chat points, from here and from the menu on every page. It has
      no box, so nobody loses their place: shared/vd-chat.js opens the chat. -->

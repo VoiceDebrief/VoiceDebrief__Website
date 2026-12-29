@@ -1,10 +1,9 @@
-/* home-designs.css — the home page, laid out three other ways (issue 052).
+/* home-designs.css — the main page in the three designs on trial (issue 052).
 
-   The design trial, 29 Dec 2026. Signal is today's page and the control, so
-   nothing in this file may touch it: every rule starts with the design it
-   belongs to, or with .example, the worked example that Signal never shows.
-   Same words, same order, same tool, same anchors in all four. What changes is
-   how it looks.
+   Signal is today's page and the control, so nothing in this file may touch it:
+   every rule starts with [data-vd-trial], which only the three carry, or with the
+   design it belongs to. What the three say is in index.html, in <template>s that
+   Signal never opens. How they look is here, and this file writes no words.
 
    Colour comes from vd-tokens.css, as everywhere else on this site: there is no
    hex here, and CI fails the build if one appears. --vd-x1/-x2/-x3 are the three
@@ -13,115 +12,201 @@
 
    Two rules from <vd-workflow> that no design may trade away: the statement of
    where a recording goes stays inside the tool, word for word, and it is on the
-   first screen at 1100×1000 and 1440×900. home-workflow.test.mjs measures both,
-   in every design. */
+   first screen, on a desktop and on a phone. home-workflow.test.mjs measures
+   both, in every design. */
 
 
 /* ── What the three share ─────────────────────────────────────────────────── */
 
 /* A browser gives custom elements no height until their script has run. Holding
    their space open is what stops the page jumping as it loads. */
-:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) wa-site-nav:not(:defined){display:block;height:75px;background:var(--vd-desk)}
-:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) vd-workflow:not(:defined){display:block;min-height:466px}
+[data-vd-trial] wa-site-nav:not(:defined){display:block;height:75px;background:var(--vd-desk)}
+[data-vd-trial] vd-workflow:not(:defined){display:block;min-height:466px}
 [data-vd-theme="reply"] vd-workflow:not(:defined){min-height:383px}
-@media (min-width:861px){[data-vd-theme="copies"] vd-workflow:not(:defined){min-height:330px}}
-@media (min-width:1001px){
+@media (min-width:861px){[data-vd-theme="copies"] vd-workflow:not(:defined){min-height:316px}}
+@media (min-width:1001px) and (max-width:1365px){
   [data-vd-theme="markedup"] vd-workflow:not(:defined){min-height:490px}
-  [data-vd-theme="copies"] vd-workflow:not(:defined){min-height:310px}
-  [data-vd-theme="reply"] vd-workflow:not(:defined){min-height:413px}
+  [data-vd-theme="reply"] vd-workflow:not(:defined){min-height:410px}
 }
-@media (max-width:620px){:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) vd-workflow:not(:defined){min-height:440px}}
-@media (max-width:440px){:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) vd-workflow:not(:defined){min-height:512px}}
-@media (max-width:400px){:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) vd-workflow:not(:defined){min-height:530px}}
+@media (max-width:620px){
+  [data-vd-trial] wa-site-nav:not(:defined){height:60px}
+  [data-vd-trial] vd-workflow:not(:defined){min-height:316px}
+}
+@media (max-width:450px){[data-vd-trial] vd-workflow:not(:defined){min-height:382px}}
+@media (max-width:380px){[data-vd-trial] vd-workflow:not(:defined){min-height:403px}}
 
-:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) h1,
-:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) h2{font-weight:800}
-:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) h1 span{display:inline-block}
-:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) section{border-top:0}
 /* Sections run the full width of the window and carry their own margins, so any
    of them can be a band of colour. --gut lines the text up with the header. */
-:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]){--gut:max(32px,calc((100% - 1240px)/2))}
-:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .wrap{max-width:none;padding-inline:0}
+[data-vd-trial]{--gut:max(32px,calc((100% - 1240px)/2))}
+[data-vd-trial] .wrap{max-width:none;padding-inline:0}
+[data-vd-trial] :is(section,footer){margin:0;border:0;padding:0 var(--gut)}
+[data-vd-trial] :is(section,footer) :is(ol,ul){margin:0;padding:0;list-style:none}
+[data-vd-trial] :is(h1,h2){font-weight:800}
+[data-vd-trial] h1 span{display:inline-block}
+[data-vd-trial] h2{margin:0;scroll-margin-top:24px}
+[data-vd-trial] h3{line-height:1.25}
+[data-vd-trial] .lede{margin:0;text-wrap:pretty}
+[data-vd-trial] section p{text-wrap:pretty}
+[data-vd-trial] .btns{display:flex;flex-wrap:wrap;gap:12px}
+[data-vd-trial] .btn{font-size:1rem;min-height:48px;text-align:center}
+[data-vd-trial] .note{margin:0}
+[data-vd-trial] .vd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (max-width:620px){
-  :is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]){--gut:20px}
+  [data-vd-trial]{--gut:20px}
 }
+@media (prefers-reduced-motion:reduce){[data-vd-trial]{scroll-behavior:auto}}
+
+/* A phone gets the short example, above the tool. Everything else about the
+   recording is one section down, so the long one would be there twice. */
+[data-vd-trial] .hero .short{display:none}
+@media (max-width:1000px){
+  [data-vd-trial] .hero .short{display:block}
+  [data-vd-trial] .hero .example{display:none}
+  [data-vd-trial] .hero vd-workflow{order:0}
+}
+
+/* Following a topic. Somebody who picks one sees where it was said, what became
+   of it and which part of the picture it is; the other two give up their marks.
+   The choice is three radio buttons and this, so it needs no script. */
+[data-vd-trial] .topics{display:flex;flex-wrap:wrap;gap:8px}
+[data-vd-trial] .topics p{flex-basis:100%;margin-bottom:6px;font-size:1.12rem}
+[data-vd-trial] .topics label{position:relative}
+[data-vd-trial] .topics input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+[data-vd-trial] .topics span{display:flex;align-items:center;min-height:44px;padding:9px 16px;font-weight:600;color:var(--vd-i);border:2px solid var(--vd-i);border-radius:var(--vd-r-ctl)}
+@media (max-width:620px){
+  [data-vd-trial] .topics{gap:6px}
+  [data-vd-trial] .topics span{padding-inline:9px;font-size:.96rem}
+}
+[data-vd-trial] .topics :focus-visible+span{outline:3px solid var(--vd-i);outline-offset:3px}
+[data-vd-trial] .gets:has([value="1"]:checked) :is(mark,li,rect):is(.t2,.t3),
+[data-vd-trial] .gets:has([value="2"]:checked) :is(mark,li,rect):is(.t1,.t3),
+[data-vd-trial] .gets:has([value="3"]:checked) :is(mark,li,rect):is(.t1,.t2){--hs:0%;--ho:0;--hi:currentcolor}
+[data-vd-trial] .gets:has([value="1"]:checked) li:is(.t2,.t3),
+[data-vd-trial] .gets:has([value="2"]:checked) li:is(.t1,.t3),
+[data-vd-trial] .gets:has([value="3"]:checked) li:is(.t1,.t2){color:var(--vd-m)}
+[data-vd-trial] .gets:has([value="1"]:checked) g:is(.t2,.t3),
+[data-vd-trial] .gets:has([value="2"]:checked) g:is(.t1,.t3),
+[data-vd-trial] .gets:has([value="3"]:checked) g:is(.t1,.t2){opacity:.22}
+/* The drawings: the waveform, and the picture of the infographic. */
+[data-vd-trial] :is(.short,.example,.gets) svg{display:block;width:100%;height:auto}
+[data-vd-trial] :is(.short,.example,.gets) :is(path,use){fill:none;stroke:currentColor;stroke-linecap:round;stroke-width:var(--sw,3px);vector-effect:non-scaling-stroke}
+[data-vd-trial] :is(.ex-wave,.gets-wave) rect{fill:var(--hl);opacity:var(--ho,1)}
+[data-vd-trial] .gets-wave{display:flex;align-items:center;gap:20px;font-weight:600;color:var(--vd-i)}
+[data-vd-trial] .gets-wave svg{flex:1;min-width:0;height:68px}
+[data-vd-trial] .gets-wave span{flex:none}
+[data-vd-trial] svg text{fill:var(--ink)}
+[data-vd-trial] svg .on{fill:var(--on,var(--ink))}
+[data-vd-trial] svg .inv{fill:var(--inv)}
+[data-vd-trial] svg .b{font-weight:700}
+[data-vd-trial] svg .h{font-weight:800}
+[data-vd-trial] svg .bg{fill:var(--bg)}
+[data-vd-trial] svg .chip{fill:var(--chip)}
+[data-vd-trial] svg .solid{fill:var(--ink)}
+[data-vd-trial] svg .box{fill:var(--hl)}
+
+/* The example's parts have names for people who cannot see which is which. A
+   design that prints the names shows them again. */
+[data-vd-trial] :is(.ex-name,.ex-foot){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Three steps. Where a recording goes, with an arrow between the stops
+   and a broken line round the one nobody can name. */
+[data-vd-trial] .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+[data-vd-trial] .steps li{display:flex;flex-direction:column;align-items:stretch}
+[data-vd-trial] .bit{display:flex;justify-content:space-between;gap:4px 12px;line-height:1.35;overflow-wrap:anywhere}
+[data-vd-trial] .bit span:first-child{min-width:0}
+[data-vd-trial] .bit :last-child{flex:none}
+[data-vd-trial] .route{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:52px}
+[data-vd-trial] .route li{position:relative;padding:15px 18px 17px;border:2px solid currentColor;border-radius:var(--vd-r-card);font-size:1.06rem;line-height:1.4}
+[data-vd-trial] .route b{display:block;font-size:1.22rem;line-height:1.3}
+[data-vd-trial] .route li:last-child{border-style:dashed}
+[data-vd-trial] .route li+li::before,[data-vd-trial] .route li+li::after{content:"";position:absolute;right:calc(100% + 2px);top:50%}
+[data-vd-trial] .route li+li::before{width:52px;margin-top:-1px;border-top:2px solid}
+[data-vd-trial] .route li+li::after{right:calc(100% + 6px);width:10px;height:10px;margin-top:-6px;border:solid;border-width:2px 2px 0 0;transform:rotate(45deg)}
+@media (max-width:760px){
+  [data-vd-trial] .steps{grid-template-columns:minmax(0,1fr)}
+  [data-vd-trial] .route{grid-template-columns:minmax(0,1fr);gap:40px}
+  [data-vd-trial] .route li+li::before,[data-vd-trial] .route li+li::after{right:auto;left:30px;top:auto;bottom:calc(100% + 2px)}
+  [data-vd-trial] .route li+li::before{width:0;height:40px;margin:0;border-top:0;border-left:2px solid}
+  [data-vd-trial] .route li+li::after{left:26px;bottom:calc(100% + 6px);transform:rotate(135deg)}
+}
+
+/* The most a run can cost, drawn to scale: 8.7p of 24p. */
+[data-vd-trial] .most{display:grid;grid-template-columns:minmax(0,8.7fr) minmax(0,15.3fr)}
+[data-vd-trial] .most p{padding:14px 18px 16px;line-height:1.35}
+[data-vd-trial] .most b{display:block;font-size:1.55rem;line-height:1.2;font-weight:800;letter-spacing:-.012em}
+[data-vd-trial] .cost-row{align-items:center;gap:20px;border:0;border-radius:0;background:none;color:var(--vd-i)}
+[data-vd-trial] .cost-row span:last-child{color:inherit}
+@media (max-width:620px){[data-vd-trial] .most{grid-template-columns:minmax(0,1fr)}}
+
+[data-vd-trial] .card{display:flex;flex-wrap:wrap;justify-content:space-between;align-content:start;align-items:baseline;gap:0 14px}
+[data-vd-trial] .card .fmt{font:inherit;font-size:1rem;color:var(--vd-m)}
+[data-vd-trial] .card p{flex-basis:100%;margin-top:5px}
+
+[data-vd-trial] footer nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 32px;margin:0;font-size:1rem}
+[data-vd-trial] footer nav p{margin-bottom:6px;font-weight:700;font-size:1.06rem;color:var(--vd-i)}
+[data-vd-trial] footer nav a{display:inline-block;padding:6px 0;text-decoration:none;color:var(--vd-t)}
+[data-vd-trial] footer a:hover{text-decoration:underline;color:var(--vd-i)}
+[data-vd-trial] footer .line{max-width:none;margin-top:34px;padding-top:20px;border-top:1px solid var(--vd-l);font-size:.95rem}
+[data-vd-trial] footer .line a{color:inherit}
+@media (max-width:760px){[data-vd-trial] footer nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* The chat button until the chat has been asked for: the package's button in
    every respect but the 440 KB behind it. On a phone it lay across the end of
    the recording statement, the one paragraph that has to be readable before
    anyone presses anything, so there the menu and the footer open the chat. */
-:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .vd-chat{position:fixed;right:16px;bottom:16px;z-index:9998;display:grid;place-items:center;width:60px;height:60px;padding:0;
+[data-vd-trial] .vd-chat{position:fixed;right:16px;bottom:16px;z-index:9998;display:grid;place-items:center;width:60px;height:60px;padding:0;
   border:0;border-radius:50%;background:var(--chat--toggle--background);cursor:pointer;
   box-shadow:0 4px 14px var(--vd-sh),0 1px 4px var(--vd-sh);transition:transform .15s ease,box-shadow .15s ease}
-:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .vd-chat::before{content:"";width:30px;height:30px;background:var(--vd-ai);-webkit-mask:var(--vd-bubble) center/contain no-repeat;mask:var(--vd-bubble) center/contain no-repeat}
-:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .vd-chat:is(:hover,:focus-visible){transform:translateY(-2px);box-shadow:0 8px 22px var(--vd-sh),0 2px 6px var(--vd-sh)}
-:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .vd-chat:focus-visible{outline:3px solid var(--vd-a);outline-offset:3px;border-radius:50%}
-:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .vd-chat[aria-busy="true"]{opacity:.6;cursor:progress}
-:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .vd-chat-note{position:fixed;right:16px;bottom:88px;z-index:9998;max-width:min(320px,100vw - 32px);padding:12px 16px;
+[data-vd-trial] .vd-chat::before{content:"";width:30px;height:30px;background:var(--vd-ai);-webkit-mask:var(--vd-bubble) center/contain no-repeat;mask:var(--vd-bubble) center/contain no-repeat}
+[data-vd-trial] .vd-chat:is(:hover,:focus-visible){transform:translateY(-2px);box-shadow:0 8px 22px var(--vd-sh),0 2px 6px var(--vd-sh)}
+[data-vd-trial] .vd-chat:focus-visible{outline:3px solid var(--vd-a);outline-offset:3px;border-radius:50%}
+[data-vd-trial] .vd-chat[aria-busy="true"]{opacity:.6;cursor:progress}
+[data-vd-trial] .vd-chat-note{position:fixed;right:16px;bottom:88px;z-index:9998;max-width:min(320px,100vw - 32px);padding:12px 16px;
   background:var(--vd-c);color:var(--vd-i);border:1px solid var(--vd-L);border-radius:var(--vd-r-card);box-shadow:0 8px 22px var(--vd-sh);font-size:.95rem}
 /* The window's own bar and letters, in the design's. */
-:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]){--chat--header--background:var(--vd-k);--chat--header--color:var(--vd-ki);--chat--font-family:var(--vd-font)}
-:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) footer [data-trial]{display:inline}
+[data-vd-trial]{--chat--header--background:var(--vd-k);--chat--header--color:var(--vd-ki);--chat--font-family:var(--vd-font)}
 @media (max-width:620px){
-  :is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .vd-chat{display:none}
-  :is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .vd-chat-note{bottom:16px;left:16px;max-width:none}
-  :is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .chat-window-wrapper:has(> .chat-window[style*="display: none"]){display:none}
+  [data-vd-trial] .vd-chat{display:none}
+  [data-vd-trial] .vd-chat-note{bottom:16px;left:16px;max-width:none}
+  [data-vd-trial] .chat-window-wrapper:has(> .chat-window[style*="display: none"]){display:none}
 }
-:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) .eyebrow{letter-spacing:0;text-transform:none}
 
 /* The way in that costs nothing is the filled button: a first-time visitor has
    no key, and this is the one thing here that does not need one. */
-:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) vd-workflow::part(try-demo){background:var(--vd-a);border-color:var(--vd-a);color:var(--vd-ai)}
-:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) vd-workflow::part(try-demo):hover{background:var(--vd-k2);border-color:var(--vd-k2)}
-
-/* The example's parts have names for people who cannot see which is which. A
-   design that prints the names shows them again. */
-:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) :is(.ex-name,.ex-foot){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.example :is(dl,dd,p){margin:0}
-.example svg{display:block;width:100%;height:auto}
-.example path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-width:3px;vector-effect:non-scaling-stroke}
-.example text{fill:var(--ink)}
-.example .on{fill:var(--on,var(--ink))}
-.example .inv{fill:var(--inv)}
-.example .b{font-weight:700}
-.example .h{font-weight:800}
-.example .bg{fill:var(--bg)}
-.example .chip{fill:var(--chip)}
-.example .solid{fill:var(--ink)}
-.example .box{fill:var(--hl)}
+[data-vd-trial] vd-workflow::part(try-demo){background:var(--vd-a);border-color:var(--vd-a);color:var(--vd-ai)}
+[data-vd-trial] vd-workflow::part(try-demo):hover{background:var(--vd-k2);border-color:var(--vd-k2)}
 
 
 /* ── Marked up ────────────────────────────────────────────────────────────────
    Large type aligned left, 2px rules, and highlighter strokes as the only
    decoration. One colour per topic, and it stays with that topic wherever it
-   turns up: the waveform, the words, the debrief, the picture. Each section's
-   small label is a topic too, so the page is marked up the way a debrief is. */
+   turns up: the waveform, the words, the debrief, the picture. */
 
-[data-vd-theme="markedup"] .t1,[data-vd-theme="markedup"] #sources{--hl:var(--vd-x1)}
-[data-vd-theme="markedup"] .t2,[data-vd-theme="markedup"] #workbench{--hl:var(--vd-x2)}
-[data-vd-theme="markedup"] .t3,[data-vd-theme="markedup"] #cost{--hl:var(--vd-x3)}
+[data-vd-theme="markedup"] .t1{--hl:var(--vd-x1)}
+[data-vd-theme="markedup"] .t2{--hl:var(--vd-x2)}
+[data-vd-theme="markedup"] .t3{--hl:var(--vd-x3)}
 
 [data-vd-theme="markedup"] h1{font-size:clamp(2.1rem,4vw,3.6rem);line-height:1.03;letter-spacing:-.024em}
-[data-vd-theme="markedup"] h2{font-size:clamp(1.75rem,3.1vw,2.6rem);line-height:1.1;letter-spacing:-.02em;margin-top:16px}
-[data-vd-theme="markedup"] h3{font-size:1.18rem}
-[data-vd-theme="markedup"] .lede{font-size:1.12rem;line-height:1.56}
-[data-vd-theme="markedup"] .note{font-size:.94rem}
+[data-vd-theme="markedup"] h2{font-size:clamp(1.85rem,3.5vw,2.9rem);line-height:1.07;letter-spacing:-.021em}
+[data-vd-theme="markedup"] h3{font-size:1.2rem}
+[data-vd-theme="markedup"] .lede{font-size:1.14rem;line-height:1.5}
+[data-vd-theme="markedup"] .note{font-size:.96rem}
+[data-vd-theme="markedup"] .btn-quiet{background:none;border:2px solid var(--vd-i)}
+[data-vd-theme="markedup"] .btn-quiet:hover{background:var(--vd-x3)}
 
 /* A stroke of highlighter: uneven corners, a little wider than the word. */
-[data-vd-theme="markedup"] :is(mark,.eyebrow,dt,.cost-row span:last-child){background:linear-gradient(var(--hl),var(--hl)) 0 0/100% 100% no-repeat;color:var(--vd-i);border-radius:.18em .42em .26em .38em}
-[data-vd-theme="markedup"] mark{padding:.05em .16em;margin-inline:-.04em;font-weight:600;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-[data-vd-theme="markedup"] .eyebrow{width:fit-content;padding:.08em .5em .12em;font-size:1.06rem;font-weight:700}
+[data-vd-theme="markedup"] :is(mark,dt,.gets-written b,.cost-row span:last-child){background:linear-gradient(var(--hl),var(--hl)) 0 0/var(--hs,100%) 100% no-repeat;color:var(--hi,var(--vd-i));border-radius:.18em .42em .26em .38em}
+[data-vd-theme="markedup"] mark{padding:.05em .16em;margin-inline:-.16em;font-weight:600;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 
 /* Hero: what to do on the left, what comes back on the right. */
 [data-vd-theme="markedup"] .hero{gap:0;padding:0;align-items:stretch;
   grid-template-columns:var(--gut) minmax(0,1fr) 48px minmax(0,.49fr) minmax(0,.55fr) var(--gut);
-  grid-template-rows:auto auto 1fr auto}
+  grid-template-rows:auto auto 1fr}
 [data-vd-theme="markedup"] .hero-words{display:contents}
-[data-vd-theme="markedup"] .hero h1{grid-area:1/2;padding-top:36px}
-[data-vd-theme="markedup"] .hero .lede{grid-area:2/2;max-width:58ch;margin-top:16px}
-[data-vd-theme="markedup"] .hero vd-workflow{grid-area:3/2;align-self:start;margin:22px 0 40px}
+[data-vd-theme="markedup"] .hero h1{grid-area:1/2;padding-top:40px}
+[data-vd-theme="markedup"] .hero .lede{grid-area:2/2;max-width:52ch;margin-top:14px}
+[data-vd-theme="markedup"] .hero vd-workflow{grid-area:3/2;align-self:start;margin:24px 0 44px}
 [data-vd-theme="markedup"] .hero .example{grid-area:1/4/4/7}
-[data-vd-theme="markedup"] .hero .pipeline{grid-area:4/1/5/7}
 
 [data-vd-theme="markedup"] vd-workflow::part(panel){border:2px solid var(--vd-i);box-shadow:none}
 [data-vd-theme="markedup"] vd-workflow::part(head){background:none;padding:11px 18px}
@@ -132,167 +217,221 @@
 
 /* The dark half runs off the edge of the window, so the example borrows the
    hero's own columns, outer margin included. */
+[data-vd-theme="markedup"]{--ink:var(--vd-i);--inv:var(--vd-c);--bg:var(--vd-c);--chip:var(--vd-c)}
 [data-vd-theme="markedup"] .example{display:grid;grid-template-rows:auto auto 1fr;
-  grid-template-columns:minmax(0,.49fr) minmax(0,.55fr) 32px;grid-template-columns:subgrid;
-  --ink:var(--vd-i);--inv:var(--vd-c);--bg:var(--vd-c);--chip:var(--vd-c)}
+  grid-template-columns:minmax(0,.49fr) minmax(0,.55fr) 32px;grid-template-columns:subgrid}
 [data-vd-theme="markedup"] .example::before{content:"";grid-area:3/1/4/-1;background:var(--vd-k)}
-[data-vd-theme="markedup"] .ex-said{grid-area:1/1/2/3;padding-top:40px}
+[data-vd-theme="markedup"] .ex-said{grid-area:1/1/2/3;padding-top:44px}
 [data-vd-theme="markedup"] .ex-wave{display:flex;align-items:center;gap:18px;font-weight:600;color:var(--vd-i)}
-[data-vd-theme="markedup"] .ex-wave svg{flex:1;height:64px}
-[data-vd-theme="markedup"] .ex-wave rect{fill:var(--hl)}
+[data-vd-theme="markedup"] .ex-wave svg{flex:1;min-width:0;height:64px}
+[data-vd-theme="markedup"] .ex-wave span{flex:none}
 [data-vd-theme="markedup"] .ex-said p{margin-top:16px;font-size:clamp(1.15rem,1.66vw,1.5rem);line-height:1.5;color:var(--vd-m)}
-[data-vd-theme="markedup"] .ex-note{grid-area:2/1/3/3;padding:14px 0 24px;font-size:.94rem;color:var(--vd-m)}
+[data-vd-theme="markedup"] .ex-note{grid-area:2/1/3/3;padding:14px 0 24px;font-size:.96rem;color:var(--vd-m)}
 [data-vd-theme="markedup"] .ex-written{grid-area:3/1;align-self:center;padding:28px 12px 28px 32px;color:var(--vd-ki)}
 [data-vd-theme="markedup"] .ex-written dl{display:grid;gap:14px}
 [data-vd-theme="markedup"] .ex-written dt{width:fit-content;padding:.02em .4em;font-weight:700}
-[data-vd-theme="markedup"] .ex-written dd{margin-top:3px;font-size:1rem;line-height:1.4}
+[data-vd-theme="markedup"] .ex-written dd{margin-top:3px;font-size:1.06rem;line-height:1.4}
 [data-vd-theme="markedup"] .ex-drawn{grid-area:3/2;align-self:center;padding:28px 0 28px 16px}
-[data-vd-theme="markedup"] .ex-line{display:none}
 /* Once the tool is busy it grows downwards. The example stays level with the
    reader rather than floating to the middle of a taller column. */
 [data-vd-theme="markedup"] .hero:has(vd-workflow:is([state="running"],[state="results"],[state="error"])) :is(.ex-written,.ex-drawn){align-self:start;position:sticky;top:0}
 
-/* The inventory: one line of it, under the example that shows it. */
-[data-vd-theme="markedup"] .pipeline{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 48px;align-items:center;
-  margin:0;border:0;padding:26px var(--gut) 28px;background:var(--vd-b)}
-[data-vd-theme="markedup"] .pipeline .eyebrow{padding-inline:0;font-size:1.25rem;letter-spacing:-.01em;max-width:9ch;line-height:1.2}
-[data-vd-theme="markedup"] .pipe-row{margin:0;gap:18px;align-items:center;flex-wrap:nowrap}
-[data-vd-theme="markedup"] .pipe-in{flex:none;border:2px dashed var(--vd-L);background:var(--vd-c)}
-[data-vd-theme="markedup"] :is(.pipe-in,.artefact) b{font-size:1.06rem;font-weight:700}
-[data-vd-theme="markedup"] .pipe-in code{font:inherit;font-size:.88rem}
-[data-vd-theme="markedup"] .pipe-arrow{font-size:1.5rem;color:var(--vd-i)}
-[data-vd-theme="markedup"] .pipe-out{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px}
-[data-vd-theme="markedup"] .artefact{border:0;border-left:2px solid var(--vd-i);border-radius:0;background:none;padding:2px 0 4px 14px}
-[data-vd-theme="markedup"] .artefact span{font-size:.94rem;line-height:1.35;color:var(--vd-m)}
+/* What comes back: the waveform right across, and under it the three forms the
+   recording takes, side by side. */
+[data-vd-theme="markedup"] section:not(.hero){padding-block:92px}
+[data-vd-theme="markedup"] .gets{display:grid;column-gap:48px;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr}
+[data-vd-theme="markedup"] .gets>:is(h2,.topics,.gets-wave){grid-column:1/-1}
+[data-vd-theme="markedup"] .topics{margin-top:12px}
+[data-vd-theme="markedup"] .topics span{background:linear-gradient(var(--hl,var(--vd-k)),var(--hl,var(--vd-k))) 0 0/0 100% no-repeat}
+[data-vd-theme="markedup"] .topics input:checked+span{background-size:100% 100%}
+[data-vd-theme="markedup"] .topics [value="all"]:checked+span{color:var(--vd-ki)}
+[data-vd-theme="markedup"] .gets-wave{margin:34px 0 34px}
+[data-vd-theme="markedup"] .gets-said{grid-area:4/1/6/2}
+[data-vd-theme="markedup"] .gets-written{grid-area:4/2}
+[data-vd-theme="markedup"] .gets-todo{grid-area:5/2;margin-top:24px}
+[data-vd-theme="markedup"] .gets-drawn{grid-area:4/3}
+[data-vd-theme="markedup"] .gets-foot{grid-area:5/3;margin-top:22px}
+[data-vd-theme="markedup"] .gets h3{margin-bottom:10px}
+[data-vd-theme="markedup"] .gets-said p{font-size:1.2rem;line-height:1.56;color:var(--vd-m)}
+[data-vd-theme="markedup"] :is(.gets-written,.gets-todo) ul{display:grid;gap:11px}
+[data-vd-theme="markedup"] :is(.gets-written,.gets-todo) li{font-size:1.04rem;line-height:1.46;color:var(--vd-t)}
+[data-vd-theme="markedup"] .gets-written b{padding:.02em .3em;margin-inline:-.3em -.05em}
+[data-vd-theme="markedup"] .gets-drawn svg{border:2px solid var(--vd-i);border-radius:var(--vd-r-card)}
+[data-vd-theme="markedup"] .gets-drawn .note{margin-top:10px}
+[data-vd-theme="markedup"] .gets-foot p{margin-bottom:16px;font-size:1.04rem;line-height:1.46}
 
-/* Everything below the hero: the claim on the left, the detail on the right. */
-[data-vd-theme="markedup"] :is(#sources,#workbench,#cost,#open){margin:0;padding:88px var(--gut)}
-[data-vd-theme="markedup"] #sources{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);grid-template-rows:auto auto auto 1fr;column-gap:72px}
+/* Three steps, with the one numeral on this page that earns its size. */
+[data-vd-theme="markedup"] :is(#how,#cost,#open){background:var(--vd-b)}
+[data-vd-theme="markedup"] .steps{gap:36px 48px;margin-top:38px}
+[data-vd-theme="markedup"] .num{font-size:4.6rem;line-height:.95;font-weight:800;letter-spacing:-.03em;color:var(--vd-i);margin-bottom:12px}
+[data-vd-theme="markedup"] .steps h3{font-size:1.3rem}
+[data-vd-theme="markedup"] .steps p{font-size:1.06rem;margin-top:3px}
+[data-vd-theme="markedup"] .steps .bit{margin-top:18px;padding:12px 16px;background:var(--vd-c);border:2px solid var(--vd-i);border-radius:var(--vd-r-ctl);color:var(--vd-i)}
+[data-vd-theme="markedup"] .steps h3+p{margin-bottom:auto}
+[data-vd-theme="markedup"] .how-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 48px;margin-top:40px}
+[data-vd-theme="markedup"] .how-foot p{max-width:56ch;font-size:1.06rem}
+
+/* From here on: the claim on the left, the detail on the right. */
+[data-vd-theme="markedup"] #sources{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);grid-template-rows:auto auto 1fr;column-gap:72px}
 [data-vd-theme="markedup"] #sources>*{grid-column:1}
-[data-vd-theme="markedup"] #sources>.grid{grid-area:1/2/5/3;display:block;margin:0;border-bottom:2px solid var(--vd-i)}
-[data-vd-theme="markedup"] .card{border:0;border-top:2px solid var(--vd-i);border-radius:0;background:none;padding:15px 0 22px}
-[data-vd-theme="markedup"] .card-head{justify-content:space-between}
-[data-vd-theme="markedup"] .card .fmt{font:inherit;font-size:1rem;color:var(--vd-m)}
-[data-vd-theme="markedup"] .card p{font-size:1.03rem;max-width:62ch;margin-top:4px}
+[data-vd-theme="markedup"] #sources>.grid{grid-area:1/2/4/3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin:0}
+[data-vd-theme="markedup"] #sources .btns{margin-top:28px;align-self:start}
+[data-vd-theme="markedup"] #sources .note{margin-top:18px;max-width:44ch}
+[data-vd-theme="markedup"] .card{border:0;border-top:2px solid var(--vd-i);border-radius:0;background:none;padding:15px 0 30px}
+[data-vd-theme="markedup"] .card p{font-size:1.06rem;line-height:1.46}
 
-[data-vd-theme="markedup"] #workbench{background:var(--vd-b)}
-[data-vd-theme="markedup"] :is(#workbench,#open){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:72px;align-items:start}
-[data-vd-theme="markedup"] :is(#workbench,#open)>.eyebrow{grid-column:1/-1}
-[data-vd-theme="markedup"] :is(#workbench,#open)>.lede{margin-top:20px}
-[data-vd-theme="markedup"] #workbench>.grid{grid-column:1/-1;margin-top:44px;gap:44px;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);align-items:start}
-[data-vd-theme="markedup"] .wb-quiet{background:none;border:0;border-top:2px solid var(--vd-i);border-radius:0;padding:16px 0 0}
-[data-vd-theme="markedup"] .wb-loud{background:var(--vd-c);border:2px solid var(--vd-i);border-radius:var(--vd-r-panel);padding:20px 24px 22px}
-[data-vd-theme="markedup"] :is(.wb-quiet,.wb-loud)>p{margin-top:4px;font-size:1.03rem}
-[data-vd-theme="markedup"] .tagm{font-size:.9rem;font-weight:600;letter-spacing:0;text-transform:none;background:none;padding:0 .45em;border:1.5px solid currentColor;color:var(--vd-m)}
-[data-vd-theme="markedup"] .points{gap:11px}
-[data-vd-theme="markedup"] .points div{font-size:1.03rem;gap:12px}
-/* The bullet is a dab of the same pen. */
-[data-vd-theme="markedup"] .points b{flex:none;width:13px;height:13px;margin-top:.4rem;font-size:0;background:var(--hl);border-radius:3px 6px 4px 5px}
-[data-vd-theme="markedup"] .wb-feats{gap:0 32px;margin-top:18px}
-[data-vd-theme="markedup"] .wb-feat{border:0;border-top:1px solid var(--vd-L);border-radius:0;background:none;padding:12px 0 16px}
-[data-vd-theme="markedup"] .wb-feat b{font-size:1.06rem}
-[data-vd-theme="markedup"] .wb-feat span{font-size:1rem;margin-top:2px}
-[data-vd-theme="markedup"] .wb-shared{font-size:1rem;margin:0;border-top:1px solid var(--vd-L);color:var(--vd-t)}
-
-[data-vd-theme="markedup"] .cost-grid{gap:72px}
+[data-vd-theme="markedup"] #cost{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.16fr);grid-template-rows:auto auto 1fr;column-gap:72px}
+[data-vd-theme="markedup"] #cost>.lede{margin-top:20px}
+[data-vd-theme="markedup"] #cost>.btns{margin-top:26px;align-self:start}
+[data-vd-theme="markedup"] .prices{grid-area:1/2/4/3}
+[data-vd-theme="markedup"] .prices h3{margin-bottom:10px}
+[data-vd-theme="markedup"] .most{border-radius:var(--vd-r-card);overflow:hidden;margin-bottom:36px}
+[data-vd-theme="markedup"] .most p:first-child{background:var(--vd-k);color:var(--vd-ki)}
+[data-vd-theme="markedup"] .most p:last-child{background:var(--vd-tl);color:var(--vd-i)}
 [data-vd-theme="markedup"] .cost-rows{gap:0;border-bottom:2px solid var(--vd-i)}
-[data-vd-theme="markedup"] .cost-row{align-items:center;border:0;border-top:2px solid var(--vd-i);border-radius:0;background:none;padding:20px 0;font-size:1.12rem;color:var(--vd-i)}
-[data-vd-theme="markedup"] .cost-row span:last-child{padding:.04em .3em .06em;font-size:1.7rem;line-height:1.2;font-weight:800;letter-spacing:-.015em}
-[data-vd-theme="markedup"] #cost .note{max-width:74ch;margin-top:26px}
+[data-vd-theme="markedup"] .cost-row{--hl:var(--vd-x3);border-top:2px solid var(--vd-i);padding:14px 0;font-size:1.1rem}
+[data-vd-theme="markedup"] .cost-row span:last-child{padding:.04em .3em .06em;font-size:1.5rem;line-height:1.2;font-weight:800;letter-spacing:-.015em}
+[data-vd-theme="markedup"] .prices .note{margin-top:16px}
 
-/* The closing band and the footer are the dark half again, right across. */
-[data-vd-theme="markedup"] :is(#open,footer){background:var(--vd-k);
+/* The dark half again, right across: where the recording goes, and the footer. */
+[data-vd-theme="markedup"] :is(#privacy,footer){background:var(--vd-k);color:var(--vd-ki);
   --vd-i:var(--vd-ki);--vd-t:var(--vd-km);--vd-m:var(--vd-km);--vd-at:var(--vd-ki);--vd-l:color-mix(in srgb,var(--vd-ki) 18%,transparent);
   --vd-a:var(--vd-ki);--vd-ai:var(--vd-k);--vd-c:var(--vd-k);--vd-L:var(--vd-km)}
-[data-vd-theme="markedup"] #open{--hl:var(--vd-x1)}
-[data-vd-theme="markedup"] #open .eyebrow{color:var(--vd-k)}
-[data-vd-theme="markedup"] #open .drop-actions{grid-area:3/1}
-[data-vd-theme="markedup"] #open .lede{grid-area:2/2/4/3}
-[data-vd-theme="markedup"] #open .btn-primary:hover{color:var(--vd-k);background:var(--vd-km);border-color:var(--vd-km)}
-[data-vd-theme="markedup"] footer{margin:0;padding-inline:var(--gut)}
+[data-vd-theme="markedup"] #privacy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 72px}
+[data-vd-theme="markedup"] #privacy>:is(h2,.route,.btns){grid-column:1/-1}
+[data-vd-theme="markedup"] #privacy>p{font-size:1.12rem;line-height:1.52;color:var(--vd-ki)}
+[data-vd-theme="markedup"] .route{margin:36px 0 34px}
+[data-vd-theme="markedup"] #privacy .btns{margin-top:30px}
+[data-vd-theme="markedup"] #privacy .btn{background:var(--vd-ki);border-color:var(--vd-ki);color:var(--vd-k)}
+[data-vd-theme="markedup"] #privacy .btn:hover{background:var(--vd-x3);border-color:var(--vd-x3)}
+
+[data-vd-theme="markedup"] #workbench{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:34px 72px;align-items:center}
+[data-vd-theme="markedup"] #workbench h2{grid-column:1/-1}
+[data-vd-theme="markedup"] .ask{display:grid;gap:10px}
+[data-vd-theme="markedup"] .ask :is(.ask-q,.ask-a){width:fit-content;padding:14px 20px 15px;font-size:1.2rem;line-height:1.42;border-radius:var(--vd-r-panel);color:var(--vd-i)}
+[data-vd-theme="markedup"] .ask .ask-q{justify-self:end;background:var(--vd-tn);box-shadow:inset 0 0 0 2px var(--vd-tl)}
+[data-vd-theme="markedup"] .ask .ask-a{max-width:88%;background:var(--vd-k);color:var(--vd-ki)}
+[data-vd-theme="markedup"] .also{font-size:1.12rem}
+[data-vd-theme="markedup"] .also ul{display:grid;gap:9px;margin:14px 0 26px}
+[data-vd-theme="markedup"] .also li{display:flex;gap:13px;color:var(--vd-i);font-weight:600}
+/* The bullet is a dab of the same pens. */
+[data-vd-theme="markedup"] .also li::before{content:"";flex:none;width:14px;height:14px;margin-top:.42rem;background:var(--vd-x1);border-radius:3px 6px 4px 5px}
+[data-vd-theme="markedup"] .also li:nth-child(2)::before{background:var(--vd-x2)}
+[data-vd-theme="markedup"] .also li:nth-child(3)::before{background:var(--vd-x3)}
+
+[data-vd-theme="markedup"] #open{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 72px;align-items:end}
+[data-vd-theme="markedup"] #open h2{grid-area:1/1/3/2}
+[data-vd-theme="markedup"] #open .lede{grid-area:1/2}
+[data-vd-theme="markedup"] #open .btns{grid-area:2/2;margin-top:20px}
+[data-vd-theme="markedup"] footer{padding-block:60px 72px}
 
 @media (max-width:1000px){
   [data-vd-theme="markedup"] .hero{grid-template-columns:var(--gut) minmax(0,1fr) var(--gut);grid-template-rows:none}
-  [data-vd-theme="markedup"] .hero h1{padding-top:28px}
-  [data-vd-theme="markedup"] .hero vd-workflow{grid-area:2/2;order:0;margin:20px 0 0}
-  [data-vd-theme="markedup"] .hero .lede{grid-area:3/2;margin-top:22px}
-  [data-vd-theme="markedup"] .hero .example{grid-area:4/1/5/4;grid-template-columns:32px minmax(0,1fr) 32px;grid-template-columns:subgrid;grid-template-rows:auto}
-  [data-vd-theme="markedup"] .hero .pipeline{grid-area:5/1/6/4}
-  [data-vd-theme="markedup"] .ex-said{grid-area:1/2;padding-top:32px}
-  [data-vd-theme="markedup"] .ex-note{grid-area:2/2}
-  [data-vd-theme="markedup"] .example::before{grid-area:3/1/5/4}
-  [data-vd-theme="markedup"] .ex-written{grid-area:3/2;padding:30px 0 0}
-  [data-vd-theme="markedup"] .ex-drawn{grid-area:4/2;padding:24px 0 32px;max-width:520px}
-  [data-vd-theme="markedup"] .hero:has(vd-workflow) :is(.ex-written,.ex-drawn){position:static}
-  [data-vd-theme="markedup"] .pipeline{grid-template-columns:minmax(0,1fr);gap:16px}
-  [data-vd-theme="markedup"] .pipeline .eyebrow{max-width:none}
-  [data-vd-theme="markedup"] :is(#sources,#workbench,#cost,#open){padding-block:64px}
-  [data-vd-theme="markedup"] :is(#sources,#workbench,#open){display:block}
-  [data-vd-theme="markedup"] #sources>.grid{margin-top:32px}
-  [data-vd-theme="markedup"] :is(#workbench,#open)>.lede{margin-top:14px}
-  [data-vd-theme="markedup"] #workbench>.grid{grid-template-columns:minmax(0,1fr);gap:32px;margin-top:32px}
-  [data-vd-theme="markedup"] .cost-grid{gap:32px}
+  [data-vd-theme="markedup"] .hero .short{grid-area:3/2;margin-top:20px}
+  [data-vd-theme="markedup"] .hero vd-workflow{grid-area:4/2;margin:20px 0 48px}
+  [data-vd-theme="markedup"] .hero .lede{max-width:none}
+  [data-vd-theme="markedup"] section:not(.hero){padding-block:64px}
+  [data-vd-theme="markedup"] .gets{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none}
+  [data-vd-theme="markedup"] .gets>*{grid-area:auto}
+  [data-vd-theme="markedup"] .gets>:is(h2,.topics,.gets-wave,.gets-said){grid-column:1/-1}
+  [data-vd-theme="markedup"] .gets-written{grid-row:span 2;margin-top:34px}
+  [data-vd-theme="markedup"] .gets-todo{grid-column:2;margin-top:34px}
+  [data-vd-theme="markedup"] .gets-drawn{grid-column:2;margin-top:30px}
+  [data-vd-theme="markedup"] :is(#sources,#cost){display:block}
+  [data-vd-theme="markedup"] :is(#sources>.grid,.prices){margin-top:34px}
+  [data-vd-theme="markedup"] .steps{gap:32px}
+  [data-vd-theme="markedup"] :is(#privacy,#workbench){column-gap:44px}
 }
-@media (max-width:760px){[data-vd-theme="markedup"] .pipe-out{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}}
+/* The short example: what somebody said, and the line it became. */
+[data-vd-theme="markedup"] .short{border:2px solid var(--vd-i);border-radius:var(--vd-r-panel);overflow:hidden}
+[data-vd-theme="markedup"] .short-said{padding:13px 18px 14px;font-size:1.2rem;line-height:1.5;color:var(--vd-m)}
+[data-vd-theme="markedup"] .short-back{padding:11px 18px 12px;background:var(--vd-k);color:var(--vd-ki);font-size:1.08rem;font-weight:600;line-height:1.35}
+[data-vd-theme="markedup"] .short-note{font-size:.9rem;font-weight:400;color:var(--vd-km);white-space:nowrap}
+@media (min-width:621px){[data-vd-theme="markedup"] .short-note{float:right}}
+@media (max-width:760px){
+  [data-vd-theme="markedup"] :is(.gets,#privacy,#workbench,#open){display:block}
+  [data-vd-theme="markedup"] .gets>:is(.gets-written,.gets-todo,.gets-drawn,.gets-foot){margin-top:34px}
+  [data-vd-theme="markedup"] .steps{gap:40px}
+  [data-vd-theme="markedup"] .steps .bit{margin-top:14px;width:100%;max-width:420px}
+  [data-vd-theme="markedup"] #privacy>p+p{margin-top:18px}
+  [data-vd-theme="markedup"] .ask{margin:28px 0 36px}
+  [data-vd-theme="markedup"] #open .lede{margin-top:16px}
+}
 @media (max-width:620px){
-  [data-vd-theme="markedup"] :is(#sources,#workbench,#cost,#open){padding-block:52px}
-  [data-vd-theme="markedup"] .hero h1{padding-top:24px}
-  [data-vd-theme="markedup"] vd-workflow::part(body){padding:14px}
+  [data-vd-theme="markedup"] h1{font-size:min(2.1rem,8.5vw)}
+  [data-vd-theme="markedup"] .extra{display:none}
+  [data-vd-theme="markedup"] .hero h1{padding-top:16px}
+  [data-vd-theme="markedup"] .hero .lede{margin-top:8px;font-size:1rem;line-height:1.42}
+  [data-vd-theme="markedup"] .hero .short{margin-top:12px}
+  [data-vd-theme="markedup"] .short-said{padding:9px 14px 10px;font-size:1.06rem;line-height:1.5}
+  [data-vd-theme="markedup"] .short-back{padding:8px 14px 9px;font-size:1rem}
+  /* The panel is the page here, so it has no frame, and the statement is a band. */
+  [data-vd-theme="markedup"] .hero vd-workflow{grid-column:1/-1;margin:0;--side:20px;--gap:12px}
+  [data-vd-theme="markedup"] vd-workflow::part(panel){border:0;border-radius:0}
+  [data-vd-theme="markedup"] vd-workflow::part(head){padding:14px 20px 0;border:0}
+  [data-vd-theme="markedup"] vd-workflow::part(body){padding:14px 20px 20px}
   [data-vd-theme="markedup"] vd-workflow::part(drop){padding:0}
   [data-vd-theme="markedup"] vd-workflow::part(drop-actions){margin-top:0}
-  [data-vd-theme="markedup"] .pipe-row{display:block}
-  [data-vd-theme="markedup"] .pipe-arrow{transform:rotate(90deg);width:fit-content;margin:4px 0 4px 18px}
-  [data-vd-theme="markedup"] .pipe-out{grid-template-columns:minmax(0,1fr);gap:14px}
-  [data-vd-theme="markedup"] .cost-row{padding:16px 0}
-  [data-vd-theme="markedup"] .cost-row span:last-child{font-size:1.4rem}
+  [data-vd-theme="markedup"] vd-workflow::part(routing){padding:11px 20px 13px}
+  [data-vd-theme="markedup"] vd-workflow::part(caveat){padding:14px 20px 16px}
+  [data-vd-theme="markedup"] section:not(.hero){padding-block:56px}
+  [data-vd-theme="markedup"] #sources>.grid{grid-template-columns:minmax(0,1fr)}
+  [data-vd-theme="markedup"] .card{padding-bottom:22px}
+  [data-vd-theme="markedup"] .gets-wave{margin-block:24px 28px}
 }
 
 
 /* ── Three copies ─────────────────────────────────────────────────────────────
    A carbon-copy pad on a blue desk. One recording, three sheets: white for what
    was said, yellow for what matters, pink for the picture. The rest of the page
-   is the same stack, one sheet per section, and the tool is the form you fill
-   in. Wide type for headings, narrow type for what is printed on the forms. */
+   is the same stack, and the tool is the form you fill in. Wide type for
+   headings, narrow type for what is printed on the forms, and the marks are made
+   in ballpoint. */
 
 [data-vd-theme="copies"] body{background:var(--vd-desk)}
-[data-vd-theme="copies"]{--rule:color-mix(in srgb,var(--vd-i) 42%,transparent)}
+[data-vd-theme="copies"]{--rule:color-mix(in srgb,var(--vd-i) 42%,transparent);--hl:var(--vd-desk);
+  --ink:var(--vd-i);--on:var(--vd-x3);--inv:var(--vd-x3);--chip:var(--vd-x3);--bg:transparent}
 
-[data-vd-theme="copies"] h1{font-size:clamp(2.1rem,4vw,3.6rem);line-height:.99;letter-spacing:-.02em;font-stretch:118%}
-[data-vd-theme="copies"] h2{font-size:clamp(1.65rem,3vw,2.5rem);line-height:1.06;letter-spacing:-.018em;font-stretch:116%;margin-top:26px}
-[data-vd-theme="copies"] h3{font-size:1.18rem;font-stretch:104%}
-[data-vd-theme="copies"] .lede{font-size:1.1rem;line-height:1.5}
-[data-vd-theme="copies"] .note{font-size:.92rem;font-stretch:92%;color:var(--vd-t)}
+[data-vd-theme="copies"] h1{font-size:clamp(2rem,3.95vw,3.3rem);line-height:1;letter-spacing:-.02em;font-stretch:118%}
+[data-vd-theme="copies"] h2{font-size:clamp(1.65rem,3.2vw,2.7rem);line-height:1.05;letter-spacing:-.018em;font-stretch:116%}
+[data-vd-theme="copies"] h3{font-size:1.2rem;font-stretch:104%}
+[data-vd-theme="copies"] .lede{font-size:1.14rem;line-height:1.48}
+[data-vd-theme="copies"] .note{font-size:.95rem;font-stretch:92%;color:var(--vd-t)}
+[data-vd-theme="copies"] .btn-quiet{background:none;border:2px solid var(--vd-i)}
+[data-vd-theme="copies"] .btn-quiet:hover{background:var(--vd-i);color:var(--vd-c)}
+[data-vd-theme="copies"] .vd-desk .btn-quiet:hover{color:var(--vd-k)}
+[data-vd-theme="copies"] .btn-primary:hover{background:var(--vd-i);border-color:var(--vd-i);color:var(--vd-ai)}
+
+/* A sheet: punched along the top, with the desk showing through the holes. */
+[data-vd-theme="copies"] :is(.ex-said,.ex-written,.ex-drawn,.short>div,.gets-said,.gets-written,.gets-todo,.gets-drawn,.gets-foot,.steps,#sources,#cost,#workbench){
+  position:relative;background:var(--sheet);color:var(--vd-i);box-shadow:0 2px 0 var(--vd-sh),0 16px 26px -14px var(--vd-sh)}
+[data-vd-theme="copies"] :is(.ex-said,.ex-written,.ex-drawn,.gets-said,.gets-written,.gets-drawn,.steps,#sources,#cost,#workbench)::before{content:"";position:absolute;inset:11px 16px auto;height:10px;
+  background:radial-gradient(circle at 5px 5px,var(--vd-desk) 0 4px,transparent 4.5px) 0 0/22px 10px space no-repeat}
+[data-vd-theme="copies"] :is(.ex-said,.short-said,.gets-said,.steps,#sources){--sheet:var(--vd-x1)}
+[data-vd-theme="copies"] :is(.ex-written,.short-back,.gets-written,.gets-todo,#cost){--sheet:var(--vd-x2)}
+[data-vd-theme="copies"] :is(.ex-drawn,.short-drawn,.gets-drawn,.gets-foot,#workbench){--sheet:var(--vd-x3)}
 
 /* Hero: the pad beside the words, the form underneath, right across the desk. */
-[data-vd-theme="copies"] .hero{gap:0 28px;padding:0 var(--gut) 56px;align-items:center;
-  grid-template:"words pad" auto "tool tool" auto "how how" auto / minmax(0,.92fr) minmax(0,1.2fr)}
-[data-vd-theme="copies"] .hero-words{display:contents}
-[data-vd-theme="copies"] .hero h1{grid-area:words;align-self:start;padding-top:40px}
-[data-vd-theme="copies"] .hero .lede{grid-area:words;align-self:end;max-width:42ch;margin:0 0 30px;color:var(--vd-i)}
+[data-vd-theme="copies"] .hero{gap:0 28px;padding:0 var(--gut) 64px;align-items:center;
+  grid-template:"words pad" auto "tool tool" auto / minmax(0,.92fr) minmax(0,1.2fr)}
+[data-vd-theme="copies"] .hero-words{grid-area:words}
+[data-vd-theme="copies"] h1 span{display:block}
+[data-vd-theme="copies"] .hero .lede{max-width:34ch;margin-top:20px;font-size:1.24rem;color:var(--vd-i)}
 [data-vd-theme="copies"] .hero vd-workflow{grid-area:tool;position:relative;z-index:5}
-[data-vd-theme="copies"] .hero .pipeline{grid-area:how}
 
 /* Each sheet is 42 parts wide and lies 13 of them over the one before. */
 [data-vd-theme="copies"] .example{grid-area:pad;display:grid;grid-template-columns:minmax(0,29fr) minmax(0,13fr) minmax(0,16fr) minmax(0,13fr) minmax(0,29fr);padding:26px 10px 0 0}
-[data-vd-theme="copies"] .ex-note{grid-area:2/1/3/-1;padding:20px 0 14px;text-align:right;font-size:.94rem;color:var(--vd-ki)}
-[data-vd-theme="copies"] :is(.ex-said,.ex-written,.ex-drawn){position:relative;min-height:366px;padding:36px 18px 44px;
-  background:var(--sheet);color:var(--vd-i);font-size:1rem;line-height:1.42;font-stretch:88%;
-  box-shadow:0 2px 0 var(--vd-sh),0 16px 26px -14px var(--vd-sh)}
-[data-vd-theme="copies"] .ex-said{grid-area:1/1/2/3;--sheet:var(--vd-x1);transform:rotate(-3.2deg);padding-right:41%;z-index:1}
-[data-vd-theme="copies"] .ex-written{grid-area:1/2/2/5;--sheet:var(--vd-x2);transform:translateY(12px) rotate(1deg);padding-right:38%;padding-bottom:62px;z-index:2}
-[data-vd-theme="copies"] .ex-drawn{grid-area:1/4/2/6;--sheet:var(--vd-x3);transform:translateY(4px) rotate(4.4deg);z-index:3;
-  --ink:var(--vd-i);--hl:var(--vd-desk);--on:var(--vd-x3);--inv:var(--vd-x3);--chip:var(--vd-x3);--bg:transparent}
-/* Punched holes: the desk showing through. */
-[data-vd-theme="copies"] :is(.ex-said,.ex-written,.ex-drawn,#sources,#workbench,#cost)::before{content:"";position:absolute;inset:11px 16px auto;height:10px;
-  background:radial-gradient(circle at 5px 5px,var(--vd-desk) 0 4px,transparent 4.5px) 0 0/22px 10px space no-repeat}
+[data-vd-theme="copies"] .ex-note{grid-area:2/1/3/-1;padding:20px 0 14px;text-align:right;font-size:.96rem;color:var(--vd-ki)}
+[data-vd-theme="copies"] :is(.ex-said,.ex-written,.ex-drawn){min-height:366px;padding:36px 18px 44px;font-size:1rem;line-height:1.42;font-stretch:88%}
+[data-vd-theme="copies"] .ex-said{grid-area:1/1/2/3;transform:rotate(-3.2deg);padding-right:41%;z-index:1}
+[data-vd-theme="copies"] .ex-written{grid-area:1/2/2/5;transform:translateY(12px) rotate(1deg);padding-right:38%;z-index:2}
+[data-vd-theme="copies"] .ex-drawn{grid-area:1/4/2/6;transform:translateY(4px) rotate(4.4deg);z-index:3}
 [data-vd-theme="copies"] .ex-name{position:static;width:auto;height:auto;clip-path:none;display:block;overflow:visible;
   font-size:1.15rem;font-weight:800;font-stretch:104%;border-bottom:2px solid;padding-bottom:7px;margin-bottom:10px}
-[data-vd-theme="copies"] .ex-foot{width:auto;height:auto;clip-path:none;left:18px;bottom:13px;font-size:.9rem;line-height:1.25;white-space:normal}
-[data-vd-theme="copies"] .ex-said .ex-foot{right:35%}
-[data-vd-theme="copies"] .ex-written .ex-foot{right:40%}
+[data-vd-theme="copies"] .ex-foot{width:auto;height:auto;clip-path:none;left:18px;bottom:13px;font-size:.92rem;line-height:1.25;white-space:normal}
 /* As much of the words as the sheet holds. The rest is under the next one. */
 [data-vd-theme="copies"] .ex-said p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:12;line-clamp:12;overflow:hidden}
-[data-vd-theme="copies"] :is(.ex-wave,.ex-line){display:none}
+[data-vd-theme="copies"] .ex-wave{display:none}
 [data-vd-theme="copies"] mark{background:none;color:inherit}
 [data-vd-theme="copies"] .ex-written dl>div{border-bottom:1px solid var(--rule);padding:7px 0 8px}
 [data-vd-theme="copies"] .ex-written dt{font-weight:700}
@@ -327,164 +466,212 @@
   [data-vd-theme="copies"] vd-workflow[state="results"]::part(caveat){grid-area:5/2;margin-top:18px}
 }
 
-/* The inventory: a row of slips off the same pad, in the colour of the sheet
-   each one describes. */
-[data-vd-theme="copies"] .pipeline{border:0;margin:0;padding:46px 0 0}
-[data-vd-theme="copies"] .pipeline .eyebrow{font-size:1.25rem;font-stretch:112%}
-[data-vd-theme="copies"] .pipe-row{gap:16px;margin-top:16px;flex-wrap:nowrap}
-[data-vd-theme="copies"] .pipe-in{flex:none;border:2px dashed var(--vd-x2);padding:12px 18px}
-[data-vd-theme="copies"] .pipe-in b{font-size:1.06rem;font-weight:700}
-[data-vd-theme="copies"] .pipe-in code{font:inherit;font-size:.9rem;color:var(--vd-t)}
-[data-vd-theme="copies"] .pipe-arrow{color:var(--vd-x2);font-size:1.5rem}
-[data-vd-theme="copies"] .pipe-out{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-[data-vd-theme="copies"] .artefact{border:0;background:var(--vd-x1);padding:12px 16px 14px}
-[data-vd-theme="copies"] .artefact:nth-child(3){background:var(--vd-x2)}
-[data-vd-theme="copies"] .artefact:nth-child(4){background:var(--vd-x3)}
-[data-vd-theme="copies"] .artefact b{color:var(--vd-k);font-size:1.1rem;font-weight:800}
-[data-vd-theme="copies"] .artefact span{color:var(--vd-k);font-size:.94rem;font-stretch:92%}
+/* What comes back: the pad taken apart, its three sheets laid side by side. */
+[data-vd-theme="copies"] .gets{display:grid;gap:0 18px;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;padding-block:36px 48px}
+[data-vd-theme="copies"] .gets>:is(h2,.topics,.gets-wave){grid-column:1/-1}
+[data-vd-theme="copies"] .topics{margin-top:12px}
+[data-vd-theme="copies"] .topics p{color:var(--vd-i)}
+[data-vd-theme="copies"] .topics input:checked+span{background:var(--vd-x2);border-color:var(--vd-x2);color:var(--vd-k)}
+[data-vd-theme="copies"] .gets-wave{margin:26px 0 18px;padding:9px 22px;background:var(--vd-x1);box-shadow:0 2px 0 var(--vd-sh)}
+[data-vd-theme="copies"] :is(.gets-said,.gets-written,.gets-drawn){padding:36px 24px 30px}
+[data-vd-theme="copies"] .gets-said{grid-area:4/1/6/2}
+/* Yellow and pink are two parts each, and lie as one sheet. */
+[data-vd-theme="copies"] :is(.gets-written,.gets-drawn){padding-bottom:8px;box-shadow:none}
+[data-vd-theme="copies"] .gets-written{grid-area:4/2}
+[data-vd-theme="copies"] .gets-drawn{grid-area:4/3}
+[data-vd-theme="copies"] .gets-todo{grid-area:5/2;padding:14px 24px 30px}
+[data-vd-theme="copies"] .gets-foot{grid-area:5/3;padding:14px 24px 30px}
+[data-vd-theme="copies"] :is(.gets-said,.gets-written,.gets-drawn,.gets-todo) h3{padding-bottom:8px;margin-bottom:12px;border-bottom:2px solid}
+[data-vd-theme="copies"] .gets-said p{font-size:1.12rem;line-height:1.56;font-stretch:94%}
+[data-vd-theme="copies"] :is(.gets-written,.gets-todo) li{padding-bottom:10px;font-size:1.04rem;line-height:1.44;font-stretch:92%}
+[data-vd-theme="copies"] :is(.gets-written,.gets-todo) li+li{padding-top:10px;border-top:1px solid var(--rule)}
+/* Ballpoint: a line under the words, and a ring round that stretch of sound. */
+[data-vd-theme="copies"] .gets :is(mark,.gets-written b){padding-bottom:.08em;font-weight:700;background:linear-gradient(var(--hl),var(--hl)) 0 100%/var(--hs,100%) 2px no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+[data-vd-theme="copies"] .gets-wave rect{fill:var(--vd-x2);stroke:var(--hl);stroke-width:2;vector-effect:non-scaling-stroke}
+[data-vd-theme="copies"] .gets-drawn .note{margin-top:14px}
+[data-vd-theme="copies"] .gets-foot p{margin-bottom:16px;font-size:1.04rem;line-height:1.44;font-stretch:92%}
+
+/* Three boxes on one form, numbered the way forms number them. */
+[data-vd-theme="copies"] #how{padding-block:48px 56px}
+[data-vd-theme="copies"] .steps{margin-top:24px;padding:42px 0 26px}
+[data-vd-theme="copies"] .steps li{padding:6px 26px 8px}
+[data-vd-theme="copies"] .steps li+li{border-left:1px solid var(--rule)}
+[data-vd-theme="copies"] .num{display:grid;place-items:center;width:34px;height:34px;margin-bottom:14px;border:2px solid;font-size:1.1rem;font-weight:800;line-height:1}
+[data-vd-theme="copies"] .steps h3{font-size:1.3rem}
+[data-vd-theme="copies"] .steps p{font-size:1.06rem;font-stretch:94%;margin-top:3px}
+[data-vd-theme="copies"] .steps h3+p{margin-bottom:auto}
+[data-vd-theme="copies"] .steps .bit{margin-top:20px;padding:0 0 7px;border-bottom:2px solid;font-stretch:88%}
+[data-vd-theme="copies"] .how-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 40px;margin-top:26px}
+[data-vd-theme="copies"] .how-foot p{max-width:58ch;font-size:1.06rem;color:var(--vd-i)}
 
 /* One sheet per section, laid down the desk. */
-[data-vd-theme="copies"] :is(#sources,#workbench,#cost){position:relative;width:min(100% - 2*20px,1288px);margin:0 auto 40px;
-  padding:46px 48px 52px;background:var(--sheet);box-shadow:0 2px 0 var(--vd-sh),0 24px 34px -22px var(--vd-sh)}
-[data-vd-theme="copies"] #sources{--sheet:var(--vd-x1)}
-[data-vd-theme="copies"] #workbench{--sheet:var(--vd-x2)}
-[data-vd-theme="copies"] #cost{--sheet:var(--vd-x3)}
-[data-vd-theme="copies"] .eyebrow{font-size:1.15rem;font-weight:800;font-stretch:104%;color:var(--vd-i)}
-[data-vd-theme="copies"] :is(#sources,#workbench,#cost) .eyebrow{border-bottom:2px solid;padding-bottom:9px}
-[data-vd-theme="copies"] :is(#sources,#workbench,.cost-grid){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 56px;align-items:start}
-[data-vd-theme="copies"] :is(#sources,#workbench)>:is(.eyebrow,.grid,.note){grid-column:1/-1}
-[data-vd-theme="copies"] :is(#sources,#workbench)>.lede{margin-top:27px}
-[data-vd-theme="copies"] :is(#sources,#workbench)>.grid{margin-top:36px}
-
-[data-vd-theme="copies"] .card{border:0;background:none;border-radius:0;padding:14px 0 0;border-top:1px solid var(--rule)}
-[data-vd-theme="copies"] #sources .grid{gap:26px 36px}
-[data-vd-theme="copies"] .card-head{justify-content:space-between}
-[data-vd-theme="copies"] .card .fmt{font:inherit;font-size:.96rem;font-stretch:88%;color:var(--vd-t)}
-[data-vd-theme="copies"] .card p{font-size:1.02rem;line-height:1.45;font-stretch:94%}
-
-[data-vd-theme="copies"] #workbench .grid{gap:36px;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);align-items:start}
-[data-vd-theme="copies"] .wb-quiet{background:none;border:0;border-top:1px solid var(--rule);border-radius:0;padding:14px 0 0}
-[data-vd-theme="copies"] :is(.wb-quiet,.wb-loud)>p{font-size:1.02rem;margin-top:5px}
-[data-vd-theme="copies"] .points div{font-size:1.02rem;line-height:1.45;color:var(--vd-i)}
-[data-vd-theme="copies"] .tagm{font-size:.9rem;font-weight:600;letter-spacing:0;text-transform:none;background:none;border:1.5px solid currentColor;padding:0 .45em;color:inherit}
-/* The louder half is the solid block of ink. */
-[data-vd-theme="copies"] .wb-loud{background:var(--vd-k);border:0;padding:20px 24px 24px;color:var(--vd-ki);--rule:color-mix(in srgb,var(--vd-ki) 26%,transparent)}
-[data-vd-theme="copies"] .wb-loud :is(h3,p,b,.wb-shared){color:var(--vd-ki)}
-[data-vd-theme="copies"] .wb-feats{gap:0 30px}
-[data-vd-theme="copies"] .wb-feat{border:0;border-top:1px solid var(--rule);background:none;border-radius:0;padding:12px 0 16px}
-[data-vd-theme="copies"] .wb-feat b{font-size:1.06rem}
-[data-vd-theme="copies"] .wb-feat span{font-size:1rem;line-height:1.42;color:var(--vd-km);font-stretch:94%}
-[data-vd-theme="copies"] .wb-shared{margin:0;font-size:1rem;border-color:var(--rule)}
+[data-vd-theme="copies"] :is(#sources,#cost,#workbench){margin:0 var(--gut) 32px;padding:54px 40px 46px}
+[data-vd-theme="copies"] #sources .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 36px;margin:30px 0 26px}
+[data-vd-theme="copies"] .card{border:0;background:none;border-radius:0;padding:13px 0 0;border-top:2px solid var(--vd-i)}
+[data-vd-theme="copies"] .card .fmt{font-stretch:88%;color:var(--vd-t)}
+[data-vd-theme="copies"] .card p{font-size:1.04rem;line-height:1.45;font-stretch:94%}
+[data-vd-theme="copies"] #sources .btns{margin-top:22px}
 
 /* The bill, on the copy you would keep. */
-[data-vd-theme="copies"] .cost-grid{grid-template-rows:auto auto 1fr}
-[data-vd-theme="copies"] .cost-grid>div:first-child{display:contents}
-[data-vd-theme="copies"] #cost .eyebrow{grid-column:1/-1}
-[data-vd-theme="copies"] #cost .lede{grid-column:1}
-[data-vd-theme="copies"] #cost .cost-rows{grid-area:2/2/4/3;margin-top:14px;gap:0}
-[data-vd-theme="copies"] .cost-row{align-items:baseline;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:none;padding:14px 0;font-size:1.1rem;color:var(--vd-i)}
+[data-vd-theme="copies"] #cost{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.16fr);grid-template-rows:auto auto 1fr;column-gap:56px}
+[data-vd-theme="copies"] #cost>.lede{margin-top:18px;color:var(--vd-i)}
+[data-vd-theme="copies"] #cost>.btns{margin-top:24px;align-self:start}
+[data-vd-theme="copies"] .prices{grid-area:1/2/4/3}
+[data-vd-theme="copies"] .prices h3{margin-bottom:8px}
+[data-vd-theme="copies"] .most{margin-bottom:30px;border:2px solid var(--vd-i)}
+[data-vd-theme="copies"] .most p:first-child{background:var(--vd-i);color:var(--vd-ki)}
+[data-vd-theme="copies"] .most p:last-child{background:var(--vd-c)}
+[data-vd-theme="copies"] .most p{font-stretch:92%}
+[data-vd-theme="copies"] .most b{font-stretch:104%}
+[data-vd-theme="copies"] .cost-rows{gap:0;border-top:2px solid var(--vd-i)}
+[data-vd-theme="copies"] .cost-row{align-items:baseline;border-bottom:1px solid var(--rule);padding:12px 0;font-size:1.1rem;font-stretch:94%}
 [data-vd-theme="copies"] .cost-row:last-child{border-bottom:2px solid}
-[data-vd-theme="copies"] .cost-row span:last-child{font-size:1.8rem;line-height:1.1;font-weight:800;font-stretch:108%;color:var(--vd-i)}
-[data-vd-theme="copies"] #cost .note{max-width:86ch;margin-top:26px}
+[data-vd-theme="copies"] .cost-row span:last-child{font-size:1.6rem;line-height:1.1;font-weight:800;font-stretch:108%}
+[data-vd-theme="copies"] .prices .note{margin-top:14px}
 
-[data-vd-theme="copies"] #open{margin:0;padding:52px var(--gut) 76px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:64px}
-[data-vd-theme="copies"] #open .eyebrow{grid-column:1/-1}
-[data-vd-theme="copies"] #open h2{margin-top:12px}
-[data-vd-theme="copies"] #open .lede{grid-area:2/2/4/3;margin-top:14px}
-[data-vd-theme="copies"] #open .drop-actions{grid-area:3/1}
-[data-vd-theme="copies"] #open .btn-primary:hover{background:var(--vd-i);border-color:var(--vd-i);color:var(--vd-ai)}
-[data-vd-theme="copies"] #open .btn-quiet{background:none;border-color:var(--vd-i)}
-[data-vd-theme="copies"] footer{margin:0;padding-inline:var(--gut)}
+/* Where a recording goes: two slips you can read, and one that is blank. */
+[data-vd-theme="copies"] #privacy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 56px;margin:0 0 32px;padding-block:56px 60px;background:var(--vd-k);color:var(--vd-ki);--vd-i:var(--vd-ki)}
+[data-vd-theme="copies"] #privacy>:is(h2,.route,.btns){grid-column:1/-1}
+[data-vd-theme="copies"] #privacy>p{font-size:1.12rem;line-height:1.5}
+[data-vd-theme="copies"] .route{margin:32px 0 30px}
+[data-vd-theme="copies"] .route li:not(:last-child){background:var(--vd-x1);border-color:var(--vd-x1);color:var(--vd-k)}
+[data-vd-theme="copies"] .route li+li::before,[data-vd-theme="copies"] .route li+li::after{border-color:var(--vd-ki)}
+[data-vd-theme="copies"] #privacy .btns{margin-top:28px}
+
+[data-vd-theme="copies"] #workbench{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px 56px;align-items:center}
+[data-vd-theme="copies"] #workbench h2{grid-column:1/-1}
+[data-vd-theme="copies"] .ask{display:grid;gap:10px}
+[data-vd-theme="copies"] .ask :is(.ask-q,.ask-a){width:fit-content;padding:14px 20px 15px;font-size:1.2rem;line-height:1.4}
+[data-vd-theme="copies"] .ask-q{justify-self:end;background:var(--vd-c)}
+[data-vd-theme="copies"] .ask-a{max-width:88%;background:var(--vd-i);color:var(--vd-ki)}
+[data-vd-theme="copies"] .also{font-size:1.12rem;color:var(--vd-i)}
+[data-vd-theme="copies"] .also ul{margin:12px 0 24px}
+[data-vd-theme="copies"] .also li{display:flex;gap:13px;padding:9px 0;border-bottom:1px solid var(--rule);font-weight:600}
+/* A tick box, as on any form. */
+[data-vd-theme="copies"] .also li::before{content:"";flex:none;width:16px;height:16px;margin-top:.3rem;border:2px solid}
+
+[data-vd-theme="copies"] #open{padding-block:40px 56px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 64px;align-items:end}
+[data-vd-theme="copies"] #open h2{grid-area:1/1/3/2}
+[data-vd-theme="copies"] #open .lede{grid-area:1/2;color:var(--vd-i)}
+[data-vd-theme="copies"] #open .btns{grid-area:2/2;margin-top:18px}
+[data-vd-theme="copies"] footer{padding-block:36px 64px;border-top:1px solid var(--vd-l)}
 
 /* The chat button is the accent, and here the accent is the desk. */
 [data-vd-theme="copies"] :is(.vd-chat,.chat-window-toggle){--chat--toggle--color:var(--vd-i);--vd-ai:var(--vd-i);
   --chat--toggle--background:var(--vd-x2);--chat--toggle--hover--background:var(--vd-x2);--chat--toggle--active--background:var(--vd-x2)}
 [data-vd-theme="copies"] :is(.vd-chat,.chat-window-wrapper .chat-window-toggle):focus-visible{outline-color:var(--vd-ki)}
 
-/* The line at the foot of the yellow sheet takes two rows. On a narrower sheet
-   so does the white one's. */
-@media (max-width:1279px){[data-vd-theme="copies"] .ex-said{padding-bottom:62px}}
 @media (max-width:1000px){
-  [data-vd-theme="copies"] .hero{grid-template:"h1" auto "tool" auto "lede" auto "pad" auto "how" auto / minmax(0,1fr)}
-  [data-vd-theme="copies"] .hero h1{grid-area:h1;padding:30px 0 20px}
-  [data-vd-theme="copies"] .hero vd-workflow{order:0}
-  [data-vd-theme="copies"] .hero .lede{grid-area:lede;max-width:60ch;margin:24px 0 0}
-  [data-vd-theme="copies"] .example{padding-top:34px}
-  [data-vd-theme="copies"] .ex-note{text-align:left}
-  [data-vd-theme="copies"] .pipe-out{grid-template-columns:repeat(2,minmax(0,1fr))}
-  [data-vd-theme="copies"] :is(#sources,#workbench,#cost){padding:44px 32px 40px;margin-bottom:28px}
-  [data-vd-theme="copies"] :is(#sources,#workbench,.cost-grid,#open){display:block}
-  [data-vd-theme="copies"] :is(#sources,#workbench)>.lede{margin-top:14px}
-  [data-vd-theme="copies"] #workbench .grid{grid-template-columns:minmax(0,1fr);gap:28px}
-  [data-vd-theme="copies"] #open{padding-block:36px 60px}
+  [data-vd-theme="copies"] .hero{grid-template:"words" auto "short" auto "tool" auto / minmax(0,1fr);padding-bottom:40px}
+  [data-vd-theme="copies"] .hero-words{padding-top:28px}
+  [data-vd-theme="copies"] .hero .lede{max-width:none;margin-top:14px;font-size:1.14rem}
+  [data-vd-theme="copies"] .hero vd-workflow{margin-top:22px}
+  [data-vd-theme="copies"] .gets{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none}
+  [data-vd-theme="copies"] .gets>*{grid-area:auto}
+  [data-vd-theme="copies"] .gets>:is(h2,.topics,.gets-wave,.gets-said){grid-column:1/-1}
+  [data-vd-theme="copies"] .gets-written{grid-area:5/1;margin-top:18px}
+  [data-vd-theme="copies"] .gets-todo{grid-area:6/1}
+  [data-vd-theme="copies"] .gets-drawn{grid-area:5/2;margin-top:18px}
+  [data-vd-theme="copies"] .gets-foot{grid-area:6/2}
+  [data-vd-theme="copies"] :is(#sources,#cost,#workbench){padding:50px 32px 38px;margin-bottom:24px}
+  [data-vd-theme="copies"] #cost{display:block}
+  [data-vd-theme="copies"] .prices{margin-top:32px}
+  [data-vd-theme="copies"] #sources .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-vd-theme="copies"] #workbench{column-gap:36px}
+}
+/* The short example: three strips off the pad, one lying on the next. */
+[data-vd-theme="copies"] .short{margin-top:18px}
+[data-vd-theme="copies"] .short>div{padding:11px 16px 15px;font-size:1.06rem;line-height:1.4;font-stretch:92%}
+[data-vd-theme="copies"] .short b{margin-right:.3em;font-weight:800;font-stretch:104%}
+[data-vd-theme="copies"] .short-said{transform:rotate(-1deg);margin-right:5%}
+[data-vd-theme="copies"] .short-back{transform:rotate(.7deg);margin:-7px 3% 0}
+[data-vd-theme="copies"] .short-drawn{display:flex;justify-content:space-between;gap:16px;transform:rotate(-.6deg);margin:-7px 0 0 6%}
+[data-vd-theme="copies"] .short-drawn svg{flex:none;width:112px}
+[data-vd-theme="copies"] .short-note{display:block;font-size:.92rem;font-weight:400;font-stretch:88%}
+@media (max-width:760px){
+  [data-vd-theme="copies"] :is(.gets,#privacy,#workbench,#open){display:block}
+  [data-vd-theme="copies"] :is(.gets-todo,.gets-foot){margin-top:-1px}
+  [data-vd-theme="copies"] .steps{padding:36px 22px 22px}
+  [data-vd-theme="copies"] .steps li{padding:18px 0 20px}
+  [data-vd-theme="copies"] .steps li+li{border-left:0;border-top:1px solid var(--rule)}
+  [data-vd-theme="copies"] .steps .bit{margin-top:14px}
+  [data-vd-theme="copies"] #privacy>p+p{margin-top:16px}
+  [data-vd-theme="copies"] .ask{margin:24px 0 32px}
+  [data-vd-theme="copies"] #open .lede{margin-top:14px}
 }
 @media (max-width:620px){
-  [data-vd-theme="copies"] .hero h1{padding:24px 0 16px}
+  [data-vd-theme="copies"] h1{font-size:min(2rem,8.1vw)}
+  [data-vd-theme="copies"] .hero{padding:0 14px 32px}
+  [data-vd-theme="copies"] .hero-words{padding:14px 6px 0}
+  [data-vd-theme="copies"] .hero .lede{margin-top:7px;font-size:1rem;line-height:1.38}
+  [data-vd-theme="copies"] .short{margin-top:11px}
+  [data-vd-theme="copies"] .short>div{padding:7px 14px 12px;font-size:1rem;line-height:1.34;font-stretch:82%}
+  [data-vd-theme="copies"] .short-drawn svg{width:92px}
+  [data-vd-theme="copies"] .hero vd-workflow{margin-top:12px;--side:14px;--gap:12px}
   [data-vd-theme="copies"] vd-workflow::part(head){margin:0 16px}
   [data-vd-theme="copies"] vd-workflow::part(body){padding:14px 16px 16px}
   [data-vd-theme="copies"] vd-workflow::part(drop){padding:0}
   [data-vd-theme="copies"] vd-workflow::part(drop-actions){margin-top:0}
-  /* No room to fan them, so the sheets lie one on the next. */
-  [data-vd-theme="copies"] .example{display:block;padding:26px 0 0}
-  [data-vd-theme="copies"] :is(.ex-said,.ex-written,.ex-drawn){min-height:0;padding:34px 18px 44px;font-size:1.06rem}
-  [data-vd-theme="copies"] :is(.ex-said,.ex-written){padding-bottom:62px}
-  [data-vd-theme="copies"] :is(.ex-said,.ex-written) .ex-foot{right:18px;bottom:32px}
-  [data-vd-theme="copies"] .ex-said p{display:block}
-  [data-vd-theme="copies"] :is(.ex-written,.ex-drawn){margin-top:-18px}
-  [data-vd-theme="copies"] .ex-said{transform:rotate(-.9deg)}
-  [data-vd-theme="copies"] .ex-written{transform:rotate(.6deg)}
-  [data-vd-theme="copies"] .ex-drawn{transform:rotate(-.5deg)}
-  [data-vd-theme="copies"] .pipe-row{display:block}
-  [data-vd-theme="copies"] .pipe-arrow{transform:rotate(90deg);width:fit-content;margin:2px 0 2px 20px}
-  [data-vd-theme="copies"] :is(#sources,#workbench,#cost){width:calc(100% - 2*10px);padding:40px 20px 34px;margin-bottom:18px}
-  [data-vd-theme="copies"] .wb-loud{padding:18px 18px 20px}
-  [data-vd-theme="copies"] .cost-row span:last-child{font-size:1.4rem}
+  [data-vd-theme="copies"] vd-workflow::part(routing){padding:10px 14px 12px}
+  [data-vd-theme="copies"] :is(.gets-said,.gets-written,.gets-drawn){padding:36px 18px 24px}
+  [data-vd-theme="copies"] :is(.gets-written,.gets-drawn){padding-bottom:8px}
+  [data-vd-theme="copies"] :is(.gets-todo,.gets-foot){padding:14px 18px 24px}
+  [data-vd-theme="copies"] .gets-wave{padding:8px 14px;gap:14px}
+  [data-vd-theme="copies"] :is(#sources,#cost,#workbench){margin:0 14px 18px;padding:44px 18px 30px}
+  [data-vd-theme="copies"] #sources .grid{grid-template-columns:minmax(0,1fr);gap:20px}
 }
 
 
 /* ── The reply ────────────────────────────────────────────────────────────────
    One message thread. A long voice note arrives on the left, the short version
-   goes back on the right, and the tool is the box you would type in. Below it
-   the page stays a thread: what you might ask on the left, in white, and what
-   VoiceDebrief says back on the right, in maroon. */
+   goes back on the right, and the tool is the box you would type in. The
+   headline says it, so it sits the same way. Below it the page stays a thread:
+   what you might ask on the left, in white, and what VoiceDebrief says back on
+   the right, in maroon. */
 
 [data-vd-theme="reply"] body{background:var(--vd-desk)}
-[data-vd-theme="reply"]{--in:var(--vd-r-card) var(--vd-r-card) var(--vd-r-card) 5px;--out:var(--vd-r-card) var(--vd-r-card) 5px var(--vd-r-card)}
+[data-vd-theme="reply"]{--in:var(--vd-r-card) var(--vd-r-card) var(--vd-r-card) 5px;--out:var(--vd-r-card) var(--vd-r-card) 5px var(--vd-r-card);
+  --ink:var(--vd-i);--inv:var(--vd-c);--bg:var(--vd-c);--chip:var(--vd-c);--hl:var(--vd-x3)}
+[data-vd-theme="reply"] .t3{--hl:var(--vd-desk)}
 
-[data-vd-theme="reply"] h1{font-size:clamp(2.4rem,4.9vw,4.4rem);line-height:.97;letter-spacing:-.02em}
-[data-vd-theme="reply"] h2{font-size:clamp(1.9rem,3.5vw,3rem);line-height:1.02;letter-spacing:-.016em;margin-top:22px}
+[data-vd-theme="reply"] h1{font-size:clamp(2.9rem,6.7vw,6.2rem);line-height:.94;letter-spacing:-.028em}
+[data-vd-theme="reply"] h2{font-size:clamp(1.95rem,4vw,3.4rem);line-height:1;letter-spacing:-.02em}
 [data-vd-theme="reply"] h3{font-size:1.25rem}
-[data-vd-theme="reply"] .lede{font-size:1.17rem;line-height:1.48;color:var(--vd-i)}
-[data-vd-theme="reply"] .lede a{color:inherit}
+[data-vd-theme="reply"] .lede{font-size:1.2rem;line-height:1.42;color:var(--vd-i)}
 [data-vd-theme="reply"] .note{font-size:1rem;color:var(--vd-i)}
+[data-vd-theme="reply"] .btn-primary:hover{background:var(--vd-k2);border-color:var(--vd-k2)}
+[data-vd-theme="reply"] .btn-quiet{background:var(--vd-c);border:2px solid var(--vd-c)}
+[data-vd-theme="reply"] .btn-quiet:hover{border-color:var(--vd-i)}
+[data-vd-theme="reply"] section{color:var(--vd-i)}
 
-/* A line across the thread, the way messaging apps mark a new day. */
-[data-vd-theme="reply"] .eyebrow{display:flex;align-items:center;gap:18px;font-size:1.06rem;font-weight:600;color:var(--vd-i)}
-[data-vd-theme="reply"] .eyebrow::before,[data-vd-theme="reply"] .eyebrow::after{content:"";flex:1;height:2px;border-radius:2px;background:currentColor;opacity:.28}
-
-[data-vd-theme="reply"] .hero{gap:10px 64px;padding:34px var(--gut) 72px;align-items:start;
-  grid-template:"words thread" auto "words tool" 1fr / minmax(0,1fr) minmax(0,1.05fr)}
+/* Hero: the words across the desk, the thread and the message box under them. */
+[data-vd-theme="reply"] .hero{gap:30px 56px;padding:34px var(--gut) 76px;align-items:start;
+  grid-template:"words words" auto "thread tool" auto / minmax(0,1fr) minmax(0,1.12fr)}
 [data-vd-theme="reply"] .hero-words{grid-area:words}
-[data-vd-theme="reply"] .hero .lede{max-width:36ch;margin-top:20px}
+[data-vd-theme="reply"] h1 span{display:block}
+[data-vd-theme="reply"] h1 span+span{text-align:right}
+[data-vd-theme="reply"] .hero .lede{margin-top:14px}
+/* Where the second line leaves room beside it, the sentence goes there. */
+@media (min-width:1100px){
+  [data-vd-theme="reply"] .hero-words{display:grid}
+  [data-vd-theme="reply"] .hero-words>*{grid-area:1/1}
+  [data-vd-theme="reply"] .hero .lede{align-self:end;max-width:31ch;margin:0;padding-bottom:.45em}
+}
+[data-vd-theme="reply"] .hero vd-workflow{grid-area:tool}
 
-[data-vd-theme="reply"] .example{grid-area:thread;display:grid;gap:10px;align-items:end;font-size:1.06rem;line-height:1.38;
-  grid-template:"in in" auto "out out" auto "note pic" auto / minmax(0,1fr) 250px;
-  --ink:var(--vd-i);--inv:var(--vd-c);--bg:var(--vd-c);--chip:var(--vd-c)}
-[data-vd-theme="reply"] .example :is(.t1,.t2){--hl:var(--vd-x3)}
-[data-vd-theme="reply"] .example .t3{--hl:var(--vd-desk)}
-[data-vd-theme="reply"] .ex-said{grid-area:in;justify-self:start;width:min(100%,340px);padding:12px 20px 12px 18px;background:var(--vd-x1);border-radius:var(--in)}
+[data-vd-theme="reply"] .example{grid-area:thread;display:grid;gap:10px;align-items:end;font-size:1.12rem;line-height:1.38;
+  grid-template:"in in" auto "out out" auto "note pic" auto / minmax(0,1fr) minmax(0,250px)}
+[data-vd-theme="reply"] .ex-said{grid-area:in;justify-self:start;width:min(100%,400px);padding:14px 22px 14px 20px;background:var(--vd-x1);border-radius:var(--in)}
 [data-vd-theme="reply"] .ex-said p{display:none}
 [data-vd-theme="reply"] .ex-wave{display:flex;align-items:center;gap:16px;color:var(--vd-i)}
-[data-vd-theme="reply"] .ex-wave svg{flex:1;height:36px}
-[data-vd-theme="reply"] .ex-wave path{stroke-width:2.4px}
+[data-vd-theme="reply"] .ex-wave svg{flex:1;min-width:0;height:40px}
+[data-vd-theme="reply"] :is(.ex-wave,.short-said) :is(path,use){--sw:2.4px}
 [data-vd-theme="reply"] .ex-wave rect{display:none}
-[data-vd-theme="reply"] .ex-written{grid-area:out;justify-self:end;max-width:88%;padding:13px 19px 14px;background:var(--vd-x2);color:var(--vd-ki);border-radius:var(--out)}
-[data-vd-theme="reply"] .ex-written dl{display:none}
+[data-vd-theme="reply"] .ex-written{grid-area:out;justify-self:end;max-width:88%;padding:14px 20px 15px;background:var(--vd-x2);color:var(--vd-ki);border-radius:var(--out)}
 [data-vd-theme="reply"] .ex-drawn{grid-area:pic;padding:12px;background:var(--vd-x1);border-radius:var(--out)}
-[data-vd-theme="reply"] .ex-note{grid-area:note;max-width:26ch;font-size:.94rem;color:var(--vd-i)}
+[data-vd-theme="reply"] .ex-note{grid-area:note;max-width:26ch;font-size:.96rem;color:var(--vd-i)}
 
 /* The message box: what to do on the left, the ways to do it on the right. */
-[data-vd-theme="reply"] .hero vd-workflow{grid-area:tool;margin-top:4px}
 [data-vd-theme="reply"] vd-workflow::part(panel){border:0;box-shadow:none}
 [data-vd-theme="reply"] vd-workflow::part(head){background:none;border:0;padding:14px 22px 10px}
 [data-vd-theme="reply"] vd-workflow::part(body){padding:2px 14px 14px}
@@ -493,136 +680,242 @@
 [data-vd-theme="reply"] vd-workflow::part(drop-actions){grid-area:1/2/3/3;margin:0;flex-direction:column;align-items:stretch;gap:8px}
 [data-vd-theme="reply"] vd-workflow::part(routing){background:var(--vd-tn);border-top:0;padding:15px 22px 18px}
 
-[data-vd-theme="reply"] .pipeline{border:0;margin-top:34px;padding:0}
-[data-vd-theme="reply"] .pipe-row{gap:12px}
-[data-vd-theme="reply"] .pipe-in{border:2px dashed var(--vd-i);padding:12px 18px}
-[data-vd-theme="reply"] .pipe-in b{font-size:1.06rem}
-[data-vd-theme="reply"] .pipe-in code{font:inherit;font-size:.94rem;max-width:12ch;color:var(--vd-i)}
-[data-vd-theme="reply"] .pipe-arrow{color:var(--vd-i);font-size:1.4rem}
-[data-vd-theme="reply"] .artefact{border:0;background:var(--vd-x3);padding:10px 16px 12px;border-radius:18px 18px 18px 5px}
-[data-vd-theme="reply"] .artefact b{font-size:1.06rem;font-weight:700}
-[data-vd-theme="reply"] .artefact span{font-size:.94rem;line-height:1.3;color:var(--vd-i)}
+[data-vd-theme="reply"] section:not(.hero){padding-bottom:96px}
 
-[data-vd-theme="reply"] :is(#sources,#workbench,#cost,#open){margin:0;padding:0 var(--gut) 84px}
-[data-vd-theme="reply"] :is(#sources,#workbench,#open){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 64px;align-items:start}
-[data-vd-theme="reply"] :is(#sources,#workbench,#open)>:is(.eyebrow,.grid,.note){grid-column:1/-1}
-[data-vd-theme="reply"] :is(#sources,#workbench,#open)>.lede{margin-top:24px}
-[data-vd-theme="reply"] .grid{margin-top:34px}
+/* What comes back: the whole note in one long bubble, and the answers to it. */
+[data-vd-theme="reply"] .gets{display:grid;column-gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr}
+[data-vd-theme="reply"] .gets>:is(h2,.topics){grid-column:1/-1}
+[data-vd-theme="reply"] .topics{margin:12px 0 26px}
+[data-vd-theme="reply"] .topics span{min-height:46px;padding:9px 20px 10px}
+[data-vd-theme="reply"] .topics input:checked+span{background:var(--vd-k);color:var(--vd-ki)}
+/* The sound lies over the top of the words' own bubble. The note under it is held
+   clear by the bubble's margin, however long the words run. */
+[data-vd-theme="reply"] .gets-wave{grid-area:3/1;z-index:1;align-self:start;padding:22px 28px 0}
+[data-vd-theme="reply"] .gets-said{grid-area:3/1/6/2;align-self:start;margin-bottom:156px;padding:108px 28px 28px;background:var(--vd-c);border-radius:var(--vd-r-panel) var(--vd-r-panel) var(--vd-r-panel) 5px}
+[data-vd-theme="reply"] .gets h3{margin-bottom:8px}
+[data-vd-theme="reply"] .gets-said p{font-size:1.3rem;line-height:1.5;color:var(--vd-t)}
+[data-vd-theme="reply"] mark{padding:.04em .2em .06em;margin-inline:-.2em;border-radius:.3em;font-weight:600;color:var(--hi,var(--vd-i));background:linear-gradient(var(--hl),var(--hl)) 0 0/var(--hs,100%) 100% no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+[data-vd-theme="reply"] :is(.gets-written,.gets-todo){justify-self:end;padding:20px 26px 24px;background:var(--vd-k);color:var(--vd-ki);--vd-i:var(--vd-ki);--vd-m:var(--vd-km)}
+[data-vd-theme="reply"] .gets-written b{padding:.02em .35em .05em;margin-inline:-.35em -.1em;border-radius:.35em;color:var(--hi,var(--vd-k));background:linear-gradient(var(--hl),var(--hl)) 0 0/var(--hs,100%) 100% no-repeat}
+[data-vd-theme="reply"] .gets-written{grid-area:3/2;border-radius:var(--vd-r-panel) var(--vd-r-panel) 5px var(--vd-r-panel)}
+[data-vd-theme="reply"] .gets-todo{grid-area:4/2;margin-top:10px;border-radius:var(--out)}
+[data-vd-theme="reply"] :is(.gets-written,.gets-todo) ul{display:grid;gap:12px}
+[data-vd-theme="reply"] :is(.gets-written,.gets-todo) li{font-size:1.1rem;line-height:1.42}
+[data-vd-theme="reply"] .gets-drawn{grid-area:5/2;align-self:start;justify-self:end;width:min(100%,420px);margin-top:10px;padding:16px;background:var(--vd-c);border-radius:var(--out)}
+[data-vd-theme="reply"] .gets-drawn h3{padding:2px 6px 0}
+[data-vd-theme="reply"] .gets-drawn .note{padding:6px 6px 0}
+[data-vd-theme="reply"] .gets-foot{grid-area:5/1;align-self:end}
+[data-vd-theme="reply"] .gets-foot p{max-width:40ch;margin-bottom:16px;font-size:1.12rem}
 
-[data-vd-theme="reply"] .card{border:0;background:var(--vd-c);border-radius:var(--in);padding:18px 22px 22px}
-[data-vd-theme="reply"] .card-head{justify-content:space-between}
-[data-vd-theme="reply"] .card .fmt{font:inherit;font-size:1rem;color:var(--vd-m)}
-[data-vd-theme="reply"] .card p{font-size:1.06rem;line-height:1.45}
+/* Three short exchanges, with a line across the thread before each, the way
+   messaging apps mark a new day. */
+[data-vd-theme="reply"] .steps{gap:0 48px;margin-top:26px}
+[data-vd-theme="reply"] .num{display:flex;align-items:center;gap:16px;margin-bottom:16px;font-size:1.4rem;font-weight:700;line-height:1}
+[data-vd-theme="reply"] .num::before,[data-vd-theme="reply"] .num::after{content:"";flex:1;height:2px;border-radius:2px;background:currentColor;opacity:.3}
+[data-vd-theme="reply"] .steps :is(h3,p){width:fit-content;max-width:100%;padding:13px 20px 14px;line-height:1.3}
+[data-vd-theme="reply"] .steps h3{font-size:1.2rem;background:var(--vd-c);border-radius:var(--in)}
+[data-vd-theme="reply"] .steps p{align-self:flex-end;margin-top:8px;background:var(--vd-k);color:var(--vd-ki);border-radius:var(--out);font-size:1.12rem}
+[data-vd-theme="reply"] .steps .bit{background:var(--vd-x3);color:var(--vd-i);gap:4px 18px;font-size:1.04rem}
+[data-vd-theme="reply"] .how-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 48px;margin-top:38px}
+[data-vd-theme="reply"] .how-foot p{max-width:56ch;font-size:1.12rem}
 
-[data-vd-theme="reply"] #workbench .grid{gap:14px 0;grid-template-columns:minmax(0,1fr)}
-[data-vd-theme="reply"] .wb-quiet{justify-self:start;width:min(100%,620px);border:0;background:var(--vd-c);border-radius:var(--in);padding:20px 24px 24px}
-[data-vd-theme="reply"] .wb-loud{justify-self:end;width:min(100%,900px);border:0;background:var(--vd-k);border-radius:var(--out);padding:20px 24px 24px}
-[data-vd-theme="reply"] :is(.wb-quiet,.wb-loud)>p{font-size:1.06rem;margin-top:4px}
-[data-vd-theme="reply"] .wb-loud :is(h3,p,b,.tagm,.wb-shared){color:var(--vd-ki)}
-[data-vd-theme="reply"] .tagm{font-size:.94rem;font-weight:500;letter-spacing:0;text-transform:none;background:none;border:1.5px solid currentColor;border-radius:99px;padding:0 .6em}
-[data-vd-theme="reply"] .points div{font-size:1.06rem;line-height:1.45}
-[data-vd-theme="reply"] .wb-feat{border:0;background:var(--vd-k2);border-radius:18px;padding:13px 18px 16px}
-[data-vd-theme="reply"] .wb-feat b{font-size:1.06rem}
-[data-vd-theme="reply"] .wb-feat span{font-size:1rem;line-height:1.42;color:var(--vd-km);margin-top:3px}
-[data-vd-theme="reply"] .wb-shared{border:0;padding:0;font-size:1rem}
+[data-vd-theme="reply"] #sources .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:28px 0 22px}
+[data-vd-theme="reply"] .card{border:0;background:var(--vd-c);border-radius:var(--in);padding:18px 24px 24px}
+[data-vd-theme="reply"] .card p{font-size:1.1rem;line-height:1.42}
+[data-vd-theme="reply"] #sources .btns{margin-top:22px}
 
-/* Three questions, three answers. */
-[data-vd-theme="reply"] .cost-grid{grid-template:auto auto 1fr / minmax(0,1fr) minmax(0,1fr);gap:0 64px}
-[data-vd-theme="reply"] .cost-grid>div:first-child{display:contents}
-[data-vd-theme="reply"] #cost .eyebrow{grid-column:1/-1}
-[data-vd-theme="reply"] #cost .lede{grid-column:1}
-[data-vd-theme="reply"] #cost .cost-rows{grid-area:2/2/4/3;margin-top:26px;gap:12px}
-[data-vd-theme="reply"] .cost-row{display:grid;justify-content:stretch;gap:6px;border:0;background:none;border-radius:0;padding:0;font-size:1.1rem}
-[data-vd-theme="reply"] .cost-row span{width:fit-content;padding:11px 19px 12px;line-height:1.35}
-[data-vd-theme="reply"] .cost-row span:first-child{background:var(--vd-c);border-radius:var(--in)}
-[data-vd-theme="reply"] .cost-row span:last-child{justify-self:end;background:var(--vd-k);color:var(--vd-ki);border-radius:var(--out);font-size:1.5rem;line-height:1.2;font-weight:700}
-[data-vd-theme="reply"] #cost .note{max-width:80ch;margin-top:28px}
+/* Five questions, five answers. */
+[data-vd-theme="reply"] #cost{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.24fr);grid-template-rows:auto auto 1fr;column-gap:64px}
+[data-vd-theme="reply"] #cost>.lede{margin-top:20px}
+[data-vd-theme="reply"] #cost>.btns{margin-top:26px;align-self:start}
+[data-vd-theme="reply"] .prices{grid-area:1/2/4/3}
+[data-vd-theme="reply"] .prices h3{margin-bottom:12px}
+[data-vd-theme="reply"] :is(.most,.cost-rows){display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+[data-vd-theme="reply"] .most{margin-bottom:34px}
+[data-vd-theme="reply"] :is(.most p,.cost-row){display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;padding:0;font-size:1.12rem;line-height:1.35}
+[data-vd-theme="reply"] :is(.most span,.cost-row span:first-child){padding:12px 20px 13px;background:var(--vd-c);border-radius:var(--in)}
+[data-vd-theme="reply"] :is(.most b,.cost-row span:last-child){margin-left:auto;padding:11px 20px 12px;background:var(--vd-k);color:var(--vd-ki);border-radius:var(--out);font-size:1.4rem;line-height:1.2;font-weight:700;letter-spacing:-.005em}
+[data-vd-theme="reply"] .most b{order:1}
+[data-vd-theme="reply"] .prices .note{margin-top:22px;max-width:64ch}
 
-[data-vd-theme="reply"] #open .lede{grid-area:2/2/4/3}
-[data-vd-theme="reply"] #open .drop-actions{grid-area:3/1}
-[data-vd-theme="reply"] .btn-primary:hover{background:var(--vd-k2);border-color:var(--vd-k2)}
-[data-vd-theme="reply"] .btn-quiet{border-color:var(--vd-c)}
-[data-vd-theme="reply"] footer{margin:0;padding-inline:var(--gut)}
+/* The one part of the page that is not a message: what happens to yours. */
+[data-vd-theme="reply"] #privacy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 56px;margin-bottom:96px;padding-block:64px 68px;background:var(--vd-k);color:var(--vd-ki);--vd-i:var(--vd-ki)}
+[data-vd-theme="reply"] #privacy>:is(h2,.route,.btns){grid-column:1/-1}
+[data-vd-theme="reply"] #privacy>p{font-size:1.18rem;line-height:1.46}
+[data-vd-theme="reply"] .route{margin:34px 0 32px}
+[data-vd-theme="reply"] #privacy .btns{margin-top:30px}
+[data-vd-theme="reply"] #privacy .btn{color:var(--vd-k)}
+[data-vd-theme="reply"] #privacy .btn:hover{background:var(--vd-x3);border-color:var(--vd-x3)}
 
-@media (min-width:1001px) and (max-width:1279px){
-  [data-vd-theme="reply"] .hero{column-gap:52px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
-  [data-vd-theme="reply"] .pipe-row{display:block}
-  [data-vd-theme="reply"] .pipe-in{width:fit-content}
-  [data-vd-theme="reply"] .pipe-in code{max-width:none}
-  [data-vd-theme="reply"] .pipe-arrow{transform:rotate(90deg);width:fit-content;margin:2px 0 2px 20px}
-}
+[data-vd-theme="reply"] #workbench{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px 64px;align-items:center}
+[data-vd-theme="reply"] #workbench h2{grid-column:1/-1}
+[data-vd-theme="reply"] .ask{display:grid;gap:12px}
+[data-vd-theme="reply"] .ask :is(.ask-q,.ask-a){width:fit-content;line-height:1.24;letter-spacing:-.008em}
+[data-vd-theme="reply"] .ask-q{padding:18px 28px 21px;background:var(--vd-c);border-radius:var(--vd-r-panel) var(--vd-r-panel) var(--vd-r-panel) 5px;font-size:clamp(1.4rem,2.5vw,2.1rem);font-weight:600}
+[data-vd-theme="reply"] .ask-a{justify-self:end;max-width:90%;padding:18px 28px 22px;background:var(--vd-k);color:var(--vd-ki);border-radius:var(--vd-r-panel) var(--vd-r-panel) 5px var(--vd-r-panel);font-size:clamp(1.25rem,2vw,1.65rem)}
+[data-vd-theme="reply"] .ask .note{justify-self:end}
+[data-vd-theme="reply"] .also{font-size:1.18rem}
+[data-vd-theme="reply"] .also ul{display:grid;justify-items:start;gap:8px;margin:14px 0 24px}
+[data-vd-theme="reply"] .also li{padding:9px 18px 10px;border:2px solid;border-radius:var(--in);font-weight:600;line-height:1.25}
+
+[data-vd-theme="reply"] #open{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 64px;align-items:end}
+[data-vd-theme="reply"] #open h2{grid-area:1/1/3/2}
+[data-vd-theme="reply"] #open .lede{grid-area:1/2}
+[data-vd-theme="reply"] #open .btns{grid-area:2/2;margin-top:20px}
+[data-vd-theme="reply"] footer{padding-block:36px 64px;border-top:2px solid var(--vd-l)}
+[data-vd-theme="reply"] footer nav{font-size:1.06rem}
+
+@media (min-width:1001px) and (max-width:1279px){[data-vd-theme="reply"] .hero{column-gap:36px;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}}
 @media (max-width:1000px){
-  [data-vd-theme="reply"] .hero{grid-template:"h1" auto "tool" auto "thread" auto "lede" auto "how" auto / minmax(0,1fr);gap:0;padding:28px var(--gut) 56px}
-  [data-vd-theme="reply"] .hero-words{display:contents}
-  [data-vd-theme="reply"] .hero h1{grid-area:h1}
-  [data-vd-theme="reply"] .hero .lede{grid-area:lede;max-width:60ch;margin-top:30px}
-  [data-vd-theme="reply"] .hero .pipeline{grid-area:how}
-  [data-vd-theme="reply"] .hero vd-workflow{order:0;margin-top:20px}
-  [data-vd-theme="reply"] .example{margin-top:28px}
-  [data-vd-theme="reply"] :is(#sources,#workbench,#cost,#open){padding-bottom:64px}
-  [data-vd-theme="reply"] :is(#sources,#workbench,#open,.cost-grid){display:block}
-  [data-vd-theme="reply"] :is(#sources,#workbench,#open)>.lede{margin-top:16px}
+  [data-vd-theme="reply"] .hero{grid-template:"words" auto "short" auto "tool" auto / minmax(0,1fr);gap:0;padding:28px var(--gut) 64px}
+  [data-vd-theme="reply"] .hero vd-workflow{margin-top:18px}
+  [data-vd-theme="reply"] section:not(.hero){padding-bottom:72px}
+  [data-vd-theme="reply"] #privacy{margin-bottom:72px;padding-block:56px 60px}
+  [data-vd-theme="reply"] #cost{display:block}
+  [data-vd-theme="reply"] .prices{margin-top:34px}
+  [data-vd-theme="reply"] .steps{column-gap:24px}
+  [data-vd-theme="reply"] #sources .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-vd-theme="reply"] #workbench{column-gap:36px}
+}
+/* The short example: a minute and a half in, one line out. */
+[data-vd-theme="reply"] .short{margin-top:22px}
+[data-vd-theme="reply"] .short-said{display:flex;align-items:center;gap:16px;width:min(100%,400px);padding:12px 20px;background:var(--vd-x1);border-radius:var(--in);font-size:1.06rem}
+[data-vd-theme="reply"] .short-said svg{flex:1;min-width:0;height:36px}
+[data-vd-theme="reply"] .short-back{width:fit-content;max-width:86%;margin:8px 0 0 auto;padding:12px 20px 13px;background:var(--vd-k);color:var(--vd-ki);border-radius:var(--out);font-size:1.16rem;font-weight:500;line-height:1.32}
+[data-vd-theme="reply"] .short-note{margin-top:6px;text-align:right;font-size:.94rem}
+@media (max-width:760px){
+  [data-vd-theme="reply"] :is(.gets,#privacy,#workbench,#open){display:block}
+  [data-vd-theme="reply"] .gets{position:relative}
+  [data-vd-theme="reply"] .gets-wave{position:absolute;left:var(--gut);right:var(--gut)}
+  [data-vd-theme="reply"] .gets-said{margin-bottom:0}
+  [data-vd-theme="reply"] :is(.gets-written,.gets-todo){margin-left:5%}
+  [data-vd-theme="reply"] .gets-written{margin-top:10px}
+  [data-vd-theme="reply"] .gets-drawn{margin-left:auto}
+  [data-vd-theme="reply"] .steps{row-gap:30px}
+  [data-vd-theme="reply"] #privacy>p+p{margin-top:16px}
+  [data-vd-theme="reply"] .ask{margin:22px 0 34px}
+  [data-vd-theme="reply"] #open .lede{margin-top:16px}
 }
 @media (max-width:620px){
-  [data-vd-theme="reply"] .hero{padding-top:22px}
-  [data-vd-theme="reply"] .hero vd-workflow{margin-top:16px}
-  [data-vd-theme="reply"] vd-workflow::part(drop){display:block;text-align:center;padding:0}
+  [data-vd-theme="reply"] h1{font-size:min(2.4rem,9.8vw)}
+  [data-vd-theme="reply"] .hero{padding:14px 14px 44px}
+  [data-vd-theme="reply"] .hero-words{padding:0 6px}
+  [data-vd-theme="reply"] .hero .lede{margin-top:8px;font-size:1.04rem;line-height:1.36}
+  [data-vd-theme="reply"] .short{margin-top:12px}
+  [data-vd-theme="reply"] .short-said{width:78%;padding:9px 16px}
+  [data-vd-theme="reply"] .short-said svg{height:30px}
+  [data-vd-theme="reply"] .short-back{margin-top:6px;padding:9px 16px 10px;font-size:1.06rem}
+  [data-vd-theme="reply"] .short-note{margin:4px 6px 0;line-height:1.3;font-size:.9rem}
+  [data-vd-theme="reply"] .hero vd-workflow{margin-top:10px;--side:12px;--gap:12px}
+  [data-vd-theme="reply"] vd-workflow::part(drop){display:block;padding:0}
   [data-vd-theme="reply"] vd-workflow::part(drop-actions){margin-top:0}
-  [data-vd-theme="reply"] .example{grid-template-columns:minmax(0,1fr) 62%}
-  [data-vd-theme="reply"] .pipe-row{display:block}
-  [data-vd-theme="reply"] .pipe-arrow{transform:rotate(90deg);width:fit-content;margin:2px 0 2px 20px}
-  [data-vd-theme="reply"] .pipe-out{grid-template-columns:repeat(2,minmax(0,1fr))}
-  [data-vd-theme="reply"] .cost-row span:last-child{font-size:1.3rem}
+  [data-vd-theme="reply"] vd-workflow::part(routing){padding:11px 18px 13px}
+  [data-vd-theme="reply"] .gets-wave{padding:18px 20px 0}
+  [data-vd-theme="reply"] .gets-said{padding:104px 20px 22px}
+  [data-vd-theme="reply"] .gets-said p{font-size:1.18rem}
+  [data-vd-theme="reply"] :is(.gets-written,.gets-todo){padding:18px 20px 21px}
+  [data-vd-theme="reply"] .topics{gap:5px}
+  [data-vd-theme="reply"] .topics span{padding-inline:10px;font-size:.94rem}
+  [data-vd-theme="reply"] .gets-foot{margin-top:20px}
+  [data-vd-theme="reply"] #sources .grid{grid-template-columns:minmax(0,1fr);gap:10px}
 }
 
 
-/* ── Clear of the chat button ─────────────────────────────────────────────────
-   Wider than a phone, the chat button floats as it does today, and until the
-   window has a margin to spare it floats over the right-hand edge of the page.
-   The statement keeps its words out of that strip, so the button cannot cover
-   them wherever the page is scrolled to. Down here because it has to win over
-   each design's own padding. Marked up needs it only in one column: in two, its
-   tool is on the left. */
+/* ── Clear of the chat button ─────────────────────────────────────────────── */
 
-@media (min-width:621px) and (max-width:1000px){
-  :is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) vd-workflow::part(routing){padding-right:66px}
-}
+/* The button floats over the bottom corner of the window, and at these sizes the
+   statement's last lines are under it on the first screen. They are the one
+   paragraph that must be readable before anyone presses anything, so they give
+   way to it. */
+@media (min-width:621px) and (max-width:1000px){[data-vd-trial] vd-workflow::part(routing){padding-right:66px}}
 @media (min-width:1001px) and (max-width:1365px){
   [data-vd-theme="copies"] vd-workflow::part(routing){padding-right:46px}
   [data-vd-theme="reply"] vd-workflow::part(routing){padding-right:66px}
 }
 
 
-/* ── One opening moment each ──────────────────────────────────────────────────
-   Played once, when the page opens or the design is chosen. Nothing on the page
-   waits for it, and anyone who has asked for less motion gets the end state. */
+/* ── A laptop's window ────────────────────────────────────────────────────── */
 
+/* Under its tabs and toolbar a laptop leaves a page 650 to 770px. The sample's
+   button and the statement have to be in it, so there the hero sits closer. */
+@media (min-width:1001px) and (max-height:820px){
+  [data-vd-theme="markedup"] .hero h1{padding-top:24px}
+  [data-vd-theme="markedup"] .ex-said{padding-top:28px}
+  [data-vd-theme="markedup"] .hero .lede{margin-top:10px}
+  [data-vd-theme="markedup"] .hero vd-workflow{margin-top:16px}
+  [data-vd-theme="markedup"] vd-workflow::part(head){padding-block:8px}
+  [data-vd-theme="markedup"] vd-workflow::part(body){padding-block:14px}
+  [data-vd-theme="markedup"] vd-workflow::part(drop){padding-block:14px}
+  [data-vd-theme="markedup"] vd-workflow::part(drop-actions){margin-top:12px}
+  [data-vd-theme="markedup"] vd-workflow::part(routing){padding-block:11px 13px}
+}
+/* A narrow window makes narrow sheets, whose words then take more lines. */
+@media (min-width:1001px) and (max-height:840px),(min-width:1001px) and (max-width:1180px) and (max-height:940px){
+  [data-vd-theme="copies"] .example{padding-top:20px}
+  [data-vd-theme="copies"] :is(.ex-said,.ex-written,.ex-drawn){min-height:0;padding:30px 18px 38px}
+  [data-vd-theme="copies"] .ex-name{padding-bottom:5px;margin-bottom:6px}
+  [data-vd-theme="copies"] .ex-said{padding-right:41%}
+  [data-vd-theme="copies"] .ex-said p{-webkit-line-clamp:7;line-clamp:7}
+  [data-vd-theme="copies"] .ex-written{padding-right:36%}
+  [data-vd-theme="copies"] .ex-written dl>div{padding:4px 0 5px;line-height:1.32}
+  [data-vd-theme="copies"] .ex-written :is(dt,dd){display:inline}
+  [data-vd-theme="copies"] .ex-written dt{margin-right:.3em}
+  [data-vd-theme="copies"] .ex-foot{bottom:10px}
+  [data-vd-theme="copies"] .ex-note{padding:16px 0 10px}
+  [data-vd-theme="copies"] vd-workflow::part(head){padding:10px 0 7px}
+  [data-vd-theme="copies"] vd-workflow::part(body){padding-block:16px 18px}
+  [data-vd-theme="copies"] vd-workflow::part(drop){padding-block:14px}
+  [data-vd-theme="copies"] vd-workflow::part(drop-actions){margin-top:12px}
+  [data-vd-theme="copies"] vd-workflow::part(routing){margin-block:16px 18px;padding-block:13px}
+}
+
+
+/* ── Two sizes that only just fit ─────────────────────────────────────────── */
+
+/* Prices beside the text, before there is quite room for them; and four topics
+   in one row on the narrowest phones. */
+@media (min-width:1001px) and (max-width:1180px){[data-vd-trial] #cost :is(.most b,.cost-row span:last-child){font-size:1.3rem}}
+@media (max-width:380px){
+  [data-vd-trial] .topics{gap:5px}
+  [data-vd-trial] .topics span{padding-inline:6px}
+}
+
+
+/* ── One opening moment each, and what moves when a topic is picked ───────── */
+
+/* Everything is in its place without them, so nothing is lost to somebody who
+   has asked for less movement. */
 @media (prefers-reduced-motion:no-preference){
-  /* Marked up: the pen goes through the words, then the debrief is there. */
-  [data-vd-theme="markedup"] .ex-said mark{animation:vd-stroke .45s ease-out backwards}
-  [data-vd-theme="markedup"] .ex-wave rect{transform-origin:left;transform-box:fill-box;animation:vd-grow .45s ease-out backwards}
-  [data-vd-theme="markedup"] :is(.ex-written .t1,.ex-written .t2,.ex-written .t3,.ex-drawn .t1,.ex-drawn .t2,.ex-drawn .t3){animation:vd-appear .4s ease-out backwards}
-  [data-vd-theme="markedup"] .ex-said .t1{animation-delay:.25s}
+  /* The words are marked, then the same colours turn up in the debrief. */
+  [data-vd-theme="markedup"] :is(.ex-said,.short) mark{animation:vd-stroke .45s ease-out .25s backwards}
+  [data-vd-theme="markedup"] .ex-wave rect{transform-origin:left;transform-box:fill-box;animation:vd-grow .45s ease-out .25s backwards}
   [data-vd-theme="markedup"] .ex-said .t2{animation-delay:.6s}
   [data-vd-theme="markedup"] .ex-said .t3{animation-delay:.95s}
-  [data-vd-theme="markedup"] :is(.ex-written,.ex-drawn) .t1{animation-delay:1.35s}
+  [data-vd-theme="markedup"] :is(.ex-written,.ex-drawn) :is(.t1,.t2,.t3){animation:vd-appear .4s ease-out 1.35s backwards}
   [data-vd-theme="markedup"] :is(.ex-written,.ex-drawn) .t2{animation-delay:1.5s}
   [data-vd-theme="markedup"] :is(.ex-written,.ex-drawn) .t3{animation-delay:1.65s}
 
-  /* The reply: each message lands in turn, from the corner it was sent from. */
-  [data-vd-theme="reply"] :is(.ex-said,.ex-written,.ex-drawn){animation:vd-land .38s cubic-bezier(.2,.9,.3,1.15) backwards}
-  [data-vd-theme="reply"] .ex-said{transform-origin:0 100%;animation-delay:.15s}
-  [data-vd-theme="reply"] .ex-written{transform-origin:100% 100%;animation-delay:.75s}
-  [data-vd-theme="reply"] .ex-drawn{transform-origin:100% 100%;animation-delay:1.2s}
-}
-@media (prefers-reduced-motion:no-preference) and (min-width:621px){
-  /* Three copies: the pad fans open. */
+  /* The pad is fanned out into its three sheets. */
   [data-vd-theme="copies"] :is(.ex-written,.ex-drawn){animation:vd-fan .8s cubic-bezier(.2,.8,.25,1) .25s backwards}
   [data-vd-theme="copies"] .ex-written{--from:-69%}
   [data-vd-theme="copies"] .ex-drawn{--from:-138%}
+  [data-vd-theme="copies"] :is(.short-back,.short-drawn){animation:vd-deal .6s cubic-bezier(.2,.8,.25,1) .25s backwards}
+  [data-vd-theme="copies"] .short-back{--from:-100%}
+  [data-vd-theme="copies"] .short-drawn{--from:-200%}
+
+  /* The note arrives, and the answers to it. */
+  [data-vd-theme="reply"] :is(.ex-said,.ex-written,.ex-drawn,.short-said,.short-back){animation:vd-land .38s cubic-bezier(.2,.9,.3,1.15) .15s backwards;transform-origin:100% 100%}
+  [data-vd-theme="reply"] :is(.ex-said,.short-said){transform-origin:0 100%}
+  [data-vd-theme="reply"] :is(.ex-written,.short-back){animation-delay:.75s}
+  [data-vd-theme="reply"] .ex-drawn{animation-delay:1.2s}
+
+  [data-vd-trial] .gets :is(mark,b,li){transition:background-size .3s ease-out,color .2s}
+  [data-vd-trial] .gets :is(rect,g){transition:opacity .25s}
+  [data-vd-trial] .topics span{transition:background-size .25s ease-out,background-color .15s,color .15s}
 }
 @keyframes vd-stroke{from{background-size:0 100%}}
 @keyframes vd-grow{from{transform:scaleX(0)}}
 @keyframes vd-appear{from{opacity:0}}
 @keyframes vd-land{from{opacity:0;transform:translateY(12px) scale(.94)}}
 @keyframes vd-fan{from{transform:translate(var(--from),0) rotate(-3.2deg)}}
+@keyframes vd-deal{from{transform:translateY(var(--from)) rotate(-1deg)}}

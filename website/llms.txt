@@ -2,14 +2,14 @@
 
 > Drop in a voice note or an audio recording (.opus / .ogg / .m4a / .mp3 / .wav /
 > .aac / .flac) and get back a transcript, an optional translation, a written
-> debrief and — if asked — an infographic, in one pass. WhatsApp is one of several
+> debrief and an optional infographic, in one pass. WhatsApp is one of several
 > ways audio arrives here, not the product. Everything runs in the browser with the
 > user's own OpenRouter key: there is no backend of ours and no account system, so
 > nothing is uploaded to us or stored server-side. The audio IS sent to OpenRouter
 > and on to a model provider we neither choose nor know — see the privacy section
 > on the landing page before uploading anything sensitive. In beta. We charge
-> nothing and add no margin; the key holder pays OpenRouter directly, typically
-> well under £0.01 per pass, with a declared maximum shown before each run. Built
+> nothing and add no margin; the key holder pays OpenRouter directly, with a
+> declared maximum shown before each run: 8.7p, or 24p with an infographic. Built
 > in the open by an agentic team; every claim on this site links to its source in
 > the public repository.
 
@@ -58,7 +58,7 @@ so an agent can do what a person does there without a UI.
 ## Pages
 
 - [How it works, where the audio goes, what it costs](https://voicedebrief.ai/): the landing page — the tool runs on the page itself; the beta is bring-your-own-key and there is no plan, credit or card
-- [Designs and colour schemes](https://voicedebrief.ai/vd-tokens.css): switchable from the header and remembered per browser. Signal (light) is the default; three candidate designs are on trial beside it — Marked up (`markedup`), Three copies (`copies`) and The reply (`reply`). They lay out the home page differently, recolour the other pages, and have their own top menu; the run behind the tool is the same in all of them, while its panel says less and does more in the three (a refused key can be corrected in place, every result can be saved, the infographic is off until it is ticked). One worked example on the home page says it is scripted. The colour schemes Night, Paper, Blueprint and Ember are off the menu during the trial and still valid. `data-vd-theme` on `<html>`; `window.__vdTheme` reads and sets it. The workbench pins itself to Signal while its older components are ported
+- [Designs and colour schemes](https://voicedebrief.ai/vd-tokens.css): switchable from the header and remembered per browser. Signal (light) is the default; three candidate designs are on trial beside it — Marked up (`markedup`), Three copies (`copies`) and The reply (`reply`). Each has a home page of its own: another headline, a worked example that says it is scripted, and sections on how it works, what it reads, what it costs, where a recording goes and the workbench, under the same addresses (`/#how`, `/#sources`, `/#cost`, `/#privacy`, `/#workbench`, `/#open`). The HTML as served is Signal's; the others are in `<template>`s in the same file. They recolour the other pages and have their own top menu; the run behind the tool is the same in all of them, while its panel says less and does more in the three (a refused key can be corrected in place, every result can be saved, the infographic is off until it is ticked). The colour schemes Night, Paper, Blueprint and Ember are off the menu during the trial and still valid. `data-vd-theme` on `<html>`; `window.__vdTheme` reads and sets it. The workbench pins itself to Signal while its older components are ported
 - [The Workbench](https://voicedebrief.ai/app/): the working surface — the same one pass, or the result of one just made on the home page, plus chat with the debrief, the declared workflow and its trace, the raw OpenRouter calls, and prompt overrides. Still served from `/app/`: the address is not the name
 - [Getting an OpenRouter key](https://voicedebrief.ai/openrouter-key/): why the product is bring-your-own-key, the five steps to create one, how to cap its spend, and how to revoke it. Nobody can use the product without this
 - [User guide](https://voicedebrief.ai/user-guide/): step-by-step usage — every screenshot taken by a passing test on the same build

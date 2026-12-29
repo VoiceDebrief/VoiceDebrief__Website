@@ -226,7 +226,6 @@ const MENU = [
 
 /* The trial header. Every page here is already in MENU: this chooses what leads
    and lists each page once. It does not add a page or rename one. */
-const TRIAL = new Set(['markedup', 'copies', 'reply'])
 const LEAD = [
     ['/user-guide/', 'How it works'],
     ['/#cost',       'What it costs'],
@@ -418,6 +417,9 @@ const TRIAL_CSS = `
 .trial .panel a.active{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
 @media (min-width:861px){.trial .panel{display:none}}
 @media (max-width:860px){.lead,.all{display:none}}
+/* A phone's first screen has the headline, the example, two buttons and the
+   recording statement to hold, so the header gives up what it can spare. */
+@media (max-width:620px){header.trial{padding:11px 0 10px}}
 @media (max-width:1000px){.lead{gap:0 22px;margin-left:16px}.d-copies .g{padding-left:16px;padding-right:12px}}
 @media (prefers-reduced-motion:no-preference){.all:not([hidden]){animation:open .18s ease-out}
   @keyframes open{from{opacity:0;transform:translateY(-8px)}}}
@@ -505,7 +507,7 @@ class WaSiteNav extends HTMLElement {
         // What is PAINTED decides the header, not what was chosen: the workbench
         // pins itself to Signal and must get Signal's.
         const design = document.documentElement.getAttribute('data-vd-theme')
-        const trial = TRIAL.has(design)
+        const trial = document.documentElement.hasAttribute('data-vd-trial')
 
         const root = this.shadowRoot || this.attachShadow({ mode: 'open' })
         root.innerHTML = `<style>${CSS}${trial ? TRIAL_CSS : ''}</style>

@@ -50,10 +50,26 @@ looks as it did, with one line more at the end of a run: what it cost.
   Portuguese aloud with English pronunciation.
 - A tab icon, and a picture when the site's address is shared.
 
-**The three designs on trial.** They now carry the first part of the redesign
-plan: the top menu, the tool and what happens to a result. The page around the
-tool is unchanged for now.
+**The three designs on trial.** They now carry the first two parts of the redesign
+plan: the top menu, the tool and what happens to a result; and a home page of
+their own. The other pages are next.
 
+- Each has its own headline, and an example beside it of one voice note becoming
+  a debrief and a picture. Further down, a topic can be picked and followed from
+  what was said to where it is drawn.
+- The home page then says how it works in three steps, which recordings it reads
+  and where to find them, the most a run can cost, where a recording goes and
+  what we do not know about that, and what the workbench adds. The footer lists
+  every part of the site.
+- Every button that leads to the tool does its job when it gets there: it asks for
+  a recording, or starts the sample. A result that is still on screen is kept.
+- On a phone the headline comes first, then the example, the sample's button and
+  the statement about where a recording goes, all on the first screen.
+- Claims we have no evidence for are gone from the three: that a chat app shares
+  "straight into this page", that AMR files work, that "nothing of it remains
+  anywhere", that the prices were "measured on real runs". The prices, the time it
+  takes to get a key and "if your device can produce an audio file, this will read
+  it" keep their wording until somebody has measured them.
 - The top menu shows How it works, What it costs, Workbench and More. More opens
   Library, Tools, News and Engineering, with the pages they had; three that were
   listed twice under different names are listed once. On a phone they are rows
@@ -73,7 +89,10 @@ tool is unchanged for now.
 **Internal.** Two new checks before every release: `home-journeys.test.mjs` walks
 the tool from arrival to a saved file in all four designs, with a scripted
 OpenRouter that refuses, fails and dawdles; `pages.test.mjs` opens every page in
-every design on a phone. `wa-site-nav` v0.1.15, `vd-workflow` v0.1.4.
+every design on a phone. `wa-site-nav` v0.1.15, `vd-workflow` v0.1.4. A page can
+hold two sets of words, today's and the three designs' (`<vd-words>` in
+`vd-theme.js`); the prices, the size limit and the quotations in the second are
+checked against the workflow, the tool and the scripted demo.
 
 ## [v0.1.34](https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/compare/v0.1.33...v0.1.34) — 29 Dec 2026
 

@@ -23,6 +23,21 @@
    value is checked against SCHEMES before it reaches the DOM; an unknown one
    falls back to Signal rather than setting an attribute nobody declared.
 
+   TWO SETS OF WORDS. The three candidates are full versions of the redesign
+   plan, so they say different things as well as looking different, and Signal
+   says exactly what it always has. A page holds both: its own words, marked
+   data-own, then a <template> with what the three show in their place, then
+   <vd-words>, which is the point where the browser has read both.
+
+     <div data-own> … </div>
+     <template> … </template><vd-words hidden></vd-words>
+
+   The change is made right there, while the page is still being read, so nobody
+   sees one set of words turn into the other. What is taken out is kept, and goes
+   back when somebody returns to Signal. Inside the template, data-in="reply"
+   keeps a passage for the designs it names. A page's own words are the page: they
+   are what a search engine reads, and what is there without JavaScript.
+
    THE LOCK. A page may pin itself with data-vd-theme-lock="<key>", and the
    workbench does. Its nine wa-* components still read colour through the
    --wa-* bridge, where one name does two jobs — a card SURFACE and ink on the
@@ -50,6 +65,11 @@
         ember:     { label: 'Ember',        note: 'Dark, amber',                 offered: false },
     }
 
+    // The three designs on trial, and the only list of them. Stylesheets, the
+    // header, the tool and the support chat ask for the attribute this puts on
+    // the page, and it decides which set of words the page shows.
+    var TRIAL = { markedup: true, copies: true, reply: true }
+
     // What was chosen on this page. Only needed by a browser that refuses to
     // store it: without this the page changed and the menu went on naming the
     // old design.
@@ -70,8 +90,48 @@
         // The CHOICE is still readable even where it is not applied, so a
         // picker can show what is selected rather than what is painted.
         root.setAttribute('data-vd-theme-chosen', name)
+        root.toggleAttribute('data-vd-trial', TRIAL[use] === true)
+        document.querySelectorAll('vd-words').forEach(words)
         return use
     }
+
+    function words(mark) {
+        var root = document.documentElement
+        var now = root.hasAttribute('data-vd-trial') ? root.getAttribute('data-vd-theme') : ''
+        if ((mark.now || '') === now) return
+        var template = mark.previousElementSibling
+        if (!mark.own) {
+            // Each passage leaves a place behind, and goes back to exactly there.
+            mark.own = []
+            for (var el = template.previousElementSibling; el && el.hasAttribute('data-own'); el = el.previousElementSibling) mark.own.push({ el: el, place: document.createTextNode('') })
+            mark.shown = []
+        }
+        mark.shown.forEach(function (el) { el.remove() })
+        mark.shown = []
+        if (now) {
+            var copy = document.importNode(template.content, true)
+            copy.querySelectorAll('[data-in]').forEach(function (el) {
+                if (el.getAttribute('data-in').split(' ').indexOf(now) < 0) el.remove()
+            })
+            mark.shown = Array.from(copy.children)
+            template.before.apply(template, mark.shown)
+        }
+        mark.own.forEach(function (one) {
+            if (now && one.el.parentNode) one.el.replaceWith(one.place)
+            if (!now && one.place.parentNode) one.place.replaceWith(one.el)
+        })
+        mark.now = now
+        // An address can belong to one part of today's page and to another part of
+        // the new one: #privacy is the tool here, and a section of its own there.
+        document.querySelectorAll('[data-trial-id]').forEach(function (el) {
+            if (el.ownId === undefined) el.ownId = el.id
+            el.id = now ? el.getAttribute('data-trial-id') : el.ownId
+        })
+    }
+
+    customElements.define('vd-words', class extends HTMLElement {
+        connectedCallback() { words(this) }
+    })
 
     window.__vdTheme = {
         schemes: SCHEMES,

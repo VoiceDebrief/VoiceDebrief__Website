@@ -12,18 +12,35 @@
    the shipped nav plus one on the key guide kept pointing at ids that no longer
    existed. Two of those anchors are older than the redesign and published
    elsewhere, so the fix was to keep the ids alive on the sections that now do
-   the job — which is only a fix if something checks it stays true. */
+   the job — which is only a fix if something checks it stays true.
+
+   The home page is four pages in one file since the design trial (issue 052):
+   the three candidates have sections of their own under the same addresses. So
+   it is read as each design shows it (page-versions.mjs), and an address has to
+   work in all of them. A link shared from one design is opened in another. */
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
+import { versions } from './page-versions.mjs'
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const read = (p) => readFileSync(path.join(repo, p), 'utf8')
 
 const idsOf = (html) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]))
+
+test('the home page keeps every address it has published, once, in every design', () => {
+    for (const [design, html] of Object.entries(versions(read('website/index.html')))) {
+        const all = [...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1])
+        assert.deepEqual(all.filter((id, i) => all.indexOf(id) !== i), [], `${design}: an address is on two things`)
+        // /#how and /#privacy are in links and search results older than any of
+        // these designs; the rest are in the menu.
+        for (const id of ['how', 'privacy', 'sources', 'workbench', 'cost', 'open', 'support-chat', 'site-version'])
+            assert.ok(all.includes(id), `${design}: /#${id} leads nowhere`)
+    }
+})
 
 test('every hash the nav names exists on the page it points at', () => {
     // The live nav — whichever version the pages actually load, not whichever
@@ -34,12 +51,11 @@ test('every hash the nav names exists on the page it points at', () => {
     assert.equal(loaded.length >= 1, true, 'the home page loads a nav')
     const nav = read(`website/components/${loaded[0]}/wa-site-nav.js`)
 
-    const homeIds = idsOf(home)
     const hashes = [...nav.matchAll(/'\/#([a-z-]+)'/g)].map(m => m[1])
     assert.equal(hashes.length >= 1, true, 'the nav names at least one same-page anchor')
-    for (const id of hashes) {
-        assert.equal(homeIds.has(id), true,
-            `the nav links /#${id}, which the home page does not carry — ` +
+    for (const [design, html] of Object.entries(versions(home))) for (const id of hashes) {
+        assert.equal(idsOf(html).has(id), true,
+            `the nav links /#${id}, which the home page does not carry in ${design} — ` +
             'it would return 200 and scroll nowhere')
     }
 })
@@ -100,17 +116,16 @@ test('every hash a page points at another page also exists there', () => {
     }
     walk('website')
 
-    const idCache = new Map()
-    const idsFor = (page) => {
-        if (!idCache.has(page)) {
-            try { idCache.set(page, idsOf(read(page))) } catch { idCache.set(page, null) }
+    const cache = new Map()
+    const shown = (page) => {               // the page's text in each design, or null
+        if (!cache.has(page)) {
+            try { cache.set(page, versions(read(page))) } catch { cache.set(page, null) }
         }
-        return idCache.get(page)
+        return cache.get(page)
     }
 
     const problems = []
-    for (const page of pages) {
-        const html = read(page)
+    for (const page of pages) for (const [design, html] of Object.entries(shown(page))) {
         for (const m of html.matchAll(/href="([^"#]*)#([a-zA-Z][\w-]*)"/g)) {
             const [, target, id] = m
             // Resolve the target relative to the page it was written on. An
@@ -126,9 +141,9 @@ test('every hash a page points at another page also exists there', () => {
                 if (resolved.endsWith('/')) resolved += 'index.html'
                 else if (!resolved.endsWith('.html')) resolved += '/index.html'
             }
-            const ids = idsFor(resolved)
-            if (ids === null) continue          // page not on disk here (generated at build)
-            if (!ids.has(id)) problems.push(`${page} → ${target}#${id}`)
+            const there = shown(resolved)
+            if (there === null) continue        // page not on disk here (generated at build)
+            if (!idsOf(there[design]).has(id)) problems.push(`${design}: ${page} → ${target}#${id}`)
         }
     }
     assert.deepEqual(problems, [],

@@ -14,9 +14,11 @@
    3. THE ROUTING STATEMENT IS ON SCREEN, in every pre-result state, welded to
       the panel, and not styled as a warning. Also asserted by measurement: it is
       inside the panel's bounding box and above the fold at 1100x1000.
-   4. ALL OF THAT HOLDS IN EVERY DESIGN ON TRIAL (issue 052). The candidates lay
-      this page out their own way, so what a layout can break is measured in each:
-      the statement, the words, and whether the page fits its window.
+   4. ALL OF THAT HOLDS IN EVERY DESIGN ON TRIAL (issue 052). The candidates have
+      words and a layout of their own, so what those can break is measured in each:
+      the statement, what is on the first screen, what was promised to stay, and
+      whether the page fits its window. What the words say is checked without a
+      browser, in tests/unit/designs.test.mjs.
 
    No key is set for the keyless part, and every request to OpenRouter is ABORTED
    rather than mocked — so if the home panel ever reached the network without a
@@ -363,7 +365,9 @@ try {
        The engine is left LOADING rather than refused: that is the first screen a
        visitor gets, and a refusal would swap it for an error. */
     const DESIGNS = ['signal', 'markedup', 'copies', 'reply']
-    const SIZES = [[1440, 900], [1100, 1000], [1280, 800], [1010, 900], [900, 1000], [768, 1024], [390, 844], [360, 740]]
+    // Two of these are what a laptop leaves a page under its tabs and toolbar, and
+    // 390x664 is a phone with the browser's own bars showing.
+    const SIZES = [[1440, 900], [1366, 768], [1280, 720], [1100, 1000], [1010, 900], [900, 1000], [768, 1024], [390, 844], [390, 664], [360, 740]]
     const openIn = async (design, w, h, page = '/') => {
         const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' })
         await ctx.addInitScript(d => { if (!sessionStorage.getItem('seeded')) {
@@ -372,7 +376,7 @@ try {
         p.on('pageerror', e => errs.push(`${design}: ${String(e).slice(0, 180)}`))
         await p.route(u => u.hostname !== '127.0.0.1', r => r.request().url().startsWith(TOOLS_ORIGIN) ? undefined : r.abort())
         await p.goto(`http://127.0.0.1:${PORT}${page}`, { waitUntil: 'load' })
-        if (page === '/') await p.waitForFunction(() => document.querySelector('vd-workflow')?.shadowRoot?.querySelector('.panel'))
+        if (/^\/(#|$)/.test(page)) await p.waitForFunction(() => document.querySelector('vd-workflow')?.shadowRoot?.querySelector('.panel'))
         await p.evaluate(() => document.fonts.ready)
         return p
     }
@@ -381,11 +385,12 @@ try {
         const h = sr.querySelector('.honesty'), hb = h.getBoundingClientRect()
         const pb = sr.querySelector('.panel').getBoundingClientRect()
         const words = document.createRange(); words.selectNodeContents(h)
-        const example = document.querySelector('.example')
-        // Every run of words outside the example that has a box to be read in.
+        const lines = [...words.getClientRects()]
+        const shown = (sel) => { const b = document.querySelector(sel)?.getBoundingClientRect(); return !!b && b.width > 10 && b.height > 10 }
+        // Every run of words that has a box to be read in.
         const seen = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
         for (let n; (n = walk.nextNode());) {
-            if (!/\w/.test(n.data) || example.contains(n) || !n.parentElement.closest('.wrap,footer')) continue
+            if (!/\w/.test(n.data) || !n.parentElement.closest('.wrap,footer')) continue
             const r = document.createRange(); r.selectNodeContents(n)
             const b = r.getBoundingClientRect()
             if (b.width > 2 && b.height > 2 && getComputedStyle(n.parentElement).visibility === 'visible')
@@ -398,13 +403,16 @@ try {
             inside: hb.top >= pb.top - 1 && hb.bottom <= pb.bottom + 1 && hb.left >= pb.left - 1 && hb.right <= pb.right + 1,
             whole: hb.top >= 0 && hb.bottom <= innerHeight, bottom: Math.round(hb.bottom),
             px: parseFloat(getComputedStyle(h.querySelector('p')).fontSize),
-            right: Math.max(...[...words.getClientRects()].map(r => r.right)),
+            right: Math.max(...lines.map(r => r.right)),
             wide: document.documentElement.scrollWidth - innerWidth,
-            example: example.getBoundingClientRect().height > 0,
-            note: example.querySelector('.ex-note').getBoundingClientRect().height > 10,
+            // How far down the last of what has to be on the first screen reaches.
+            first: Math.round(Math.max(...lines.map(r => r.bottom), ...[document.querySelector('h1'), document.querySelector('.lede'),
+                sr.querySelector('[data-act=demo]')].map(e => e.getBoundingClientRect().bottom))),
+            // One of the two examples, with the line that says what it is.
+            example: [shown('.example') && shown('.ex-note'), shown('.short') && shown('.short-note')].filter(Boolean).length,
             // Room between the words on a sheet and the line printed at its foot.
             // Offsets, because the sheets lie at an angle.
-            foot: Math.min(...[...example.querySelectorAll('.ex-foot')].filter(f => f.offsetHeight > 1).map(f =>
+            foot: Math.min(...[...document.querySelectorAll('.example .ex-foot')].filter(f => f.offsetHeight > 1).map(f =>
                 f.offsetTop - Math.max(...[...f.parentElement.children].filter(c => c !== f && c.offsetHeight).map(c => c.offsetTop + c.offsetHeight)))),
             seen,
         }
@@ -419,6 +427,11 @@ try {
         }
         await p.context().close()
     }))
+    /* Said in the designs whatever the width. The owner asked for the first five
+       to stay; the rest is what the audit wanted said plainly. */
+    const KEPT = ['Getting a key takes about two minutes', 'If your device can produce an audio file, this will read it',
+        '~£0.003', 'under £0.20', 'not affiliated with, or endorsed by',
+        'Up to 8.7p', 'Up to 24p in total', 'We can’t tell you which', 'send what you enter to other services', 'This is a scripted example']
     const says = at['signal 1440x900'].text
     for (const design of DESIGNS) {
         const all = SIZES.map(([w, h]) => [`${w}x${h}`, at[`${design} ${w}x${h}`]])
@@ -427,22 +440,52 @@ try {
             !not(m => m.design === design && m.state === 'empty'), not(m => m.design === design && m.state === 'empty'))
         check(`${design}: the statement is word for word the same, inside the panel, at body size`,
             !not(m => m.text === says && m.inside && m.px >= 14), not(m => m.text === says && m.inside && m.px >= 14))
-        for (const s of ['1440x900', '1100x1000'])
-            check(`${design}: the whole statement is on the first screen at ${s}`, at[`${design} ${s}`].whole, `ends at ${at[`${design} ${s}`].bottom}px`)
         check(`${design}: nothing makes the page scroll sideways`, !not(m => m.wide <= 0), not(m => m.wide <= 0))
         if (design === 'signal') {
+            for (const s of ['1440x900', '1100x1000'])
+                check(`signal: the whole statement is on the first screen at ${s}`, at[`signal ${s}`].whole, `ends at ${at[`signal ${s}`].bottom}px`)
             check('signal: today\'s page does not show the worked example', !not(m => !m.example), not(m => !m.example))
             continue
         }
-        const lost = all.flatMap(([s, m]) => at[`signal ${s}`].seen.filter(t => !m.seen.includes(t)).map(t => `${s}: ${t.slice(0, 40)}`))
-        check(`${design}: every word on today's page is still on it, at every size`, !lost.length, lost.slice(0, 4).join(' | '))
-        check(`${design}: the example is shown, with the line that says what it is`, !not(m => m.example && m.note), not(m => m.example && m.note))
+        const below = all.filter(([s, m]) => m.first > +s.split('x')[1]).map(([s, m]) => `${s}: ${m.first}px`)
+        check(`${design}: the headline, the sample's button and the whole statement are on the first screen, at every size`, !below.length, below.join(' '))
+        const lost = all.flatMap(([s, m]) => KEPT.filter(k => !m.seen.some(t => t.includes(k))).map(k => `${s}: ${k}`))
+        check(`${design}: what was to stay can be read at every size`, !lost.length, lost.slice(0, 4).join(' | '))
+        check(`${design}: one example is shown, with the line that says what it is`, !not(m => m.example === 1), not(m => m.example === 1))
         check(`${design}: nothing in the example is printed over anything else`, !not(m => m.foot >= 6), not(m => m.foot >= 6))
         // The chat button floats 16px in from the right and is 60px wide. On a
-        // phone these designs park it at the foot of the page instead.
+        // phone these designs do without it, and the menu opens the chat.
         const under = all.filter(([s, m]) => parseInt(s) > 620 && parseInt(s) < 1366 && m.right > parseInt(s) - 76).map(([s]) => s)
         check(`${design}: the statement's words stay clear of the chat button`, !under.length, under.join(' '))
     }
+
+    await Promise.all(DESIGNS.slice(1).map(async (design) => {
+        // Following a topic, with the arrow keys that radio buttons come with.
+        const p = await openIn(design, 1280, 800)
+        const marks = () => p.evaluate(() => [1, 2, 3].map(n => {
+            const mark = getComputedStyle(document.querySelector(`.gets-said .t${n}`)), part = getComputedStyle(document.querySelector(`.gets-drawn g.t${n}`))
+            const wave = getComputedStyle(document.querySelector(`.gets-wave .t${n}`))
+            return +(!mark.backgroundSize.startsWith('0') && +part.opacity === 1 && +wave.opacity === 1)
+        }).join(''))
+        const before = await marks()
+        await p.locator('[name=topic]').first().focus()
+        await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight')
+        const chosen = await p.evaluate(() => { const i = document.activeElement, name = i.nextElementSibling; return i.name === 'topic' ? { what: name.textContent.trim(), ring: getComputedStyle(name).outlineStyle } : { what: i.tagName } })
+        check(`${design}: a topic can be followed with the keyboard`, before === '111' && chosen.what === 'Migration' && chosen.ring === 'solid' && await marks() === '010',
+            JSON.stringify([before, chosen, await marks()]))
+        await p.context().close()
+
+        // A link shared from one design opens in another, at the part it names.
+        const off = []
+        for (const id of ['how', 'cost', 'privacy']) {
+            const q = await openIn(design, 1280, 800, '/#' + id)
+            const top = await q.waitForFunction(i => Math.abs(document.getElementById(i).getBoundingClientRect().top) < 40, id, { timeout: 4000 })
+                .then(() => 0, () => q.evaluate(i => Math.round(document.getElementById(i).getBoundingClientRect().top), id))
+            if (top) off.push(`#${id}: ${top}px`)
+            await q.context().close()
+        }
+        check(`${design}: the site's published addresses open at the part they name`, !off.length, off.join(' '))
+    }))
 
     // The 404 page puts its only link on the dark chrome colour, and a design's
     // accent can BE that colour: in The reply it was, and the way back was gone.
@@ -461,11 +504,26 @@ try {
 
     // Chosen the way a person does it, from the header, and still there on return.
     const p3 = await openIn('signal', 1440, 900)
-    await p3.getByRole('button', { name: 'Design: Signal' }).press('Enter')
-    await p3.getByRole('button', { name: /^Three copies/ }).press('Enter')
-    check('a design chosen from the header menu is applied', (await measure(p3)).design === 'copies')
+    const pick = async (from, to) => {
+        await p3.getByRole('button', { name: `Design: ${from}` }).press('Enter')
+        await p3.getByRole('button', { name: new RegExp('^' + to) }).press('Enter')
+    }
+    // The page's own HTML, less what other scripts put in it.
+    const own = () => p3.evaluate(() => {
+        const page = document.body.cloneNode(true)
+        page.querySelectorAll('.vd-chat,.chat-window-wrapper,[data-llm-bus]').forEach(e => e.remove())
+        return page.innerHTML
+    })
+    await p3.waitForFunction(() => document.getElementById('site-version').textContent !== '')
+    const today = await own()
+    await pick('Signal', 'Three copies')
+    check('a design chosen from the header menu is applied, words and all', (await measure(p3)).design === 'copies'
+        && (await p3.locator('h1').allInnerTexts()).join('|').replace(/\s+/g, ' ') === 'Record it once. Get three copies.')
+    await pick('Three copies', 'Signal')
+    check('and going back to Signal gives today\'s page back exactly', await own() === today)
+    await pick('Signal', 'Three copies')
     await p3.reload({ waitUntil: 'load' })
-    check('and is still in force on the next visit', (await measure(p3)).design === 'copies')
+    check('a chosen design is still in force on the next visit', (await measure(p3)).design === 'copies')
     await p3.context().close()
 
     check('no page errors', errs.length === 0, errs.slice(0, 3).join(' | '))

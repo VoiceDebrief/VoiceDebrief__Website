@@ -13,6 +13,9 @@
      - what a run cost was said without its dearest step;
      - "the last result is already there" was said of a page that opened empty.
 
+   The three designs also have buttons for the tool further down the page. What
+   those do is walked here too.
+
    Nothing here reaches OpenRouter: scripted-openrouter.mjs answers, and the list
    it keeps is how a test can say that something was NOT sent.
 
@@ -201,6 +204,47 @@ journey(TRIAL, 'a drawing that never comes', async (p, ok, say) => {
     await button(p, /^Try again, up to/).click()
     ok('and a second go works', await p.locator('#infographic-mount img').waitFor().then(() => true, () => false))
 }, { key: KEY, say: { picture: '404' } })
+
+/* The page has buttons for the tool in four other places. Each has to do what it
+   says, and none may cost somebody the result they have. */
+journey(TRIAL, 'from the rest of the page into the tool', async (p, ok) => {
+    const inTool = () => p.evaluate(() => {
+        const tool = document.querySelector('vd-workflow'), { top } = tool.getBoundingClientRect()
+        return document.activeElement === tool && Math.abs(top) < 80 ? '' : `focus on ${document.activeElement.tagName}, tool at ${Math.round(top)}px`
+    })
+    await p.locator('.gets-foot').getByRole('link', { name: 'Watch the sample' }).click()
+    await until(p, 'results')
+    ok('the sample runs from under the example', await says(p, /sample debrief is ready/))
+    ok('and the reader and the keyboard are taken to it', await inTool())
+    for (const place of ['#how', '#sources', 'footer']) {
+        const [asked] = await Promise.all([p.waitForEvent('filechooser', { timeout: 5000 }).catch(() => null),
+            p.locator(place).getByRole('link', { name: 'Add a recording' }).click()])
+        ok(`“Add a recording” in ${place} asks for one`, !!asked)
+        if (place !== 'footer') continue
+        await asked.setFiles({ name: 'Thursday call.opus', mimeType: 'audio/ogg', buffer: NOTE })
+        await until(p, 'ready')
+    }
+    await p.locator(`${W} [data-opt=infographic]`).setChecked(false)
+    await button(p, 'Run').click(); await until(p, 'results')
+    await p.locator('.gets-foot').getByRole('link', { name: 'Watch the sample' }).click()
+    ok('the sample does not take the place of a real result', await says(p, /Your last result is still here/))
+    ok('which is still on screen', await says(p, /60 days, not 30/))
+    ok('and nothing was sent twice', sent(p, 'transcribe').length === 1)
+
+    await p.locator('#workbench').getByRole('link', { name: 'Open the workbench' }).click()
+    await p.waitForURL('**/app/')
+    ok('the workbench opens with that result', await p.waitForFunction(() =>
+        window.__tool && !document.querySelector('#results-section').hidden).then(() => true, () => false))
+}, { key: KEY })
+
+/* Signal's page says the last result is already there. So does this one's. */
+journey(['signal', ...TRIAL], 'to the workbench through the menu', async (p, ok) => {
+    await load(p); await button(p, /^Run/).click(); await until(p, 'results')
+    await p.locator('wa-site-nav a[href="/app/"]:visible').first().click()       // Signal gives it another name
+    await p.waitForURL('**/app/')
+    ok('it opens with the result', await p.waitForFunction(() =>
+        window.__tool && !document.querySelector('#results-section').hidden).then(() => true, () => false))
+}, { key: KEY })
 
 journey(TRIAL, 'the support chat, and a phone’s menu', async (p, ok) => {
     ok('nothing of the chat is fetched until somebody wants it', p.chat.length === 0, p.chat)

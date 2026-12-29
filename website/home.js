@@ -38,8 +38,8 @@ import { refusal } from './app/audio-normalise.js'
 import { baseName, textFile, pictureFile, download, zip } from './shared/save-files.js'
 import { plain } from './components/vd-workflow/v0/v0.1/v0.1.4/vd-workflow.js'
 
-const TRIAL = ['markedup', 'copies', 'reply']
-const onTrial = () => TRIAL.includes(document.documentElement.getAttribute('data-vd-theme'))
+// Which designs those are is in vd-theme.js, which marks the page with it.
+const onTrial = () => document.documentElement.hasAttribute('data-vd-trial')
 
 /* Nine error states are specified in the design (04-states.md). The pass emits
    typed codes, and these are the ones it can currently tell apart — each with
@@ -463,12 +463,30 @@ function main() {
         }
         location.href = '/app/'
     })
-    panel.shadowRoot.addEventListener('click', (e) => {
-        const a = e.target.closest?.('a[href="/app/"]')
-        if (!a || e.defaultPrevented) return
-        if (e.button || e.metaKey || e.ctrlKey || e.shiftKey) { carry().catch(() => {}); return }
+    /* Any link to it on this page: the panel's, the menu's, the footer's. The menu
+       and the panel keep theirs in shadow trees, so ask the path, not the target,
+       and before anything on the way can stop the click. */
+    document.addEventListener('click', (e) => {
+        const a = e.composedPath().find(n => n.tagName === 'A' && n.href)
+        if (!a || new URL(a.href).pathname !== '/app/' || !pipeline?.results()?.transcript) return
+        if (e.metaKey || e.ctrlKey || e.shiftKey) { carry().catch(() => {}); return }
         e.preventDefault()
         carry().catch(() => {}).then(() => { location.href = a.href })
+    }, true)
+
+    /* The buttons further down the page that lead to the tool. The link brings
+       somebody to it; this opens the file picker or starts the sample when they
+       get there. Neither may take away what is already on screen. */
+    document.addEventListener('click', (e) => {
+        const what = e.target.closest?.('[data-tool]')?.dataset.tool
+        if (!what || e.metaKey || e.ctrlKey || e.shiftKey) return
+        setTimeout(() => panel.focus())           // after the jump, which takes the focus away
+        if (panel.state === 'running') return
+        if (what === 'pick') return panel.pick()
+        const theirs = live && !live.demo && live.got.transcript
+        if (!theirs) return panel.dispatchEvent(new CustomEvent('vd:demo'))
+        panel.problem({ title: 'Your last result is still here',
+            body: 'Save what you need, then press “Start another” to watch the sample.' })
     })
 }
 
@@ -477,9 +495,14 @@ function main() {
    which the home page's own CSP blocked the moment M3 added one — `script-src
    'self'` with no 'unsafe-inline' (visible in the console as "Executing inline
    script violates…"). Moving it into this module is the fix; loosening the
-   policy to print a version number would not have been. */
-const stamp = document.getElementById('site-version')
-if (stamp) fetch('/version.txt', { cache: 'no-store' })
+   policy to print a version number would not have been.
+
+   Signal and the three designs have a footer each, so it is written again when
+   the design changes. */
+let version = ''
+const stamp = () => { const el = document.getElementById('site-version'); if (el && version) el.textContent = version }
+fetch('/version.txt', { cache: 'no-store' })
     .then(r => (r.ok ? r.text() : 'dev'))
-    .then(v => { stamp.textContent = v.trim() })
+    .then(v => { version = v.trim(); stamp() })
     .catch(() => {})
+window.addEventListener('vd:theme-changed', stamp)
