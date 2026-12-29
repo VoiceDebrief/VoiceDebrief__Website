@@ -2,6 +2,57 @@
   "note": "Written by scripts/record_baseline_changes.py on each qa push whose screenshots moved. A change is a record, not a failure \u2014 the review question is whether the movement matches the work the commit set out to do.",
   "entries": [
     {
+      "date": "2026-12-29 13:42 UTC",
+      "commit": "31b65aeeb9bca897a2b34431be1ad44faa2b5de5",
+      "commit_url": "https://github.com/VoiceDebrief/VoiceDebrief__Website/commit/31b65aeeb9bca897a2b34431be1ad44faa2b5de5",
+      "run": "90",
+      "run_url": "https://github.com/VoiceDebrief/VoiceDebrief__Website/actions/runs/52532849911",
+      "base_version": "v0.1.33",
+      "armed": [],
+      "changes": [
+        {
+          "id": "04-results",
+          "kind": "changed",
+          "pixels": 7960,
+          "area": 965960,
+          "percent": 0.824,
+          "threshold": 0.1,
+          "caption": "The one pass, done: transcript, summary and the infographic together.",
+          "slot": "one-pass/results"
+        },
+        {
+          "id": "08-flow-run",
+          "kind": "changed",
+          "pixels": 890,
+          "area": 336800,
+          "percent": 0.264,
+          "threshold": 0.1,
+          "caption": "The \ud83e\udded flow tab: the declared workflow \u2014 every step's model and spending ceiling, and what this run actually did and cost.",
+          "slot": "one-pass/workflow"
+        },
+        {
+          "id": "06-chat-thread",
+          "kind": "changed",
+          "pixels": 2055,
+          "area": 368800,
+          "percent": 0.557,
+          "threshold": 0.1,
+          "caption": "Ask for work, not just answers: the assistant drives the tool, every call visible in the thread.",
+          "slot": "chat/tools"
+        },
+        {
+          "id": "07-chat-edited",
+          "kind": "changed",
+          "pixels": 8589,
+          "area": 988920,
+          "percent": 0.869,
+          "threshold": 0.1,
+          "caption": "The assistant edited the summary \u2014 the original is always one click away.",
+          "slot": "chat/edit-restore"
+        }
+      ]
+    },
+    {
       "date": "2026-08-13 12:01 UTC",
       "commit": "795e30862c7f739e5b0f6a68f445dcaec946daec",
       "commit_url": "https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/commit/795e30862c7f739e5b0f6a68f445dcaec946daec",

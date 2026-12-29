@@ -16,6 +16,19 @@ Newest first.
 
 ---
 
+## 2026-12-29 13:42 UTC — run [#90](https://github.com/VoiceDebrief/VoiceDebrief__Website/actions/runs/52532849911) · commit [`31b65ae`](https://github.com/VoiceDebrief/VoiceDebrief__Website/commit/31b65aeeb9bca897a2b34431be1ad44faa2b5de5) · base v0.1.33
+
+| Shot | Taught at | What moved |
+|---|---|---|
+| `04-results` | one-pass/results | 0.824% of pixels (threshold 0.1%) |
+| `08-flow-run` | one-pass/workflow | 0.264% of pixels (threshold 0.1%) |
+| `06-chat-thread` | chat/tools | 0.557% of pixels (threshold 0.1%) |
+| `07-chat-edited` | chat/edit-restore | 0.869% of pixels (threshold 0.1%) |
+
+*Review question: does that movement match what this commit set out to change?*
+
+---
+
 ## 2026-08-13 12:01 UTC — run [#79](https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/actions/runs/31697992211) · commit [`795e308`](https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/commit/795e30862c7f739e5b0f6a68f445dcaec946daec) · base v0.1.25
 
 | Shot | Taught at | What moved |
