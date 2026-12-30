@@ -16,6 +16,12 @@ Newest first.
 
 ---
 
+## 2026-12-30 00:37 UTC — run [#95](https://github.com/VoiceDebrief/VoiceDebrief__Website/actions/runs/52646840707) · commit [`1e00ee8`](https://github.com/VoiceDebrief/VoiceDebrief__Website/commit/1e00ee86779ddf7de046fcce49745562b0d570ac) · base v0.1.34
+
+**Armed for the first time:** `m1-add--copies`, `m1-add--markedup`, `m1-add--reply`, `m2-price--copies`, `m2-price--markedup`, `m2-price--reply`, `m3-key--copies`, `m3-key--markedup`, `m3-key--reply`, `m4-result--copies`, `m4-result--markedup`, `m4-result--reply`, `w1-start--copies`, `w1-start--markedup`, `w1-start--reply`, `w2-options--copies`, `w2-options--markedup`, `w2-options--reply`, `w3-key--copies`, `w3-key--markedup`, `w3-key--reply`, `w4-results--copies`, `w4-results--markedup`, `w4-results--reply`, `w5-steps--copies`, `w5-steps--markedup`, `w5-steps--reply`, `w6-chat--copies`, `w6-chat--markedup`, `w6-chat--reply`, `w7-ask--copies`, `w7-ask--markedup`, `w7-ask--reply`, `w8-changed--copies`, `w8-changed--markedup`, `w8-changed--reply`
+
+---
+
 ## 2026-12-29 13:42 UTC — run [#90](https://github.com/VoiceDebrief/VoiceDebrief__Website/actions/runs/52532849911) · commit [`31b65ae`](https://github.com/VoiceDebrief/VoiceDebrief__Website/commit/31b65aeeb9bca897a2b34431be1ad44faa2b5de5) · base v0.1.33
 
 | Shot | Taught at | What moved |
