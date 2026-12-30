@@ -222,6 +222,7 @@
      styles, because it has to win ties with them. -->
 <link rel="stylesheet" href="/home-designs.css">
 <script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.15/wa-site-nav.js"></script>
+<script type="module" src="/components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js"></script>
 <script type="module" src="/home.js"></script>
 <script type="module" src="/shared/vd-chat.js"></script>
 </head>
@@ -603,6 +604,8 @@
       <div class="gets-foot">
         <p>This is a scripted example. We added the highlights to show where each point came from.</p>
         <a class="btn btn-primary" href="#add" data-tool="demo">Watch the sample</a>
+        <p class="film">Or see the workbench in use:
+          <a href="videos/#chat-with-your-voice-memos">asking a recording questions, on film</a> (2 min 23 s).</p>
       </div>
     </section>
 
@@ -733,43 +736,9 @@
   </div>
 </footer>
 
-<!-- The three designs on trial: every page, grouped by what a visitor wants. Who
-     runs the site and how to reach them belong under About, once that page exists. -->
+<!-- The three designs on trial: every page, grouped by what a visitor wants. -->
 <template>
-  <footer class="vd-desk">
-    <nav aria-label="Every page">
-      <div><p id="foot-product">Product</p>
-        <ul aria-labelledby="foot-product">
-          <li><a href="#add" data-tool="pick">Add a recording</a></li>
-          <li><a href="app/">Workbench</a></li>
-          <li><a href="#cost">What it costs</a></li>
-          <li><a href="tools/">Tools</a></li>
-        </ul></div>
-      <div><p id="foot-help">Help</p>
-        <ul aria-labelledby="foot-help">
-          <li><a href="openrouter-key/">Key guide</a></li>
-          <li><a href="user-guide/">User guide</a></li>
-          <li><a href="videos/">Videos</a></li>
-          <li><a href="#support-chat">Support chat</a></li>
-        </ul></div>
-      <div><p id="foot-built">How it’s built</p>
-        <ul aria-labelledby="foot-built">
-          <li><a href="library/">Library</a></li>
-          <li><a href="updates/">Updates</a></li>
-          <li><a href="versions/">Versions</a></li>
-          <li><a href="engineering/">Engineering</a></li>
-        </ul></div>
-      <div><p id="foot-about">About</p>
-        <ul aria-labelledby="foot-about">
-          <li><a href="#privacy">Where your recording goes</a></li>
-          <li><a href="engineering/security/">Security</a></li>
-          <li><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription">The code</a></li>
-        </ul></div>
-    </nav>
-    <p class="line">VoiceDebrief beta: voice notes and recordings, turned into a debrief. We have no
-      server holding your audio. Site content under CC BY 4.0, code under Apache 2.0.
-      <a href="versions/">Version <span id="site-version">dev</span></a></p>
-  </footer>
+  <vd-footer></vd-footer>
 </template><vd-words hidden></vd-words>
 
 <!-- Where #support-chat points, from here and from the menu on every page. It has

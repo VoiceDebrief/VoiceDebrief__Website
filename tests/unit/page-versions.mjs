@@ -41,6 +41,14 @@ export function versions (html) {
     return all
 }
 
+/** The footer the three share. Its words and links are in the component, not in
+    any page: { links: [[address, label], …], html }. */
+export function sharedFooter (js) {
+    const groups = /export const GROUPS = (\[[\s\S]*?\n\])\n/.exec(js)[1]
+    return { links: [...groups.matchAll(/\[(?:'([^']+)'|CODE), '([^']+)'/g)].map(m => [m[1] ?? /const CODE = '([^']+)'/.exec(js)[1], m[2]]),
+        html: /<footer[\s\S]*<\/footer>/.exec(js)[0] }
+}
+
 /** What a reader reads, on one line, with straight quotes. */
 export const words = (html) => html.replace(/<(style|script)\b[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, '')
     .replace(/&amp;/g, '&').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim()

@@ -5,32 +5,36 @@
    So these are the promises that hold whichever one is on screen. Signal, the
    control, is untouched. A price, a limit or a quotation on the page is the
    product's own. What the owner asked to keep is there word for word, and what
-   the audit found to be untrue is not. How each one actually paints is measured
-   in a browser, in tests/integration/home-workflow.test.mjs. */
+   the audit found to be untrue is not. Every page of the site is in it, put
+   together the same way. How each one actually paints is measured in a browser,
+   in tests/integration/home-workflow.test.mjs and pages.test.mjs. */
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import { DEMO_TRANSCRIPT, DEMO_SUMMARY } from '../../website/app/demo.js'
 import { pathUsd } from '../../website/app/workflow.js'
 import { USD_TO_GBP } from '../../website/app/config.js'
 import { MAX_BYTES } from '../../website/app/audio-normalise.js'
-import { versions, words, TRIAL } from './page-versions.mjs'
+import { versions, words, sharedFooter, TRIAL } from './page-versions.mjs'
 
 const site = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../website')
 const read = (p) => readFileSync(path.join(site, p), 'utf8')
-const css = read('home-designs.css').replace(/\/\*[\s\S]*?\*\//g, '')
+const sheet = (f) => read(f).replace(/\/\*[\s\S]*?\*\//g, '')
+const css = sheet('home-designs.css')
 const home = versions(read('index.html'))
 
 /* ── Signal is untouched ───────────────────────────────────────────────── */
 
 /* Every rule as [selector, declarations], whatever @media it sits in. Keyframes
    are stops, not selectors: they paint nothing until a scoped rule names them. */
-const rules = [...css.replace(/@keyframes [\w-]+\{(?:[^{}]*\{[^{}]*\})*\}/g, '')
+const rulesOf = (css) => [...css.replace(/@keyframes [\w-]+\{(?:[^{}]*\{[^{}]*\})*\}/g, '')
     .replace(/@media[^{]*\{/g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
     .map(([, sel, body]) => [sel.replace(/\s+/g, ' ').trim(), body])
+/* The main page's sheet, every other page's, and the workbench's. */
+const SHEETS = { 'home-designs.css': 150, 'page-designs.css': 120, 'app/app-designs.css': 50 }
 
 const splitList = (sel) => {            // top-level commas only: :is(a,b) is one selector
     const out = ['']
@@ -44,12 +48,21 @@ const splitList = (sel) => {            // top-level commas only: :is(a,b) is on
     return out.map(s => s.trim())
 }
 
-test('no rule in home-designs.css can reach today\'s design', () => {
-    assert.ok(rules.length > 150, `the stylesheet was parsed (${rules.length} rules)`)
-    const design = /^\[data-vd-(trial|theme="(markedup|copies|reply)")\]/
-    for (const [list] of rules) for (const sel of splitList(list))
-        assert.ok(design.test(sel), `"${sel}" is not scoped to a design on trial`)
-})
+for (const [file, least] of Object.entries(SHEETS)) {
+    const rules = rulesOf(sheet(file))
+
+    test(`no rule in ${file} can reach today's design`, () => {
+        assert.ok(rules.length > least, `the stylesheet was parsed (${rules.length} rules)`)
+        const design = /^\[data-vd-(trial|theme="(markedup|copies|reply)")\]/
+        for (const [list] of rules) for (const sel of splitList(list))
+            assert.ok(design.test(sel), `"${sel}" is not scoped to a design on trial`)
+    })
+
+    test(`${file} changes how the page looks and adds no words to it`, () => {
+        for (const [sel, body] of rules) for (const [, v] of body.matchAll(/(?:^|;)\s*content\s*:\s*([^;]+)/g))
+            assert.equal(v.trim(), '""', `${sel} writes text from the stylesheet`)
+    })
+}
 
 test('only vd-theme.js says which designs are on trial, and only for those three', () => {
     const theme = read('vd-theme.js')
@@ -64,11 +77,6 @@ test('only vd-theme.js says which designs are on trial, and only for those three
 test('Signal\'s page holds nothing of the other three', () => {
     for (const theirs of ['class="example"', 'class="short"', 'id="example"', 'data-tool=', 'data-in=', '<template'])
         assert.ok(!home.signal.includes(theirs), `${theirs} is in the page Signal shows`)
-})
-
-test('a design changes how the page looks and adds no words to it', () => {
-    for (const [sel, body] of rules) for (const [, v] of body.matchAll(/(?:^|;)\s*content\s*:\s*([^;]+)/g))
-        assert.equal(v.trim(), '""', `${sel} writes text from the stylesheet`)
 })
 
 /* ── the worked example ────────────────────────────────────────────────── */
@@ -152,9 +160,10 @@ const KEPT = [
     'There is no plan, no credit and no card on this site',
     'Site content under CC BY 4.0, code under Apache 2.0.',
 ]
+const footer = sharedFooter(read('components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js')).html
 test('what was to stay is there word for word, in every design', () => {
     for (const [d, html] of Object.entries(home)) {
-        const said = words(html.replace(/<\/span><span>/g, '</span> <span>'))
+        const said = words(html.replace(/<\/span><span>/g, '</span> <span>').replace('<vd-footer>', footer))
         for (const line of KEPT) assert.ok(said.includes(line), `${d} no longer says "${line}"`)
     }
 })
@@ -165,4 +174,54 @@ const NOT_SO = [/nothing of it remains anywhere/, /straight into this page/, /\b
 test('what the audit found untrue is not said by the three designs', () => {
     for (const d of TRIAL) for (const claim of NOT_SO)
         assert.doesNotMatch(words(home[d]), claim, d)
+})
+
+/* ── every other page ──────────────────────────────────────────────────── */
+
+/* Found, not listed. The three that a build writes are read from their templates;
+   the workbench in other languages is written from /app/, so /app/ answers for it. */
+const templates = path.resolve(site, '../scripts/templates')
+const PAGES = Object.fromEntries([
+    ...readdirSync(site, { recursive: true }).map(f => String(f).split(path.sep).join('/'))
+        .filter(f => /(^|\/)(index|404)\.html$/.test(f) && !/^(design|tests|components|content|fonts|shared|updates|videos|user-guide)\/|^app\/\w\w-/.test(f))
+        .map(f => ['/' + f.replace(/index\.html$/, ''), read(f)]),
+    ...['updates', 'videos', 'user-guide'].map(n => [`/${n}/`, readFileSync(path.join(templates, `${n}.html`), 'utf8')]),
+])
+
+test('every page is in the trial, with the same parts, and gives Signal none of them', () => {
+    assert.ok(Object.keys(PAGES).length >= 22, Object.keys(PAGES).join(' '))
+    const count = (html, re) => (html.match(re) || []).length
+    for (const [at, html] of Object.entries(PAGES)) for (const [design, shown] of Object.entries(versions(html))) {
+        const trial = design !== 'signal', where = `${at} in ${design}`
+        assert.equal(count(shown, /<h1\b/g), 1, `${where}: one main heading`)
+        assert.equal(count(shown, /<vd-footer>/g), +trial, `${where}: the shared footer`)
+        if (trial) assert.equal(count(shown, /<footer\b/g), 0, `${where}: today's footer as well as the new one`)
+        if (trial && at !== '/') assert.equal(count(shown, /class="(page-head|hero)[^"]*" data-group="(product|help|built|about)"/g), 1, `${where}: the shared heading`)
+        assert.match(html, at === '/' ? /href="\/home-designs\.css"/ : /href="(\/|(\.\.\/)+)page-designs\.css"/, where)
+    }
+})
+
+test('the page for an address that is not there works at any depth', () => {
+    for (const [, to] of PAGES['/404.html'].matchAll(/\b(?:href|src)="([^"]+)"/g))
+        assert.match(to, /^\//, `${to} would be looked for beside the address that was not found`)
+})
+
+test('the About page can be found, by a person, a search engine and an agent', () => {
+    const nav = read('components/wa-site-nav/v0/v0.1/v0.1.15/wa-site-nav.js')
+    assert.match(nav, /'\/about\/', 'About and contact'/)
+    assert.match(readFileSync(path.join(site, '../scripts/build_content.py'), 'utf8'), /\('\/about\/', None\)/)
+    assert.match(read('llms.txt'), /https:\/\/voicedebrief\.ai\/about\//)
+    assert.ok(existsSync(path.join(site, 'about/index.html')))
+})
+
+/* The workbench is held in Signal's colours, because its panels print the dark
+   band's ink straight onto its paper. The three designs may take it over only
+   while those two are one colour (pin() in vd-theme.js). */
+test('the workbench may follow a design whose paper is the ink of its dark band, and only then', () => {
+    const tokens = sheet('vd-tokens.css')
+    for (const d of TRIAL) {
+        const block = new RegExp(`\\[data-vd-theme="${d}"\\]\\s*\\{([^}]*--vd-c:[^}]*)\\}`).exec(tokens)?.[1] ?? ''
+        const [paper, ink] = ['--vd-c', '--vd-ki'].map(t => new RegExp(`${t}:\\s*([^;]+)`).exec(block)?.[1].trim().toUpperCase())
+        assert.ok(paper && paper === ink, `${d}: paper ${paper}, ink ${ink}`)
+    }
 })

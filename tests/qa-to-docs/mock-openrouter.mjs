@@ -11,10 +11,12 @@ export const MOCK_SVG =
     '<text x="20" y="130" fill="#fff" font-size="14" font-family="monospace">• a voice memo recorded for tests</text>' +
     '<text x="20" y="160" fill="#fff" font-size="14" font-family="monospace">• deterministic by design</text></svg>'
 
-export async function installMockOpenRouter(page) {
-    const jsonReply = (content, id) => JSON.stringify({ id,
+/* `example` (worked-example.mjs) replaces what the model would say about this
+   recording. Without it every answer is the one below, unchanged. */
+export async function installMockOpenRouter(page, { example = null } = {}) {
+    const jsonReply = (content, id, cost = 0.0005) => JSON.stringify({ id,
         choices: [{ message: { role: 'assistant', content }, finish_reason: 'stop' }],
-        usage: { prompt_tokens: 40, completion_tokens: 20, cost: 0.0005 } })
+        usage: { prompt_tokens: 40, completion_tokens: 20, cost } })
     let n = 0
     await page.route('https://openrouter.ai/**', async route => {
         const req = route.request()
@@ -31,13 +33,13 @@ export async function installMockOpenRouter(page) {
         const lastMsg = (() => { const m = (body.messages || []).slice(-1)[0]
             return typeof m?.content === 'string' ? m.content : JSON.stringify(m?.content || '') })()
         if (body.stream) {
-            const sse = `data: ${JSON.stringify({ id, choices: [{ delta: { content: MOCK_SVG } }] })}\n\n` +
-                        `data: ${JSON.stringify({ id, choices: [{ delta: {}, finish_reason: 'stop' }], usage: { prompt_tokens: 30, completion_tokens: 60, cost: 0.0007 } })}\n\n` +
+            const sse = `data: ${JSON.stringify({ id, choices: [{ delta: { content: example?.svg || MOCK_SVG } }] })}\n\n` +
+                        `data: ${JSON.stringify({ id, choices: [{ delta: {}, finish_reason: 'stop' }], usage: { prompt_tokens: 30, completion_tokens: 60, cost: example?.costs.svg || 0.0007 } })}\n\n` +
                         `data: [DONE]\n\n`
             return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'text/event-stream' }, body: sse })
         }
         let content
-        if (all.includes('Transcribe the following audio')) content = 'This is me recording a voice memo that we can use in our tests.'
+        if (all.includes('Transcribe the following audio')) content = example?.transcript || 'This is me recording a voice memo that we can use in our tests.'
         // The translate step (issue 055) and the summary built FROM a translation.
         // Both are ordinary chat calls, so they are matched on their prompt text —
         // and the fixtures are genuinely Portuguese, so a test asserting the
@@ -48,7 +50,7 @@ export async function installMockOpenRouter(page) {
            does not. The mock must not shortcut that: the decision under test is
            made from this JSON, so returning a fixed answer would test nothing. */
         else if (/returning metadata about it/i.test(all)) {
-            content = JSON.stringify({
+            content = JSON.stringify(example?.facts || {
                 language: { code: 'en', name: 'English', confidence: 0.97 },
                 topics: ['test recording', 'workflow checks'],
                 register: 'casual', sentiment: 'neutral', urgency: 'low',
@@ -56,6 +58,7 @@ export async function installMockOpenRouter(page) {
                 summaryLine: 'A short test recording made to exercise the workflow',
             })
         }
+        else if (example && all.includes('Write a summary document')) content = example.summary
         else if (/You are translating the transcript/i.test(all)) {
             // Honour the requested language, the way the real prompt asks: text
             // already in the target comes back unchanged. A mock that always
@@ -69,10 +72,12 @@ export async function installMockOpenRouter(page) {
             content = '## Pontos principais\n- um memorando de voz para testes'
         else if (all.includes('Write a summary document')) content = '## Key points\n- a voice memo for tests'
         else if (all.includes('answering questions about the following audio')) content = '## Key points\n- a voice memo for tests'
+        else if (example) content = example.chat(lastMsg)
         else if (lastMsg.includes('TOOL RESULT')) content = 'Done — the drawn SVG infographic is now on the page.'
         else if (/generate the infographic/i.test(lastMsg)) content = 'On it.\n```tool\n{"action":"redraw_infographic","params":{"model":"google/gemini-3.5-flash"}}\n```'
         else if (/translate the summary/i.test(lastMsg)) content = '```tool\n{"action":"update_summary","params":{"text":"## Puntos clave\\n- una nota de voz para pruebas"}}\n```'
         else content = 'The voice memo says it was recorded to be used in tests.'
-        return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: jsonReply(content, id) })
+        return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: jsonReply(content, id,
+            example ? example.costs[Object.keys(example.costs).find(k => content === example[k])] ?? 0.0011 : undefined) })
     })
 }

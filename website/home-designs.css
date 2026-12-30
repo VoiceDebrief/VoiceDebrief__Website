@@ -39,8 +39,8 @@
    of them can be a band of colour. --gut lines the text up with the header. */
 [data-vd-trial]{--gut:max(32px,calc((100% - 1240px)/2))}
 [data-vd-trial] .wrap{max-width:none;padding-inline:0}
-[data-vd-trial] :is(section,footer){margin:0;border:0;padding:0 var(--gut)}
-[data-vd-trial] :is(section,footer) :is(ol,ul){margin:0;padding:0;list-style:none}
+[data-vd-trial] section{margin:0;border:0;padding:0 var(--gut)}
+[data-vd-trial] section :is(ol,ul){margin:0;padding:0;list-style:none}
 [data-vd-trial] :is(h1,h2){font-weight:800}
 [data-vd-trial] h1 span{display:inline-block}
 [data-vd-trial] h2{margin:0;scroll-margin-top:24px}
@@ -141,14 +141,6 @@
 [data-vd-trial] .card{display:flex;flex-wrap:wrap;justify-content:space-between;align-content:start;align-items:baseline;gap:0 14px}
 [data-vd-trial] .card .fmt{font:inherit;font-size:1rem;color:var(--vd-m)}
 [data-vd-trial] .card p{flex-basis:100%;margin-top:5px}
-
-[data-vd-trial] footer nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 32px;margin:0;font-size:1rem}
-[data-vd-trial] footer nav p{margin-bottom:6px;font-weight:700;font-size:1.06rem;color:var(--vd-i)}
-[data-vd-trial] footer nav a{display:inline-block;padding:6px 0;text-decoration:none;color:var(--vd-t)}
-[data-vd-trial] footer a:hover{text-decoration:underline;color:var(--vd-i)}
-[data-vd-trial] footer .line{max-width:none;margin-top:34px;padding-top:20px;border-top:1px solid var(--vd-l);font-size:.95rem}
-[data-vd-trial] footer .line a{color:inherit}
-@media (max-width:760px){[data-vd-trial] footer nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* The chat button until the chat has been asked for: the package's button in
    every respect but the 440 KB behind it. On a phone it lay across the end of
@@ -259,6 +251,7 @@
 [data-vd-theme="markedup"] .gets-drawn svg{border:2px solid var(--vd-i);border-radius:var(--vd-r-card)}
 [data-vd-theme="markedup"] .gets-drawn .note{margin-top:10px}
 [data-vd-theme="markedup"] .gets-foot p{margin-bottom:16px;font-size:1.04rem;line-height:1.46}
+[data-vd-trial] .gets-foot .film{margin:14px 0 0}
 
 /* Three steps, with the one numeral on this page that earns its size. */
 [data-vd-theme="markedup"] :is(#how,#cost,#open){background:var(--vd-b)}
@@ -293,8 +286,8 @@
 [data-vd-theme="markedup"] .cost-row span:last-child{padding:.04em .3em .06em;font-size:1.5rem;line-height:1.2;font-weight:800;letter-spacing:-.015em}
 [data-vd-theme="markedup"] .prices .note{margin-top:16px}
 
-/* The dark half again, right across: where the recording goes, and the footer. */
-[data-vd-theme="markedup"] :is(#privacy,footer){background:var(--vd-k);color:var(--vd-ki);
+/* The dark half again, right across: where the recording goes. */
+[data-vd-theme="markedup"] #privacy{background:var(--vd-k);color:var(--vd-ki);
   --vd-i:var(--vd-ki);--vd-t:var(--vd-km);--vd-m:var(--vd-km);--vd-at:var(--vd-ki);--vd-l:color-mix(in srgb,var(--vd-ki) 18%,transparent);
   --vd-a:var(--vd-ki);--vd-ai:var(--vd-k);--vd-c:var(--vd-k);--vd-L:var(--vd-km)}
 [data-vd-theme="markedup"] #privacy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 72px}
@@ -323,7 +316,6 @@
 [data-vd-theme="markedup"] #open h2{grid-area:1/1/3/2}
 [data-vd-theme="markedup"] #open .lede{grid-area:1/2}
 [data-vd-theme="markedup"] #open .btns{grid-area:2/2;margin-top:20px}
-[data-vd-theme="markedup"] footer{padding-block:60px 72px}
 
 @media (max-width:1000px){
   [data-vd-theme="markedup"] .hero{grid-template-columns:var(--gut) minmax(0,1fr) var(--gut);grid-template-rows:none}
@@ -554,7 +546,6 @@
 [data-vd-theme="copies"] #open h2{grid-area:1/1/3/2}
 [data-vd-theme="copies"] #open .lede{grid-area:1/2;color:var(--vd-i)}
 [data-vd-theme="copies"] #open .btns{grid-area:2/2;margin-top:18px}
-[data-vd-theme="copies"] footer{padding-block:36px 64px;border-top:1px solid var(--vd-l)}
 
 /* The chat button is the accent, and here the accent is the desk. */
 [data-vd-theme="copies"] :is(.vd-chat,.chat-window-toggle){--chat--toggle--color:var(--vd-i);--vd-ai:var(--vd-i);
@@ -708,6 +699,7 @@
 [data-vd-theme="reply"] .gets-drawn .note{padding:6px 6px 0}
 [data-vd-theme="reply"] .gets-foot{grid-area:5/1;align-self:end}
 [data-vd-theme="reply"] .gets-foot p{max-width:40ch;margin-bottom:16px;font-size:1.12rem}
+[data-vd-theme="reply"] .gets-foot a:not(.btn){color:inherit}
 
 /* Three short exchanges, with a line across the thread before each, the way
    messaging apps mark a new day. */
@@ -764,8 +756,6 @@
 [data-vd-theme="reply"] #open h2{grid-area:1/1/3/2}
 [data-vd-theme="reply"] #open .lede{grid-area:1/2}
 [data-vd-theme="reply"] #open .btns{grid-area:2/2;margin-top:20px}
-[data-vd-theme="reply"] footer{padding-block:36px 64px;border-top:2px solid var(--vd-l)}
-[data-vd-theme="reply"] footer nav{font-size:1.06rem}
 
 @media (min-width:1001px) and (max-width:1279px){[data-vd-theme="reply"] .hero{column-gap:36px;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}}
 @media (max-width:1000px){

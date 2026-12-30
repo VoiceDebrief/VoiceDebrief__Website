@@ -43,7 +43,10 @@
   .page-head{background:linear-gradient(180deg,var(--navy),var(--navy-2));color:var(--vd-ki);padding:40px 0}
   .page-head h1{font-size:1.8rem}
   .page-head p{color:var(--vd-km);margin-top:8px;max-width:600px}
+  .page-head p+p{margin-top:10px;font-size:.92rem}
   main{padding:44px 0 60px}
+  /* The months are only folded, and only named, in the three designs on trial. */
+  .month>summary{display:none}
   article{border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px;margin-bottom:22px;background:var(--vd-c)}
   article h2{font-size:1.15rem;margin-bottom:2px}
   .meta{font-size:.8rem;color:var(--muted);margin-bottom:12px}
@@ -64,36 +67,73 @@
   article pre{background:var(--mist);border-radius:8px;padding:10px 12px;overflow-x:auto;font-size:.85rem;margin-bottom:10px}
 </style>
 <script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.15/wa-site-nav.js"></script>
+<link rel="stylesheet" href="/page-designs.css">
+<script type="module" src="/components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js"></script>
 </head>
 <body>
 <wa-site-nav></wa-site-nav>
 
-<div class="page-head">
+<div class="page-head" data-own>
   <div class="wrap">
     <h1>Updates</h1>
     <p>The dated, truthful record of what shipped and what was decided — written as it
        happens, by the team's Journalist. Everything here is verifiable in the
        <a style="color:#8ff0b6" href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription">open repository</a> — each version links to its full diff against the previous one.</p>
-    <p style="margin-top:10px;font-size:.92rem">🎙 Would rather listen? Any update here can be read
+    <p>🎙 Would rather listen? Any update here can be read
        aloud by a synthetic voice with <a style="color:#8ff0b6" href="/tools/text-to-speech/">the
        text-to-speech tool</a> — pick a post, pick a voice, download the audio.</p>
   </div>
 </div>
+<template>
+<div class="page-head" data-group="built">
+  <div class="wrap">
+    <h1><span>Updates</span></h1>
+    <p>What changed in VoiceDebrief and when, newest first. Our Journalist writes them, and it is
+      an AI agent. Each version links to its changes in the
+      <a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription">public
+      code</a>, so you can check them.</p>
+    <p>You can follow them in a <a href="feed.xml">news reader</a>, or have one read aloud by
+      <a href="/tools/text-to-speech/">text to speech</a>.</p>
+  </div>
+</div>
+</template><vd-words hidden></vd-words>
 
 <main>
   <div class="wrap">
 
 <!--POSTS-->
 
+<script>
+/* The three designs on trial show the latest ten, and fold the older months. The
+   month that holds the address you came for stays open. */
+(function () {
+  var root = document.documentElement, months = Array.from(document.querySelectorAll('.month'))
+  function wanted() {
+    try { return document.getElementById(decodeURIComponent(location.hash.slice(1))) } catch (e) { return null }
+  }
+  function fold() {
+    var post = wanted()
+    months.forEach(function (m) { m.open = !root.hasAttribute('data-vd-trial') || m.contains(post) })
+  }
+  fold()
+  window.addEventListener('vd:theme-changed', fold)
+  window.addEventListener('hashchange', function () {
+    var post = wanted(), month = post && post.closest('.month')
+    if (month && !month.open) { month.open = true; post.scrollIntoView() }
+  })
+})()
+</script>
+
   </div>
 </main>
 
-<footer>
+<footer data-own>
   <div class="wrap">© 2026 SGraph / The Cyber Boardroom — CC BY 4.0 ·
     <a href="../">Home</a> · <a href="../library/">Library</a> ·
     <a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription">GitHub</a> ·
     <a href="../versions/"><span id="site-version">dev</span></a></div>
 </footer>
+<template><vd-footer></vd-footer></template><vd-words hidden></vd-words>
 <script>fetch('/version.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'dev').then(v=>{document.getElementById('site-version').textContent=v.trim()}).catch(()=>{})</script>
 </body>
 </html>

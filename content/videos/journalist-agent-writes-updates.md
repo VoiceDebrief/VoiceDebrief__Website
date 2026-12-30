@@ -6,6 +6,8 @@ duration: 1:03
 youtube_id: A4Y1a0g9Tp4
 status: published
 tags: agents, updates
+title_now: How an AI agent writes our updates
+cover: updates.webp
 ---
 
 The service using its own technology on itself: the team's journalist agent runs

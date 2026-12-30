@@ -1,0 +1,127 @@
+/* app-designs.css — the workbench in the three designs on trial (issue 052).
+
+   Signal is untouched: every rule needs data-vd-trial, or one of the three names,
+   on <html>. The heading, the buttons and the text come from page-designs.css,
+   like those of any other page. What is here is the workbench's own: the box a
+   recording goes into, the results under it, and the three tabs.
+
+   The parts are the ones Signal uses, reading the same --wa-* names, so each of
+   them follows the design by itself. Where one of them lies on something else than
+   it was drawn for (white letters, for a navy band) it is given that surface's ink
+   here. No colour is written in this file, and no words. */
+
+[data-vd-trial]{--edge:max(48px,var(--gut))}          /* clear of the tabs, on the right */
+[data-vd-trial] .drop-in{padding:0;color:inherit;background:none}
+[data-vd-trial] .drop-in>.wrap{max-width:none;padding:0}
+
+/* ── the box ─────────────────────────────────────────────────────────────── */
+
+[data-vd-trial] .bench{position:relative;display:grid;grid-template:auto auto 1fr/minmax(0,1.3fr) minmax(0,1fr);gap:0 32px;margin:0 var(--edge) 0 var(--gut);padding:28px;color:var(--vd-t);background:var(--vd-c);border-radius:var(--vd-r-panel)}
+[data-vd-trial] .bench>*{grid-column:1}
+[data-vd-trial] .bench>.goes{grid-area:1/2/span 3/3;padding:22px 26px 24px;background:var(--vd-b);border-radius:var(--vd-r-card)}
+[data-vd-trial] .goes h2{margin:0 0 10px;font-size:1.25rem;line-height:1.2;font-weight:800;color:var(--vd-i)}
+[data-vd-trial] .goes p{font-size:1.0625rem;line-height:1.5;text-wrap:pretty}
+[data-vd-trial] wa-drop-zone{display:block;--wa-fg:var(--vd-i);--wa-muted-on-dark:var(--vd-t);--wa-line:var(--vd-L);--wa-on-dark-04:transparent;--wa-green:var(--vd-i);--wa-tint-green:var(--vd-tn)}
+/* It fetches its own markup, so it is empty for a moment, and what is under it jumped. */
+[data-vd-trial] body:not(.in-use) wa-drop-zone{min-height:162px}
+@media (max-width:620px){[data-vd-trial] body:not(.in-use) wa-drop-zone{min-height:142px}}
+[data-vd-trial] wa-drop-zone::part(zone){padding:34px 20px;border-radius:var(--vd-r-card)}
+[data-vd-trial] wa-drop-zone::part(zone):focus-visible{outline:3px solid var(--vd-i);outline-offset:2px}
+[data-vd-trial] .samples{gap:10px;margin-top:20px}
+[data-vd-trial] .samples__label{flex-basis:100%;font-size:1.02rem;color:var(--vd-t)}
+[data-vd-trial] .sample-chip{min-height:44px;padding:8px 16px;font-size:1rem;color:var(--vd-i);background:none;border:1px solid var(--vd-L);border-radius:var(--vd-r-ctl)}
+[data-vd-trial] .sample-chip:hover{color:var(--vd-i);background:var(--vd-tn);border-color:var(--vd-i)}
+[data-vd-trial] .demo-chip{order:-1;color:var(--vd-ai);background:var(--vd-a);border-color:var(--vd-a)}
+[data-vd-trial] .samples__label{order:0}
+[data-vd-trial] .demo-chip:hover{color:var(--vd-c);background:var(--vd-i);border-color:var(--vd-i)}
+[data-vd-trial] .find-note{margin-top:16px;font-size:1.02rem;color:var(--vd-t)}
+[data-vd-trial] .find-note summary{padding:6px 0;color:var(--vd-i)}
+[data-vd-trial] .bench-empty{max-width:var(--line);margin:26px var(--gut) 72px calc(var(--gut) + (100% - 2*var(--gut))*var(--hang));font-size:1.14rem;line-height:1.5;color:var(--vd-t)}
+[data-vd-trial]{--hang:.32}
+
+/* With a recording or a result on the page, that comes first: what is left of the
+   box is one line to drop the next recording on. The statement of where it goes is
+   beside the button that sends it, as it always was. */
+[data-vd-trial] .in-use .drop-in :is(.goes,.samples,.find-note,.bench-empty){display:none}
+[data-vd-trial] .in-use .bench{display:block;padding:14px}
+[data-vd-trial] .in-use wa-drop-zone::part(zone){display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:2px 14px;padding:13px 18px}
+[data-vd-trial] .in-use wa-drop-zone::part(formats){margin:0}
+
+/* ── what came back ──────────────────────────────────────────────────────── */
+
+[data-vd-trial] main.wrap{display:grid;gap:24px;max-width:none;margin:0;padding:28px var(--edge) 72px var(--gut)}
+[data-vd-trial] body:not(.in-use) main.wrap:not(:has(>section:not([hidden]))){padding-block:0}
+@media (min-width:1200px){[data-vd-trial] main.wrap>section{margin-left:calc(100%*var(--hang))}}
+[data-vd-trial] :is(.file-card,.options,.wa-info-card,.error-card){border-color:var(--vd-L);border-radius:var(--vd-r-card)}
+[data-vd-trial] .options{gap:12px;padding:22px 24px 24px}
+[data-vd-trial] .file-card{padding:10px 10px 10px 18px}
+[data-vd-trial] .file-remove.file-remove{min-width:44px;min-height:44px;padding:0;color:var(--vd-i)}
+[data-vd-trial] .options .infog{position:relative;margin:0;padding:3px 0 3px 30px;font-size:1.0625rem;font-weight:400;color:var(--vd-t)}
+[data-vd-trial] .infog input{position:absolute;left:0;top:6px;width:20px;height:20px;margin:0;accent-color:var(--vd-a)}
+[data-vd-trial] :is(.translate-why,.max-cost,.edit-note,.model-caveat,.routing,.handoff-note,.wa-info-card__note,.error-body){font-size:1.02rem}
+[data-vd-trial] .translate-why{margin:-6px 0 2px 30px}
+[data-vd-trial] :is(.routing,.handoff-note){border-color:var(--vd-L);border-left-color:var(--vd-i);border-radius:var(--vd-r-ctl)}
+[data-vd-trial] .handoff-note{margin:0;padding:12px 18px;color:var(--vd-t);background:var(--vd-c)}
+[data-vd-trial] main .handoff-note button{min-height:0;padding:2px 0;font-size:1em;font-weight:600;color:var(--vd-i)}
+[data-vd-trial] main :is(.go,.again){justify-self:start;border-radius:var(--vd-r-ctl)}
+[data-vd-trial] main .go:hover{color:var(--vd-c);background:var(--vd-i)}
+[data-vd-trial] main .again{color:var(--vd-i);border:2px solid var(--vd-i)}
+[data-vd-trial] .model-caveat{margin:0;color:var(--vd-ws)}
+[data-vd-trial] .edit-note{margin:-14px 0 0;padding:0;color:var(--vd-t)}
+[data-vd-trial] main .edit-note a{color:var(--vd-i)}
+[data-vd-trial] .results-foot{--wa-ink:var(--vd-i);--wa-muted:var(--vd-t);--wa-fg:transparent}
+[data-vd-trial] .wa-info-card__head{gap:8px 14px;flex-wrap:wrap}
+[data-vd-trial] main .wa-info-card__head :is(button,select){min-height:44px;padding:6px 14px;font-size:1rem;background-color:var(--vd-c)}
+
+/* ── the three tabs ──────────────────────────────────────────────────────── */
+
+/* On the right, as in Signal, but an open pane keeps clear of them: they stood on
+   the ends of its lines. A closed pane casts no shadow on the page. */
+[data-vd-trial] :is(wa-flow-panel,wa-chat-panel,wa-debug-panel)::part(tab){font-size:.95rem;letter-spacing:0}
+[data-vd-trial] :is(wa-flow-panel,wa-chat-panel,wa-debug-panel)::part(pane){box-shadow:none}
+[data-vd-trial] :is(wa-flow-panel,wa-chat-panel,wa-debug-panel)::part(open){box-shadow:-8px 0 30px var(--vd-sh)}
+@media (min-width:761px){[data-vd-trial] :is(wa-flow-panel,wa-chat-panel,wa-debug-panel)::part(body){padding-right:36px}}
+
+/* On a phone they are along the bottom, where a thumb is, and cover nothing: the
+   page ends above them and so does an open pane. */
+@media (max-width:760px){
+  [data-vd-trial]{--edge:var(--gut)}
+  [data-vd-trial] body{padding-bottom:56px}
+  [data-vd-trial] :is(wa-flow-panel,wa-chat-panel,wa-debug-panel)::part(tab){top:auto;bottom:0;right:auto;left:0;width:33.34%;height:56px;padding:0 8px;transform:none;writing-mode:horizontal-tb;font-size:1.02rem;font-weight:700;color:var(--vd-i);background:var(--vd-c);border:0;border-top:2px solid var(--vd-i);border-radius:0}
+  [data-vd-trial] wa-chat-panel::part(tab){left:33.33%;box-shadow:inset 1px 0 var(--vd-l),inset -1px 0 var(--vd-l)}
+  [data-vd-trial] wa-debug-panel::part(tab){left:66.66%}
+  [data-vd-trial] :is(wa-flow-panel,wa-chat-panel,wa-debug-panel)::part(pane){bottom:56px;width:100%!important;max-width:none;border-left:0}
+}
+@media (max-width:1000px){
+  [data-vd-trial]{--hang:0}
+  [data-vd-trial] .bench{display:flex;flex-direction:column;gap:18px}
+  [data-vd-trial] .bench>:is(.samples,.find-note){margin:0}
+}
+@media (max-width:620px){
+  [data-vd-trial] .bench{padding:16px;gap:16px}
+  [data-vd-trial] .goes.goes{padding:16px 18px 18px}
+  [data-vd-trial] wa-drop-zone::part(zone){padding:24px 16px}
+  [data-vd-trial] .in-use .bench{padding:10px}
+  [data-vd-trial] .in-use wa-drop-zone::part(formats){display:none}
+  [data-vd-trial] .options{padding:18px}
+  [data-vd-trial] .bench-empty{margin-block:22px 44px;font-size:1.0625rem}
+}
+
+
+/* ── each design's material ──────────────────────────────────────────────── */
+
+[data-vd-theme="markedup"] .bench{border:3px solid var(--vd-i)}
+[data-vd-theme="markedup"] .in-use .bench{border-width:2px}
+[data-vd-theme="markedup"] :is(.file-card,.options){border-width:2px;border-color:var(--vd-i)}
+
+/* The pad: the box is a sheet, and so is everything that comes back. */
+[data-vd-theme="copies"] .bench{padding-top:50px;box-shadow:0 2px 0 var(--vd-sh),0 16px 26px -14px var(--vd-sh)}
+[data-vd-theme="copies"] .bench::before{content:"";position:absolute;inset:11px 16px auto;height:10px;
+  background:radial-gradient(circle at 5px 5px,var(--vd-desk) 0 4px,transparent 4.5px) 0 0/22px 10px space no-repeat}
+[data-vd-theme="copies"] .in-use .bench.bench{padding-top:34px}
+[data-vd-theme="copies"] main.wrap :is(.file-card,.options,.wa-info-card,wa-result-card,wa-facts-card,wa-key-panel){box-shadow:0 14px 24px -14px var(--vd-sh)}
+
+/* The thread: what you put in is on the left, and the answer comes back from it. */
+[data-vd-theme="reply"] .bench{border-radius:var(--vd-r-panel) var(--vd-r-panel) var(--vd-r-panel) 6px}
+[data-vd-theme="reply"] :is(.goes,.wa-info-card,.options){border-radius:var(--vd-r-card)}
+[data-vd-theme="reply"] .in-use wa-drop-zone::part(zone){border-radius:18px}

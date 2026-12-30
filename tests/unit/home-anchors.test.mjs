@@ -21,10 +21,10 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
-import { versions } from './page-versions.mjs'
+import { versions, sharedFooter, TRIAL } from './page-versions.mjs'
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const read = (p) => readFileSync(path.join(repo, p), 'utf8')
@@ -37,9 +37,26 @@ test('the home page keeps every address it has published, once, in every design'
         assert.deepEqual(all.filter((id, i) => all.indexOf(id) !== i), [], `${design}: an address is on two things`)
         // /#how and /#privacy are in links and search results older than any of
         // these designs; the rest are in the menu.
-        for (const id of ['how', 'privacy', 'sources', 'workbench', 'cost', 'open', 'support-chat', 'site-version'])
+        for (const id of ['how', 'privacy', 'sources', 'workbench', 'cost', 'open', 'support-chat'])
             assert.ok(all.includes(id), `${design}: /#${id} leads nowhere`)
+        // Which version this is: printed by the page's own footer, or by the shared one.
+        assert.equal(all.includes('site-version'), design === 'signal', design)
+        assert.equal((html.match(/<vd-footer>/g) || []).length, design === 'signal' ? 0 : 1, design)
     }
+})
+
+const footer = sharedFooter(read('website/components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js'))
+
+test('the footer the three designs share leads somewhere, and to each place once', () => {
+    const at = footer.links.map(l => l[0])
+    assert.equal(at.length, 16)
+    assert.equal(new Set(at).size, at.length, 'two links go to the same place')
+    const home = versions(read('website/index.html'))
+    for (const href of at.filter(h => h.startsWith('/#'))) for (const design of TRIAL)
+        assert.ok(idsOf(home[design]).has(href.slice(2)), `${design}: ${href} would scroll nowhere`)
+    const built = generatedPages()
+    for (const href of at.filter(h => /^\/[^#]/.test(h)))
+        assert.ok(built.has(href) || existsSync(path.join(repo, 'website', href, 'index.html')), `${href} is not a page`)
 })
 
 test('every hash the nav names exists on the page it points at', () => {

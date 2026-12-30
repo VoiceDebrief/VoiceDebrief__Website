@@ -56,5 +56,10 @@
   "carried": "Este é o resultado que você gerou na página inicial.",
   "carriedAgain": "Repetir com outras opções",
   "routingHonest": "O seu áudio e a transcrição dele são enviados para a OpenRouter, que os encaminha para um provedor de modelos. Não sabemos qual provedor cuida da sua gravação e não temos nenhum controle sobre o que fazem com ela. Não use isto para nada que você não entregaria a terceiros.",
-  "modelCaveat": "Escrito por um modelo, não por um estenógrafo. Pode ouvir errado e pode acrescentar palavras que ninguém disse. Confira no áudio tudo o que for importante."
+  "modelCaveat": "Escrito por um modelo, não por um estenógrafo. Pode ouvir errado e pode acrescentar palavras que ninguém disse. Confira no áudio tudo o que for importante.",
+  "benchHeading": "Workbench",
+  "benchLead": "A mesma ferramenta, com tudo à mostra. Faça perguntas à gravação, altere o texto, redesenhe o infográfico e veja cada etapa e quanto custou.",
+  "benchGoes": "Para onde vai a sua gravação",
+  "benchEmpty": "Ainda não há nenhum resultado. Adicione uma gravação acima ou termine uma na página principal e abra-a aqui.",
+  "summaryMissing": "Não há resumo: essa etapa não terminou. A transcrição está completa, então você pode repetir ou pedir um resumo no chat."
 }

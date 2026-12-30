@@ -54,15 +54,19 @@
   footer a{color:var(--vd-km)}
   @media(max-width:640px){.version{grid-template-columns:1fr}
     .v-rail::after{display:none}}
+  /* The list comes from a file. Until it is here, the footer waits below the screen. */
+  [data-vd-trial] main{min-height:100vh}
 </style>
 <script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.15/wa-site-nav.js"></script>
+<link rel="stylesheet" href="/page-designs.css">
+<script type="module" src="/components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js"></script>
 </head>
 <body>
 <wa-site-nav></wa-site-nav>
 
-<div class="page-head">
+<div class="page-head" data-group="built">
   <div class="wrap">
-    <h1>Every version, every change</h1>
+    <h1><span>Every version, every change</span></h1>
     <p>CI tags each release automatically; this page records what each tag changed,
        with a link to its complete diff. The <a style="color:#8ff0b6" href="../updates/">Updates page</a>
        tells the story — this is the ledger.</p>
@@ -79,11 +83,12 @@
   </div>
 </main>
 
-<footer>
+<footer data-own>
   <div class="wrap">© 2026 SGraph / The Cyber Boardroom — CC BY 4.0 ·
     <a href="../">Home</a> · <a href="../library/">Library</a> · <a href="../updates/">Updates</a> ·
     <a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription">GitHub</a></div>
 </footer>
+<template><vd-footer></vd-footer></template><vd-words hidden></vd-words>
 
 <script>
 const REPO = 'https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription'

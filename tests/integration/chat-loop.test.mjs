@@ -44,7 +44,7 @@ const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50"><rect 
 const jsonReply = (content, id) => JSON.stringify({ id,
     choices: [{ message: { role: 'assistant', content }, finish_reason: 'stop' }],
     usage: { prompt_tokens: 40, completion_tokens: 20, cost: 0.0005 } })
-let n = 0
+let n = 0, noSummary = false
 await page.route('https://openrouter.ai/**', async route => {
     const req = route.request()
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization,content-type,http-referer,x-title', 'access-control-allow-methods': 'GET,POST,OPTIONS' }
@@ -64,7 +64,10 @@ await page.route('https://openrouter.ai/**', async route => {
     }
     let content
     if (all.includes('Transcribe the following audio')) content = 'This is me recording a voice memo that we can use in our tests.'
-    else if (all.includes('answering questions about the following audio')) content = '## Key points\n- a voice memo for tests'
+    else if (all.includes('answering questions about the following audio')) {
+        if (noSummary) return route.fulfill({ status: 402, headers: { ...cors, 'content-type': 'application/json' }, body: '{"error":{"code":402,"message":"spending limit"}}' })
+        content = '## Key points\n- a voice memo for tests'
+    }
     else if (lastMsg.includes('TOOL RESULT')) content = 'Done — the drawn SVG infographic is now on the page.'
     else if (/generate the infographic/i.test(lastMsg)) content = 'On it.\n```tool\n{"action":"redraw_infographic","params":{"model":"google/gemini-3.5-flash"}}\n```'
     else if (/translate the summary/i.test(lastMsg)) content = '```tool\n{"action":"update_summary","params":{"text":"## Puntos clave\\n- una nota de voz para pruebas"}}\n```'
@@ -137,6 +140,22 @@ try {
     })
     check('panel renders thread, tool rows, models, context rows', ui.msgs >= 8 && ui.tools === 2 && ui.models >= 3 && ui.ctx === 5, JSON.stringify(ui))
     check('suggestion chips hidden once the conversation has started (issue 035)', ui.suggHidden === true)
+    /* A run whose summary failed used to end without a word about it: a transcript,
+       and a space where the debrief should be (issue 052). */
+    const missing = () => page.locator('#summary-missing').isVisible()
+    const run = () => page.evaluate(async () => {
+        const r = await fetch('samples/whatsapp-voice-note-2.opus')
+        await window.__tool.runPass({ file: new File([await r.arrayBuffer()], 'note.opus', { type: 'audio/opus' }), infographic: false }).catch(() => {})
+        const got = await window.__tool.getResults()
+        return [!!got.transcript, !!got.summary].join()
+    })
+    const whole = await missing()
+    noSummary = true
+    const part = [await run(), await missing()].join()
+    noSummary = false
+    const again = [await run(), await missing()].join()
+    check('a run that made no summary says so, and only then', !whole && part === 'true,false,true' && again === 'true,true,false',
+        JSON.stringify([whole, part, again]))
     check('no page errors', errs.length === 0, errs.slice(0, 4).join(' | '))
 } catch (e) {
     check('test run completed', false, e.message)

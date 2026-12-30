@@ -2,9 +2,43 @@
 <html lang="en-gb">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page not found — VoiceDebrief</title>
+<!-- Every address here starts with a slash: this page is shown at whatever address
+     was not found, so nothing relative to it would resolve. -->
 <link rel="stylesheet" href="/vd-tokens.css">
 <script src="/vd-theme.js"></script>
-<style>body{font-family:system-ui,sans-serif;background:var(--vd-k);color:var(--vd-ki);display:grid;place-items:center;min-height:100vh;margin:0;text-align:center}a{color:var(--vd-a)}
-:is([data-vd-theme="markedup"],[data-vd-theme="copies"],[data-vd-theme="reply"]) a{color:var(--vd-ki)}</style></head>
-<body><div><h1>404 — that page doesn't exist</h1><p><a href="/">Back to VoiceDebrief</a></p></div></body>
+<style>
+/* Signal: one line and the way back. */
+:root:not([data-vd-trial]) body{font-family:system-ui,sans-serif;background:var(--vd-k);color:var(--vd-ki);display:grid;place-items:center;min-height:100vh;margin:0;text-align:center}
+:root:not([data-vd-trial]) a{color:var(--vd-a)}
+:root:not([data-vd-trial]) wa-site-nav{display:none}
+/* The three designs on trial take the rest from page-designs.css. */
+[data-vd-trial] body{margin:0}
+[data-vd-trial] :is(h1,h2,p,ul){margin:0}
+[data-vd-trial] .ways{max-width:var(--line);margin-left:var(--col);padding:0;list-style:none}
+[data-vd-trial] .ways li{margin-bottom:26px}
+[data-vd-trial] .ways li:last-child{margin-bottom:0}
+[data-vd-trial] .ways a{font-size:1.4rem;line-height:1.2;font-weight:800}
+[data-vd-trial] .ways p{margin-top:4px}
+[data-vd-theme="reply"] .ways li{padding:20px 28px 22px;background:var(--said);border-radius:var(--in);margin-bottom:10px}
+</style>
+<link rel="stylesheet" href="/page-designs.css">
+<script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.15/wa-site-nav.js"></script>
+<script type="module" src="/components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js"></script>
+</head>
+<body><div data-own><h1>404 — that page doesn't exist</h1><p><a href="/">Back to VoiceDebrief</a></p></div>
+<template>
+<wa-site-nav></wa-site-nav>
+<div class="page-head" data-group="product"><div class="wrap">
+  <h1><span>This page doesn’t exist</span></h1>
+  <p>The address may have a typo, or the page may have moved. These are the three places most people want.</p>
+</div></div>
+<main id="content"><div class="wrap">
+  <ul class="ways">
+    <li><a href="/#add">Add a recording</a><p>Choose a voice note or an audio file and get the debrief, on the main page.</p></li>
+    <li><a href="/openrouter-key/">Get an OpenRouter key</a><p>Five steps, including how to limit what the key can spend.</p></li>
+    <li><a href="/app/">Open the workbench</a><p>The same tool, opened up: questions, edits, and the cost of every step.</p></li>
+  </ul>
+</div></main>
+<vd-footer></vd-footer>
+</template><vd-words hidden></vd-words></body>
 </html>

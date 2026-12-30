@@ -7,6 +7,8 @@ version: v0.1.14
 youtube_id: zOyy2U9sOsA
 status: published
 tags: mvp, launch
+title_now: The first version that worked
+cover: first.webp
 ---
 
 The first look at the working product: one click doing what used to take three or four

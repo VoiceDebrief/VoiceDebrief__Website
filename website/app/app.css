@@ -6,10 +6,10 @@
 body{font-family:var(--wa-font);
      color:var(--wa-ink);background:var(--wa-mist);line-height:1.6}
 .wrap{max-width:860px;margin:0 auto;padding:0 20px}
-.hero{background:linear-gradient(180deg,var(--wa-navy),var(--wa-navy-2));color:var(--wa-fg);padding:40px 0 44px}
-.hero h1{font-size:clamp(1.4rem,3.4vw,2rem)}
-.hero .lead{color:var(--wa-muted-on-dark);margin:8px 0 22px;font-size:.98rem}
-.hero .lead a{color:var(--wa-green-soft)}
+.drop-in{background:linear-gradient(180deg,var(--wa-navy),var(--wa-navy-2));color:var(--wa-fg);padding:40px 0 44px}
+.drop-in h1{font-size:clamp(1.4rem,3.4vw,2rem)}
+.drop-in .lead{color:var(--wa-muted-on-dark);margin:8px 0 22px;font-size:.98rem}
+.drop-in .lead a{color:var(--wa-green-soft)}
 .samples{margin-top:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .samples__label{font-size:.82rem;color:var(--wa-muted-on-dark)}
 .sample-chip{font:inherit;font-size:.82rem;font-weight:600;padding:5px 13px;border:1px solid var(--wa-on-dark-28);

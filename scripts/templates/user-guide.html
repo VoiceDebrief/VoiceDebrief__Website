@@ -50,11 +50,13 @@
   footer{background:var(--navy);color:var(--vd-km);padding:30px 0;font-size:.85rem}
   footer a{color:var(--vd-km)}
 </style>
+<link rel="stylesheet" href="/page-designs.css">
+<script type="module" src="/components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js"></script>
 </head>
 <body>
 <wa-site-nav></wa-site-nav>
 
-<div class="page-head">
+<div class="page-head" data-own>
   <div class="wrap">
     <h1>Using the tool, step by step</h1>
     <p>Every screenshot below was taken by a test that was, at that moment, proving the
@@ -63,7 +65,7 @@
   </div>
 </div>
 
-<main>
+<main data-own>
   <div class="wrap">
     <p class="guide-note">These images come from the QA-to-docs journeys
       (<code>tests/qa-to-docs/</code>), captured on CI against a scripted model so that
@@ -77,13 +79,33 @@
 
   </div>
 </main>
+<template>
+<div class="page-head" data-group="help">
+  <div class="wrap">
+    <h1><span>How to use VoiceDebrief</span></h1>
+    <p>Four steps on the main page, then what you can do with the result in the workbench.</p>
+  </div>
+</div>
 
-<footer>
+<main>
+  <div class="wrap">
+<!--GUIDE-TRIAL-->
+
+    <p class="guide-note"><b>About the pictures.</b> Our tests take them while they check that each
+      step works, so when the tool changes, so do they. The recording and the answers in them are
+      made up. Read <a href="/engineering/testing/">how the tests work</a>, or see
+      <a href="baseline-changes.md">every time a picture changed</a>.</p>
+  </div>
+</main>
+</template><vd-words hidden></vd-words>
+
+<footer data-own>
   <div class="wrap">© 2026 SGraph / The Cyber Boardroom — CC BY 4.0 ·
     <a href="../">Home</a> · <a href="../library/">Library</a> ·
     <a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription">GitHub</a> ·
     <a href="../versions/"><span id="site-version">dev</span></a></div>
 </footer>
+<template><vd-footer></vd-footer></template><vd-words hidden></vd-words>
 <script>fetch('/version.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'dev').then(v=>{document.getElementById('site-version').textContent=v.trim()}).catch(()=>{})</script>
 </body>
 </html>

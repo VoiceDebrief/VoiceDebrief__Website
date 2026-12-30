@@ -15,17 +15,20 @@ matrix against real fixture bytes), `config` (GBP formatting, `?origin=` overrid
 `debug-store` (exchange capture, pending→done folding, prompt overrides, the
 transport-level transcription-prompt override). Node 20+ (File/Blob globals).
 
-While the design trial runs, the home page holds two sets of words in one file:
-today's, and the three designs' in `<template>`s. A test that reads that page asks
-`unit/page-versions.mjs` for it as each design shows it. `designs` checks what the
-three say against the workflow, the tool and the scripted demo; `home-anchors` that
-every published address is there in each.
+While the design trial runs, a page holds two sets of words in one file: today's,
+and the three designs' in `<template>`s. A test that reads a page asks
+`unit/page-versions.mjs` for it as each design shows it, and for the footer the
+three share. `designs` checks what the three say against the workflow, the tool and
+the scripted demo, and that no rule of theirs can reach Signal; `home-anchors` that
+every published address is there in each; `user-guide` that each design shows one
+whole guide, with its own pictures.
 
 ## Integration (`integration/app-boot.test.mjs`) — `node tests/integration/app-boot.test.mjs`
 Boots the real app headless (Playwright) and exercises everything that works without
 an OpenRouter key: engine import, the full `window.__tool` action contract from the
 manifest, real-fixture ingest, sample chips, the debug pane's three views, prompt
-override round-trip. Env knobs: `TOOLS_ORIGIN` (default dev.tools.sgraph.ai),
+override round-trip, and the workbench used from a keyboard: the drop zone opens
+with Enter and Space, a closed pane is out of the way, Escape closes an open one. Env knobs: `TOOLS_ORIGIN` (default dev.tools.sgraph.ai),
 `MIRROR_DIR` (serve the origin from a local mirror in sandboxed environments),
 `CHROMIUM_PATH`, `SITE_DIR`.
 
@@ -42,9 +45,12 @@ wrong. `integration/scripted-openrouter.mjs` answers, misbehaves on request, and
 keeps a list of everything it was sent. One journey at a time:
 `node tests/integration/home-journeys.test.mjs "copies: stopped"`.
 
-`integration/pages.test.mjs` opens every page it finds, in every design, on a phone:
-it has to fit, raise no error and let a keyboard past the header. With `SITE_DIR` set
-to a full build it covers the pages a build writes as well.
+`integration/pages.test.mjs` opens every page it finds, in every design: it has to
+fit a phone, raise no error and let a keyboard past the header. It reads the contrast
+of every line of text against what is painted behind it. It holds scripts and
+typefaces back for a moment, as a network does, and measures whether anything already
+on screen moves. With `SITE_DIR` set to a full build it covers the pages a build
+writes as well. One page at a time: `node tests/integration/pages.test.mjs /about/`.
 
 ## QA (`qa/live-site-check.mjs`) — `node tests/qa/live-site-check.mjs`
 Plain fetches against the LIVE site (`LIVE_URL` overridable): pages, `version.txt`

@@ -51,6 +51,7 @@
   .tab.tab-active{border-color:var(--vd-a);background:var(--vd-tn);color:var(--vd-at);box-shadow:0 2px 10px var(--vd-sh)}
 
   .input-row{display:flex;gap:10px}
+  #podcast-hint{font-size:.75rem;color:var(--vd-m);margin-top:6px}
   input[type="url"]{flex:1;background:var(--vd-b);border:1.5px solid var(--vd-L);border-radius:var(--vd-r-ctl);
        color:var(--vd-i);font-size:.95rem;padding:11px 15px;outline:none;transition:border-color .2s,box-shadow .2s}
   input[type="url"]:focus{border-color:var(--vd-a);box-shadow:0 0 0 3px var(--vd-tn)}
@@ -159,12 +160,14 @@
     .transcript-actions button{flex:1}
   }
 </style>
+<link rel="stylesheet" href="/page-designs.css">
+<script type="module" src="/components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js"></script>
 </head>
 <body>
 
 <wa-site-nav></wa-site-nav>
 
-<div class="page-head">
+<div class="page-head" data-own>
   <div class="wrap">
     <div class="crumb"><a href="../">tools</a> / podcast &amp; YouTube transcriber</div>
     <h1>Podcast &amp; YouTube transcriber</h1>
@@ -172,25 +175,46 @@
       key points and topics.</p>
   </div>
 </div>
+<template>
+<div class="page-head" data-group="product">
+  <div class="wrap">
+    <div class="crumb"><a href="/tools/">Tools</a> / Podcast and YouTube transcriber</div>
+    <h1><span>Podcast and YouTube transcriber</span></h1>
+    <p>Paste a podcast episode or a YouTube link. You get the transcript back, with a summary, the
+      key points and the topics. It’s free, and you don’t need a key.</p>
+  </div>
+</div>
+</template><vd-words hidden></vd-words>
 
 <main>
   <div class="wrap">
 
     <div class="card">
       <div class="tabs">
-        <button type="button" class="tab tab-active" id="tab-podcast">🎙 Podcast</button>
-        <button type="button" class="tab" id="tab-youtube">▶ YouTube</button>
+        <button type="button" class="tab tab-active" id="tab-podcast" aria-pressed="true">🎙 Podcast</button>
+        <button type="button" class="tab" id="tab-youtube" aria-pressed="false">▶ YouTube</button>
       </div>
       <form id="form">
         <div class="input-row">
-          <input type="url" id="url-input" placeholder="https://feeds.npr.org/500005/podcast.xml" required>
+          <input type="url" id="url-input" aria-label="Link to the episode or the video" aria-describedby="podcast-hint" placeholder="https://feeds.npr.org/500005/podcast.xml" required>
           <button type="submit" id="submit-btn" class="primary">Transcribe</button>
         </div>
-        <p id="podcast-hint" style="font-size:.75rem;color:var(--vd-m);margin-top:6px">
+        <p id="podcast-hint">
           Paste a podcast page, RSS feed, or direct MP3 URL. Apple Podcasts and Spotify links
           are not supported directly.</p>
       </form>
     </div>
+
+    <!-- Only in the three designs: the note this page used to carry was taken off it on purpose
+         (v0.1.27), and the audit asks every tool to say what it sends. One short panel. -->
+    <template>
+    <section class="card alt">
+      <h2>What it sends, and to whom</h2>
+      <p><b>The link you paste</b> goes to an outside transcription service, which fetches the
+        recording and writes it down. This is the only tool here that works that way, so don’t
+        paste a private link.</p>
+    </section>
+    </template><vd-words hidden></vd-words>
 
     <div class="card hidden" id="progress-card">
       <div class="steps" id="steps-row"></div>
@@ -235,12 +259,13 @@
   </div>
 </main>
 
-<footer>
+<footer data-own>
   <div class="wrap">© 2026 SGraph / The Cyber Boardroom — CC BY 4.0 ·
     <a href="/">Home</a> · <a href="../">Tools</a> · <a href="/app/">The app</a> ·
     <a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription">GitHub</a> ·
     <a href="/versions/"><span id="site-version">dev</span></a></div>
 </footer>
+<template><vd-footer></vd-footer></template><vd-words hidden></vd-words>
 
 <script type="module" src="./transcribe-page.js"></script>
 </body>

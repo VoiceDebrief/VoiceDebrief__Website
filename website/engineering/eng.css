@@ -26,7 +26,7 @@ p+p{margin-top:10px}
 section.alt .card{box-shadow:0 1px 3px var(--vd-sh)}
 .card p{font-size:.92rem;color:var(--muted)}
 .card a.more{font-size:.88rem;font-weight:600;color:var(--accent-2);text-decoration:none}
-.tag{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:999px;letter-spacing:.3px}
+.tag{display:inline-block;text-transform:uppercase;font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:999px;letter-spacing:.3px}
 .tag.ok{background:var(--vd-tn);color:var(--accent)}
 .tag.warn{background:var(--vd-wb);color:var(--warn)}
 .tag.bad{background:var(--vd-wb);color:var(--bad)}

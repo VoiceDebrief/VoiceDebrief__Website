@@ -39,7 +39,7 @@
   main{padding:34px 0 60px;display:flex;flex-direction:column;gap:26px}
   /* The page is as wide as the screen, and the developers' table scrolls inside
      it. The other way round, the page grew to 840px on a phone. */
-  main>.wrap{width:100%}
+  main>.wrap{width:100%;display:flex;flex-direction:column;gap:26px}
   .scroll{overflow-x:auto}
   .card{border:1px solid var(--line);border-radius:var(--radius);padding:20px;background:var(--vd-c);min-width:0;overflow-wrap:break-word}
   .card.alt{background:var(--mist)}
@@ -55,6 +55,9 @@
   button:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
   .status{margin-top:12px;font-size:.9rem;color:var(--muted);min-height:1.3em}
   .status.err{color:var(--vd-e)}
+  /* #out is laid out as flex, and that beat its `hidden`: an empty player and a
+     download link with nothing behind it, before anything had been made. */
+  [hidden]{display:none!important}
   #out{margin-top:16px;display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:16px}
   audio{width:100%}
   #dl{font-weight:600;color:var(--accent)}
@@ -78,12 +81,14 @@
   footer a{color:var(--vd-km)}
   a{color:var(--accent)}
 </style>
+<link rel="stylesheet" href="/page-designs.css">
+<script type="module" src="/components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js"></script>
 </head>
 <body>
 
 <wa-site-nav></wa-site-nav>
 
-<div class="page-head">
+<div class="page-head" data-own>
   <div class="wrap">
     <div class="crumb"><a href="../">tools</a> / text to speech</div>
     <h1>Text to speech</h1>
@@ -91,9 +96,19 @@
       Written for the Journalist's news-style voice memos, but it reads whatever you give it.</p>
   </div>
 </div>
+<template>
+<div class="page-head" data-group="product">
+  <div class="wrap">
+    <div class="crumb"><a href="/tools/">Tools</a> / Text to speech</div>
+    <h1><span>Text to speech</span></h1>
+    <p>Paste any text, choose a voice and download it as a spoken .wav file. It runs
+      on your own OpenRouter key.</p>
+  </div>
+</div>
+</template><vd-words hidden></vd-words>
 
 <main>
-  <div class="wrap" style="display:flex;flex-direction:column;gap:26px">
+  <div class="wrap">
 
     <section class="card">
       <label for="text">The text to read</label>
@@ -115,7 +130,7 @@ Paste any text here and a synthetic voice will read it back. When you press the 
       </div>
     </section>
 
-    <section class="card alt">
+    <section class="card alt" data-own>
       <h2>What actually happens</h2>
       <p class="sub">The whole workflow, with nothing hidden: three steps, and one request that costs money.</p>
       <ol class="flow">
@@ -132,8 +147,23 @@ Paste any text here and a synthetic voice will read it back. When you press the 
         There is no backend here to store anything on. A long script needs splitting: one request
         makes about ten minutes of audio at most.</p>
     </section>
+    <template>
+    <section class="card alt">
+      <h2>What it sends, and to whom</h2>
+      <p><b>Nothing, while you type.</b> When you press the button, your text and your key go to
+        OpenRouter. OpenRouter passes the text to the provider of the model
+        <code>google/gemini-3.8-flash-tts</code>, and the sound comes back to this browser.</p>
+      <p>We keep neither the text nor the sound. The key stays in this browser, saved under the
+        same name the rest of VoiceDebrief uses.</p>
+      <h3>What it costs</h3>
+      <p>OpenRouter bills you. A short read costs about a penny, and you see the real cost when it
+        finishes. One request makes about ten minutes of sound at most, so split a longer
+        script.</p>
+      <p><a href="/openrouter-key/" target="_blank" rel="noopener">Get an OpenRouter key<span class="vd-sr"> (opens in a new tab)</span></a></p>
+    </section>
+    </template><vd-words hidden></vd-words>
 
-    <section class="card">
+    <section class="card api-docs">
       <h2>For agents: the JS API</h2>
       <p class="sub">The page publishes <code>window.__tool</code> — the same
         <a href="/app/skills/SKILL__api.md">SgToolApi contract</a> the transcription app uses — so a
@@ -183,12 +213,13 @@ await writeFile('memo.wav', Buffer.from(r.base64, 'base64'))</code></pre>
   </div>
 </main>
 
-<footer>
+<footer data-own>
   <div class="wrap">© 2026 SGraph / The Cyber Boardroom — CC BY 4.0 ·
     <a href="/">Home</a> · <a href="../">Tools</a> · <a href="/app/">The app</a> ·
     <a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription">GitHub</a> ·
     <a href="/versions/"><span id="site-version">dev</span></a></div>
 </footer>
+<template><vd-footer></vd-footer></template><vd-words hidden></vd-words>
 
 <script type="module" src="./tts-page.js"></script>
 

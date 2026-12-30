@@ -49,10 +49,19 @@ looks as it did, with one line more at the end of a run: what it cost.
   They announced themselves as British English, so a screen reader read
   Portuguese aloud with English pronunciation.
 - A tab icon, and a picture when the site's address is shared.
+- In the workbench: the language button can be read (its letters were white on
+  white); the drop zone opens with Enter and Space; it no longer says a key is
+  saved when there is none; the Tab key skips the three side panes while they are
+  closed, and Escape closes one that is open; when a run ends without its summary,
+  the page says so.
+- The updates and the version list no longer show stray asterisks where a bold
+  sentence had a word in italics.
+- Text to speech shows its player once there is something to play.
+- A wide table can be scrolled with the keyboard.
 
-**The three designs on trial.** They now carry the first two parts of the redesign
-plan: the top menu, the tool and what happens to a result; and a home page of
-their own. The other pages are next.
+**The three designs on trial.** They now carry the whole redesign plan: the top
+menu, the tool and what happens to a result; a home page of their own; and every
+other page. In Signal the other pages are what they were.
 
 - Each has its own headline, and an example beside it of one voice note becoming
   a debrief and a picture. Further down, a topic can be picked and followed from
@@ -84,12 +93,33 @@ their own. The other pages are next.
   its price on the button, and one that fails can be tried again.
 - The support chat is fetched when somebody opens it. It says that messages go to
   an outside AI service.
-- Nothing moves while the page loads.
+- Every page has the same kind of heading, the same footer, which lists the whole
+  site, and larger text. A wide table stays in its column on a phone.
+- The workbench follows the design as well. It says where the recording goes next
+  to where you drop it, in all four languages.
+- The user guide begins on the main page, where most people use the tool, and then
+  goes through the workbench. Its pictures are of the design you are reading it in.
+- The key guide opens in a tab of its own, says what a key costs to set up and how
+  to cap it, and leads back to the recording that was waiting for it.
+- The videos have covers of our own and names in today's words. Nothing is asked
+  of YouTube until somebody presses play, covers included.
+- The updates show the latest ten and fold the older months.
+- About and contact, a new page: who makes this, how to reach us, and what each
+  outside service receives. It is in the menu of the three, and in no other.
+- The podcast tool says before the link is sent that it goes to an outside
+  service. Today's page stays without that note, as its owner asked.
+- A page that is not there says what to try instead.
+- Nothing moves while a page loads.
 
 **Internal.** Two new checks before every release: `home-journeys.test.mjs` walks
 the tool from arrival to a saved file in all four designs, with a scripted
 OpenRouter that refuses, fails and dawdles; `pages.test.mjs` opens every page in
-every design on a phone. `wa-site-nav` v0.1.15, `vd-workflow` v0.1.4. A page can
+every design and measures that it fits a phone, that its text stands out from what
+is behind it, and that nothing jumps when its scripts and typefaces arrive late.
+The shared look of the other pages is one sheet, `page-designs.css`, and the footer
+one component, `vd-footer` v0.1.0. `wa-site-nav` v0.1.15, `vd-workflow` v0.1.4,
+`wa-key-panel` and `wa-locale-picker` v0.1.5, `wa-debug-panel` v0.1.4,
+`wa-chat-panel` and `wa-drop-zone` v0.1.3, `wa-flow-panel` v0.1.2. A page can
 hold two sets of words, today's and the three designs' (`<vd-words>` in
 `vd-theme.js`); the prices, the size limit and the quotations in the second are
 checked against the workflow, the tool and the scripted demo.

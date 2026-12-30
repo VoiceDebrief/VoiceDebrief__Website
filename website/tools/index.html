@@ -40,7 +40,7 @@
   .card h3 a:hover{color:var(--accent-2)}
   .card p{font-size:.9rem;color:var(--muted)}
   .card p+p{margin-top:8px}
-  .card .tag{display:inline-block;font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:999px;
+  .card .tag{display:inline-block;text-transform:uppercase;font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:999px;
              background:var(--vd-tn);color:var(--accent-2);margin-bottom:8px;letter-spacing:.3px}
   .card .tag.soon{background:var(--vd-wb);color:var(--vd-wi)}
   .card .api{margin-top:10px;font-size:.76rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -56,11 +56,13 @@
   a{color:var(--accent-2)}
 </style>
 <script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.15/wa-site-nav.js"></script>
+<link rel="stylesheet" href="/page-designs.css">
+<script type="module" src="/components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js"></script>
 </head>
 <body>
 <wa-site-nav></wa-site-nav>
 
-<div class="page-head">
+<div class="page-head" data-own>
   <div class="wrap">
     <h1>Tools</h1>
     <p>Building the transcription app keeps producing small, useful things that are not
@@ -70,12 +72,12 @@
   </div>
 </div>
 
-<main>
+<main data-own>
   <div class="wrap">
 
     <div class="kicker">Available now</div>
     <div class="grid">
-      <div class="card"><span class="tag">VIDEO</span>
+      <div class="card"><span class="tag">Video</span>
         <h3><a href="extract-audio/">🎬 Extract audio from a video</a></h3>
         <p>Drop in an <code>.mp4</code>, <code>.mov</code> or <code>.webm</code> and take the
            soundtrack out as an <code>.m4a</code> — then send it straight to the app to be
@@ -84,7 +86,7 @@
            there is no key, no model and no cost. The first run fetches 32 MB of it, once.</p>
         <p class="api"><a href="extract-audio/skills/SKILL__api.md">JS API</a> ·
            <a href="extract-audio/manifest.json">manifest.json</a></p></div>
-      <div class="card"><span class="tag">AUDIO</span>
+      <div class="card"><span class="tag">Audio</span>
         <h3><a href="text-to-speech/">🎙 Text to speech</a></h3>
         <p>Paste any text, pick one of six voices, and download the spoken <code>.wav</code>.
            Built for reading the Journalist's updates aloud as news-style voice memos, but it
@@ -93,7 +95,7 @@
            generation, not estimated.</p>
         <p class="api"><a href="text-to-speech/skills/SKILL__api.md">JS API</a> ·
            <a href="text-to-speech/manifest.json">manifest.json</a></p></div>
-      <div class="card"><span class="tag">MEDIA</span>
+      <div class="card"><span class="tag">Media</span>
         <h3><a href="transcribe-media/">🎙 Podcast &amp; YouTube transcriber</a></h3>
         <p>Paste a podcast episode or a YouTube link and get the transcript back, plus a
            summary, key points and topics.</p>
@@ -106,14 +108,14 @@
 
     <div class="kicker later">Already elsewhere on this site</div>
     <div class="grid">
-      <div class="card"><span class="tag">AUDIO</span>
+      <div class="card"><span class="tag">Audio</span>
         <h3><a href="/app/">The transcription app</a></h3>
         <p>The product itself: a WhatsApp voice note in, a transcript, an analysis and a
            short brief out. It is the reason everything here exists, and it publishes the
            same kind of JS API these tools do.</p>
         <p class="api"><a href="/app/skills/SKILL__api.md">JS API</a> ·
            <a href="/app/manifest.json">manifest.json</a></p></div>
-      <div class="card"><span class="tag">DESIGN</span>
+      <div class="card"><span class="tag">Design</span>
         <h3><a href="/design/">Design candidates</a></h3>
         <p>Three interface themes and four culture packs, each running the real flow, side
            by side. Not a tool you would use daily — a way to see and argue about what the
@@ -140,13 +142,74 @@
 
   </div>
 </main>
+<template>
+<div class="page-head" data-group="product">
+  <div class="wrap">
+    <h1><span>Tools</span></h1>
+    <p>Three small tools that each do one job. Every one says what it sends, and to whom.</p>
+  </div>
+</div>
 
-<footer>
+<main>
+  <div class="wrap">
+
+    <h2 class="kicker">Available now</h2>
+    <div class="grid">
+      <div class="card">
+        <h3><a href="extract-audio/">Extract the audio from a video</a></h3>
+        <p>Take the sound out of an <code>.mp4</code>, <code>.mov</code> or <code>.webm</code>, then save it or open it in the workbench to be transcribed.</p>
+        <dl class="facts"><dt>Sends</dt><dd>Nothing. The work happens in your browser, which downloads about 32 MB of software the first time.</dd><dt>Costs</dt><dd>Nothing, and you don’t need a key.</dd></dl>
+        <p class="api">For developers: <a href="extract-audio/skills/SKILL__api.md">JavaScript API</a>, <a href="extract-audio/manifest.json">manifest</a></p></div>
+      <div class="card">
+        <h3><a href="text-to-speech/">Text to speech</a></h3>
+        <p>Paste any text, pick one of six voices and download the spoken <code>.wav</code>.</p>
+        <dl class="facts"><dt>Sends</dt><dd>Your text and your key, to OpenRouter. OpenRouter passes the text to the model’s provider.</dd><dt>Costs</dt><dd>About a penny for a short read, on your own OpenRouter key. You see the real cost when it finishes.</dd></dl>
+        <p class="api">For developers: <a href="text-to-speech/skills/SKILL__api.md">JavaScript API</a>, <a href="text-to-speech/manifest.json">manifest</a></p></div>
+      <div class="card">
+        <h3><a href="transcribe-media/">Podcast and YouTube transcriber</a></h3>
+        <p>Paste a podcast episode or a YouTube link and get the transcript, a summary, the key points and the topics.</p>
+        <dl class="facts"><dt>Sends</dt><dd>The link you paste, to an outside transcription service. It fetches the recording and writes it down.</dd><dt>Costs</dt><dd>Nothing, and you don’t need a key.</dd></dl>
+        <p class="api">For developers: <a href="transcribe-media/manifest.json">manifest</a></p></div>
+    </div>
+
+    <h2 class="kicker">Also on this site</h2>
+    <div class="grid">
+      <div class="card">
+        <h3><a href="/app/">The workbench</a></h3>
+        <p>The main tool with everything opened up: ask your recording a question, redraw the
+          infographic, change the instructions, and see every request and its cost.</p>
+        <p class="api">For developers: <a href="/app/skills/SKILL__api.md">JavaScript API</a>, <a href="/app/manifest.json">manifest</a></p></div>
+      <div class="card">
+        <h3><a href="/design/">Design candidates</a></h3>
+        <p>Four early prototypes of the tool, kept for comparison. Each one runs a scripted
+          sample.</p></div>
+    </div>
+
+    <div class="rules">
+      <h2>The rules every tool here follows</h2>
+      <ul>
+        <li>One job on one page.</li>
+        <li>The work happens in your browser wherever it can. The podcast and YouTube transcriber is
+          the one that can’t, because a web page isn’t allowed to fetch those recordings.</li>
+        <li>Anything that costs money uses your own OpenRouter key. The key is kept in this browser
+          and sent only to OpenRouter.</li>
+        <li>Where a real cost exists, the tool reads it back and shows you.</li>
+        <li>An agent or a script can use every tool the way you do, through
+          <code>window.__tool</code>.</li>
+      </ul>
+    </div>
+
+  </div>
+</main>
+</template><vd-words hidden></vd-words>
+
+<footer data-own>
   <div class="wrap">© 2026 SGraph / The Cyber Boardroom — CC BY 4.0 ·
     <a href="/">Home</a> · <a href="/library/">Library</a> · <a href="/app/">The app</a> ·
     <a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription">GitHub</a> ·
     <a href="/versions/"><span id="site-version">dev</span></a></div>
 </footer>
+<template><vd-footer></vd-footer></template><vd-words hidden></vd-words>
 <script>fetch('/version.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'dev').then(v=>{document.getElementById('site-version').textContent=v.trim()}).catch(()=>{})</script>
 </body>
 </html>

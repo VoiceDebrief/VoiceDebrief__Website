@@ -478,7 +478,7 @@ function main() {
        somebody to it; this opens the file picker or starts the sample when they
        get there. Neither may take away what is already on screen. */
     document.addEventListener('click', (e) => {
-        const what = e.target.closest?.('[data-tool]')?.dataset.tool
+        const what = e.composedPath().find(n => n.dataset?.tool)?.dataset.tool   // the footer has its own tree
         if (!what || e.metaKey || e.ctrlKey || e.shiftKey) return
         setTimeout(() => panel.focus())           // after the jump, which takes the focus away
         if (panel.state === 'running') return

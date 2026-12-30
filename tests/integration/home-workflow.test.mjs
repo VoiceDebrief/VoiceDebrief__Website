@@ -498,15 +498,19 @@ try {
         check(`${design}: the site's published addresses open at the part they name`, !off.length, off.join(' '))
     }))
 
-    // The 404 page puts its only link on the dark chrome colour, and a design's
-    // accent can BE that colour: in The reply it was, and the way back was gone.
+    // The 404 page used to put its only link on the dark chrome colour, and a
+    // design's accent can BE that colour: in The reply it was, and the way back was
+    // gone. Measured against whatever the first way on lies on.
     await Promise.all(DESIGNS.slice(1).map(async (design) => {
         const p = await openIn(design, 1280, 800, '/404.html')
         const ratio = await p.evaluate(() => {
             const light = (el, prop) => getComputedStyle(el)[prop].match(/\d+/g).slice(0, 3)
                 .map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
                 .reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], .05)
-            const [a, b] = [light(document.querySelector('a'), 'color'), light(document.body, 'backgroundColor')]
+            const link = document.querySelector('main a')
+            let on = link
+            while (/, 0\)$/.test(getComputedStyle(on).backgroundColor)) on = on.parentElement
+            const [a, b] = [light(link, 'color'), light(on, 'backgroundColor')]
             return Math.max(a, b) / Math.min(a, b)
         })
         check(`${design}: the way back from the 404 page can be read`, ratio >= 4.5, `${ratio.toFixed(1)}:1`)

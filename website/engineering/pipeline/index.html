@@ -20,15 +20,17 @@
 <script src="/vd-theme.js"></script>
 <link rel="stylesheet" href="../eng.css">
 <script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.15/wa-site-nav.js"></script>
+<link rel="stylesheet" href="/page-designs.css">
+<script type="module" src="/components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js"></script>
 </head>
 <body>
 
 <wa-site-nav></wa-site-nav>
 
-<div class="hero">
+<div class="hero" data-group="built">
   <div class="wrap">
     <div class="crumb"><a href="../">engineering</a> / pipeline</div>
-    <h1>Push → tests → tag → publish → live QA. Nobody touches a version number.</h1>
+    <h1><span>Push → tests → tag → publish → live QA. Nobody touches a version number.</span></h1>
     <p class="lead">Every merge to <code>dev</code> becomes a numbered, tested, published release
       without a human in the loop — and the pipeline checks its own work after deploying.</p>
     <div class="status-strip">
@@ -49,7 +51,7 @@
       Here the <code>version</code> file is written only by CI — a rule the team's own
       agents must obey — so every push to <code>dev</code> produces exactly one tag, one
       changelog anchor, one published site, in order, every time.</p>
-    <pre>push to dev
+    <pre tabindex="0" role="region" aria-label="The path of a release">push to dev
    │
    ▼
  test        31 unit tests + 2 Playwright integration suites — red gate = no release
@@ -103,19 +105,21 @@
   </div>
 </section>
 
-<footer>
+<footer data-own>
   <div class="wrap">
     <div>© 2026 SGraph / The Cyber Boardroom · Site content CC BY 4.0 &nbsp;·&nbsp;
       <a href="../../versions/"><span id="site-version">dev</span></a></div>
     <div><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription">GitHub</a></div>
   </div>
 </footer>
+<template><vd-footer></vd-footer></template><vd-words hidden></vd-words>
 
 <script type="module">
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 try {
     const s = await (await fetch('../status.json', { cache: 'no-store' })).json()
-    document.getElementById('s-version').textContent = `${s.version} · ${(s.generated_at || '').slice(0, 10)}`
+    document.getElementById('s-version').replaceChildren(`${s.version} · `,
+        Object.assign(document.createElement('time'), { textContent: (s.generated_at || '').slice(0, 10) }))
     document.getElementById('s-commit').innerHTML = s.commit_url ? `<a href="${esc(s.commit_url)}">${esc((s.commit || '').slice(0, 7))}</a>` : '—'
     document.getElementById('s-run').innerHTML = s.run_url ? `<a href="${esc(s.run_url)}">view on Actions</a>` : '—'
 } catch { document.getElementById('s-version').textContent = 'status.json unavailable' }

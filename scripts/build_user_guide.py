@@ -22,7 +22,7 @@ page must still build. Never invent a caption for a picture that was not taken.
 Run:  python3 scripts/build_user_guide.py [--check] [--out website]
 """
 
-import argparse, html, json, os, sys
+import argparse, html, json, os, struct, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MANIFEST = os.path.join(ROOT, 'tests/qa-to-docs/journeys.json')
@@ -43,7 +43,23 @@ SECTIONS = [
      'Once the pass is done you can talk to what it produced — and ask the assistant '
      'to do the work, not just describe it.'),
 ]
-SECTION_KEYS = [k for k, _, _ in SECTIONS]
+
+# The three designs on trial (issue 052) start with the tool on the main page,
+# which this guide never showed, and teach the workbench after it. Its sections
+# keep their addresses.
+TRIAL_SECTIONS = [
+    ('main-page', 'On the main page',
+     'This is the whole job: add a recording, and read the debrief.'),
+    ('getting-started', 'In the workbench',
+     'The workbench is the same tool with everything opened up. Take a finished result '
+     'there to question it or change it, or start there.'),
+    ('one-pass', 'A run in the workbench',
+     'The steps are the ones on the main page. Here you can see more of them, and change more.'),
+    ('chat', 'Talk to your recording',
+     'Once there is a result, ask about it in your own words, or ask for it to be changed.'),
+]
+GUIDES = {'': SECTIONS, 'trial': TRIAL_SECTIONS}
+DESIGNS = ('markedup', 'copies', 'reply')
 
 
 def load_manifest(problems):
@@ -63,41 +79,75 @@ def load_manifest(problems):
         if '/' not in slot:
             problems.append(f'{where}: slot "{slot}" must be "<section>/<anchor>"')
             continue
-        section, anchor = slot.split('/', 1)
-        if section not in SECTION_KEYS:
-            problems.append(f'{where}: unknown section "{section}" — add it to SECTIONS '
-                            f'in build_user_guide.py (known: {", ".join(SECTION_KEYS)})')
+        guide = s.get('guide', '')
+        if guide not in GUIDES:
+            problems.append(f'{where}: "guide" must be "trial" or left out, got {guide!r}')
             continue
-        if slot in seen_slots:
+        known = [k for k, _, _ in GUIDES[guide]]
+        section, anchor = slot.split('/', 1)
+        if section not in known:
+            problems.append(f'{where}: unknown section "{section}" — add it to SECTIONS '
+                            f'in build_user_guide.py (known: {", ".join(known)})')
+            continue
+        if (guide, slot) in seen_slots:
             problems.append(f'{where}: duplicate slot "{slot}" — two shots cannot teach the same step')
-        seen_slots.add(slot)
+        seen_slots.add((guide, slot))
+        if guide and not s.get('title'):
+            problems.append(f'{where}: missing "title"')
+        designs = s.get('designs', [])
+        if designs and (not guide or set(designs) != set(DESIGNS)):
+            problems.append(f'{where}: "designs" must name the three designs on trial, or be left out')
         out.append({'id': s['id'], 'caption': s.get('caption', ''), 'section': section,
-                    'anchor': anchor, 'journey': s.get('journey', '')})
+                    'anchor': anchor, 'journey': s.get('journey', ''),
+                    **({'guide': guide, 'title': s.get('title', '')} if guide else {}),
+                    **({'designs': designs} if designs else {}),
+                    **({'scale': s['scale']} if s.get('scale', 1) != 1 else {})})
     return out
 
 
-def render(shots, shot_dir):
-    """One <section> per guide section, one figure per shot, in manifest order."""
+def png_size(path):
+    """Its real size, so the page keeps the right space for a picture that has not
+    arrived yet. Every shot used to claim 1280x800, and most are not."""
+    with open(path, 'rb') as f:
+        head = f.read(24)
+    return struct.unpack('>II', head[16:24]) if head[:8] == b'\x89PNG\r\n\x1a\n' else (1280, 800)
+
+
+def render(shots, shot_dir, guide=''):
+    """One <section> per guide section, one figure per shot, in manifest order. A
+    shot taken in three designs is three figures, and the page keeps the one for
+    the design it is shown in (data-in, see website/vd-theme.js)."""
     blocks, captured, missing = [], 0, 0
-    for key, label, blurb in SECTIONS:
-        group = [s for s in shots if s['section'] == key]
+    pictures = [dict(s, file=f'{s["id"]}--{d}' if d else s['id'], design=d)
+                for s in shots if s.get('guide', '') == guide for d in s.get('designs', [''])]
+    for key, label, blurb in GUIDES[guide]:
+        group = [s for s in pictures if s['section'] == key]
         if not group:
             continue
         figures = []
         for s in group:
-            png = f'{s["id"]}.png'
+            png = f'{s["file"]}.png'
             exists = os.path.exists(os.path.join(shot_dir, png))
             captured += exists
             missing += not exists
             cap = html.escape(s['caption'], quote=False)
+            alt = s['caption']
+            if guide:      # the words are beside the picture, so its own say what it is a picture of
+                cap = f'<h3>{html.escape(s["title"], quote=False)}</h3> <p>{cap}</p>'
+                alt = f'{s["title"]}: how it looks on the page.'
             if exists:
-                media = (f'        <img src="screenshots/{png}" alt="{html.escape(s["caption"], quote=True)}"\n'
-                         f'             loading="lazy" width="1280" height="800">')
+                k = s.get('scale', 1)      # taken larger than life, so shown at its real size and sharp
+                w, h = (n // k for n in png_size(os.path.join(shot_dir, png)))
+                sharp = f' srcset="screenshots/{png} {k}x"' if k != 1 else ''
+                room = f' style="--w:{w}px"' if guide else ''    # its own width, before it has arrived
+                media = (f'        <img src="screenshots/{png}"{sharp} alt="{html.escape(alt, quote=True)}"\n'
+                         f'             loading="lazy" width="{w}" height="{h}"{room}>')
             else:
                 media = ('        <div class="shot__pending">This screenshot has not been captured yet — '
                          'it appears here automatically once CI has run the journey that takes it.</div>')
             figures.append(
-                f'      <figure class="shot" id="{html.escape(s["anchor"], quote=True)}">\n'
+                f'      <figure class="shot" id="{html.escape(s["anchor"], quote=True)}"'
+                + (f' data-in="{s["design"]}"' if s['design'] else '') + '>\n'
                 f'{media}\n'
                 f'        <figcaption>{cap}</figcaption>\n'
                 f'      </figure>')
@@ -120,6 +170,8 @@ def build(out_dir, check_only=False):
     shots = load_manifest(problems)
     shot_dir = os.path.join(out_dir, 'user-guide/screenshots')
     body, captured, missing = render(shots, shot_dir)
+    trial, more, fewer = render(shots, shot_dir, 'trial')
+    captured, missing = captured + more, missing + fewer
 
     if problems:
         for p in problems:
@@ -132,7 +184,7 @@ def build(out_dir, check_only=False):
         return 0
 
     with open(TEMPLATE, encoding='utf-8') as f:
-        page = f.read().replace('<!--GUIDE-->', body)
+        page = f.read().replace('<!--GUIDE-->', body).replace('<!--GUIDE-TRIAL-->', trial)
     dest = os.path.join(out_dir, 'user-guide')
     os.makedirs(dest, exist_ok=True)
     with open(os.path.join(dest, 'index.html'), 'w', encoding='utf-8') as f:
@@ -141,6 +193,7 @@ def build(out_dir, check_only=False):
         json.dump({'note': 'Generated by scripts/build_user_guide.py from tests/qa-to-docs/journeys.json. '
                            'Every screenshot was taken by a passing QA journey.',
                    'sections': [{'key': k, 'label': l, 'blurb': b} for k, l, b in SECTIONS],
+                   'trial_sections': [{'key': k, 'label': l, 'blurb': b} for k, l, b in TRIAL_SECTIONS],
                    'shots': shots}, f, indent=2)
         f.write('\n')
     print(f'built the user guide: {len(shots)} shot(s), {captured} captured, {missing} awaiting CI')

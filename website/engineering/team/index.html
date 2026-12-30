@@ -20,15 +20,17 @@
 <script src="/vd-theme.js"></script>
 <link rel="stylesheet" href="../eng.css">
 <script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.15/wa-site-nav.js"></script>
+<link rel="stylesheet" href="/page-designs.css">
+<script type="module" src="/components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js"></script>
 </head>
 <body>
 
 <wa-site-nav></wa-site-nav>
 
-<div class="hero">
+<div class="hero" data-group="built">
   <div class="wrap">
     <div class="crumb"><a href="../">engineering</a> / team</div>
-    <h1>Eleven agent roles, one human, and a queue worked in public.</h1>
+    <h1><span>Eleven agent roles, one human, and a queue worked in public.</span></h1>
     <p class="lead">The product is built by AI agent sessions playing defined roles under a
       written rulebook, with a human (Dinis Cruz) making the decisions only a human can.
       Every role's outputs are committed; the queue below is live.</p>
@@ -49,7 +51,7 @@
       file (mandate, boundaries, outputs), a folder for its reviews, and the rulebook binds
       them all to the reality discipline. When a role has produced nothing, its empty folder
       says so — the structure is honest about its own exercise.</p>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="The roles, and what each one owns">
       <table>
         <thead><tr><th>Role</th><th>Owns</th></tr></thead>
         <tbody>
@@ -76,7 +78,7 @@
     <h2>What the team is working on</h2>
     <p class="sub">Open and blocked issues as of this deploy. Each is a markdown file in the
       repo — click through for the full brief, status history and outcome criteria.</p>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Open and blocked issues">
       <table id="issue-table">
         <thead><tr><th>#</th><th>Title</th><th>State</th><th>Priority</th><th>Created</th></tr></thead>
         <tbody><tr><td colspan="5" class="loading">loading issues.json…</td></tr></tbody>
@@ -98,13 +100,14 @@
   </div>
 </section>
 
-<footer>
+<footer data-own>
   <div class="wrap">
     <div>© 2026 SGraph / The Cyber Boardroom · Site content CC BY 4.0 &nbsp;·&nbsp;
       <a href="../../versions/"><span id="site-version">dev</span></a></div>
     <div><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription">GitHub</a></div>
   </div>
 </footer>
+<template><vd-footer></vd-footer></template><vd-words hidden></vd-words>
 
 <script type="module">
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -117,9 +120,9 @@ try {
     document.querySelector('#issue-table tbody').innerHTML = rows.map(i => `
         <tr><td>${esc(i.id)}</td>
             <td><a href="${esc(i.url)}">${esc(i.title)}</a></td>
-            <td><span class="tag ${i.state === 'blocked' ? 'warn' : 'info'}">${esc(i.state.toUpperCase())}</span></td>
+            <td><span class="tag ${i.state === 'blocked' ? 'warn' : 'info'}">${esc(i.state[0].toUpperCase() + i.state.slice(1))}</span></td>
             <td>${esc(i.priority || '—')}</td>
-            <td>${esc(i.created || '—')}</td></tr>`).join('')
+            <td><time>${esc(i.created || '—')}</time></td></tr>`).join('')
     document.getElementById('done-note').textContent = `${q.counts.done} issues are done. `
 } catch { document.querySelector('#issue-table tbody').innerHTML = '<tr><td colspan="5">issues.json unavailable</td></tr>' }
 </script>

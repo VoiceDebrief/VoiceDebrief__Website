@@ -37,7 +37,7 @@
   .card h3 a{color:var(--ink);text-decoration:none}
   .card h3 a:hover{color:var(--accent-2)}
   .card p{font-size:.88rem;color:var(--muted)}
-  .card .tag{display:inline-block;font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:999px;
+  .card .tag{display:inline-block;text-transform:uppercase;font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:999px;
              background:var(--vd-tn);color:var(--accent-2);margin-bottom:8px;letter-spacing:.3px}
   .note{background:var(--mist);border-radius:var(--radius);padding:14px 18px;font-size:.88rem;color:var(--muted);margin-top:30px}
   footer{background:var(--navy);color:var(--vd-km);padding:30px 0;font-size:.85rem}
@@ -45,13 +45,15 @@
   
 </style>
 <script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.15/wa-site-nav.js"></script>
+<link rel="stylesheet" href="/page-designs.css">
+<script type="module" src="/components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js"></script>
 </head>
 <body>
 <wa-site-nav></wa-site-nav>
 
-<div class="page-head">
+<div class="page-head" data-group="built">
   <div class="wrap">
-    <h1>The Library</h1>
+    <h1><span>The Library</span></h1>
     <p>Every document behind this product — the briefs that define it, the guides that
        build it, and the agentic team's working records — maintained by the team's
        Librarian and published as it is produced (CC BY 4.0).</p>
@@ -61,85 +63,85 @@
 <main>
   <div class="wrap">
 
-    <div class="kicker">Start Here</div>
+    <div class="kicker">Start here</div>
     <div class="grid">
-      <div class="card"><span class="tag">PRODUCT</span>
+      <div class="card"><span class="tag">Product</span>
         <h3><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/blob/dev/library/brief-pack/v0.1.0__00__README.md">The Brief Pack</a></h3>
         <p>What we're building and why: the one-pass job, the availability gap, the architecture, the commercial model, and what's been done so far. Seven documents, ten minutes.</p></div>
-      <div class="card"><span class="tag">DEV</span>
+      <div class="card"><span class="tag">Dev</span>
         <h3><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/blob/dev/library/guides/v0.1.0__guide__tech-stack-and-workflow.md">Tech Stack &amp; Workflow Guide</a></h3>
         <p>New to the project? The stack, the conventions, and the voice-memo → brief → agent-session → debrief working method every dev replicates. Read before your first commit.</p></div>
-      <div class="card"><span class="tag">STATUS</span>
+      <div class="card"><span class="tag">Status</span>
         <h3><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/blob/dev/team/roles/librarian/reality/index.md">Reality: What Exists Today</a></h3>
         <p>The Librarian's ground truth — what exists vs what's PROPOSED, plus the decision log. If it's not in here, it doesn't exist.</p></div>
-      <div class="card"><span class="tag">REVIEW</span>
+      <div class="card"><span class="tag">Review</span>
         <h3><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/blob/dev/library/review-packs/v0.1.20__project-review/v0.1.20__00__README.md">The v0.1.20 Review Pack</a></h3>
         <p>The whole project reviewed nine days in — code, security, testing, CI, docs and this site — plus two proposals: the open engineering hub (the NFRs made public) and QA-to-docs (screenshot-verified user docs). Nine documents, honest throughout.</p></div>
     </div>
 
-    <div class="kicker">For Developers</div>
+    <div class="kicker">For developers</div>
     <div class="grid">
-      <div class="card"><span class="tag">DEV PACK</span>
+      <div class="card"><span class="tag">Dev pack</span>
         <h3><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/tree/dev/library/dev_packs/v0.1.1__audio-transcribe-integration">Audio-Transcribe Integration Pack</a></h3>
         <p>The implementation briefs: import the proven engine cross-origin, Web Components on the shared base, full JS-API compliance, ASCII mockups and data-flow diagrams.</p></div>
       <div class="card"><span class="tag">API</span>
         <h3><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/blob/dev/library/tools/audio-transcribe/v0.1.93__audio-transcribe__integration-and-capabilities.md">Audio-Transcribe API &amp; Capabilities</a></h3>
         <p>The code-verified embedding contract of the engine we build on: the window.__tool surface, events, typed errors, cost and spend-cap seams.</p></div>
-      <div class="card"><span class="tag">INFRA</span>
+      <div class="card"><span class="tag">Infra</span>
         <h3><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/blob/dev/library/guides/v0.1.1__guide__github-pages-and-route53-dns.md">GitHub Pages + Route 53 Guide</a></h3>
         <p>How this site is hosted and how the domain works — the publish chain, the DNS mechanics, and the repeatable checklist for the next project.</p></div>
     </div>
 
-    <div class="kicker">The Defining Briefs</div>
+    <div class="kicker">The defining briefs</div>
     <div class="grid">
-      <div class="card"><span class="tag">PRODUCT</span>
+      <div class="card"><span class="tag">Product</span>
         <h3><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/tree/dev/library/briefs/first-product-to-market">First Product To Market (27 Jul)</a></h3>
         <p>The founding pack: the architecture brief (no backend, OpenRouter as inference + billing, privacy modes), the commercial strategy, and the partnership contract draft.</p></div>
-      <div class="card"><span class="tag">GO-LIVE</span>
+      <div class="card"><span class="tag">Go-live</span>
         <!-- tree/qa until the next dev merge — same rule as the briefs below. -->
         <h3><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/tree/qa/library/briefs/go-live">Home Page Redesign for Go-Live (8 Aug)</a></h3>
         <p>The brief for launching as <strong>VoiceDebrief for WhatsApp</strong>: put the workflow on the home page, delete the three privacy modes (two of which never existed) and say plainly that audio goes to OpenRouter and we cannot name or control the provider, add a beta mark and an LLM caveat, and explain how to get an OpenRouter key. It also asks the designer for a list of every claim on the current site that is not true.</p></div>
-      <div class="card"><span class="tag">RESEARCH</span>
+      <div class="card"><span class="tag">Research</span>
         <!-- tree/qa until the next dev merge. -->
         <h3><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/tree/qa/library/briefs/semantic-graphs">Semantic Graphs over Transcripts (8 Aug)</a></h3>
         <p>A self-contained pack — both of the concept briefs verbatim, what the <a href="../engineering/concepts/">concept scheme</a> actually built, the real data shapes, and an engineering review — asking for a worked simulation of concept graphs over a realistic voice-note corpus, before any of it is built. The visualisation cannot be designed from a schema, only from data.</p></div>
-      <div class="card"><span class="tag">AUDIO</span>
+      <div class="card"><span class="tag">Audio</span>
         <!-- tree/qa until the next dev merge — same rule as the briefs around it. -->
         <h3><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/tree/qa/library/briefs/updates-as-audio">The Updates, Read Aloud (11 Aug)</a></h3>
         <p>A tool that turns voice notes into writing, publishing its own news as voice notes: each Update gets a news-style spoken script, read by TTS, published as a player on the page and an enclosure in the feed. Grounded against the real module — including two things the capabilities doc gets wrong, and the one part (storing the audio) that does not scale quietly. <strong>Nothing built yet.</strong></p></div>
-      <div class="card"><span class="tag">LIVE TOOL</span>
+      <div class="card"><span class="tag">Live tool</span>
         <h3><a href="../tools/text-to-speech/">Text to speech — the brief above, half-built</a></h3>
         <p>The authoring half of that brief, running: paste any text, pick one of six voices, download the spoken <code>.wav</code>. In your browser on your own OpenRouter key, with the real cost read back rather than estimated — and a <a href="../tools/text-to-speech/skills/SKILL__api.md">JS API</a> so an agent can do the same without a UI. The publishing half (a player on each post, an enclosure in the feed) is still a brief.</p></div>
-      <div class="card"><span class="tag">LIVE PROTOTYPES</span>
+      <div class="card"><span class="tag">Live prototypes</span>
         <h3><a href="../design/">The design candidates — runnable</a></h3>
         <p>The briefs below, actually running: three themes and four culture packs, each the same tool with a different answer. No key needed — they run a scripted sample at realistic speed. Opinions welcome; that is what they are for.</p></div>
-      <div class="card"><span class="tag">DESIGN</span>
+      <div class="card"><span class="tag">Design</span>
         <!-- tree/qa, not tree/dev: this brief lives on the qa branch until the next
              dev merge — a dev link 404s from the QA estate (live-QA caught it, run #33's
              re-check). Flip to dev once the branch merges. -->
         <h3><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/tree/qa/library/briefs/ux-experiments">Three Designs for A/B Testing (8 Aug)</a></h3>
         <p>The design brief: three genuinely different bets on how this product should work, shipped alongside the current one so real users decide. Everything is on the table — and the conflict between A/B measurement and &ldquo;nothing tracked&rdquo; is named, not papered over.</p></div>
-      <div class="card"><span class="tag">NAMING</span>
+      <div class="card"><span class="tag">Naming</span>
         <!-- tree/qa until the next dev merge — same rule as the design brief above. -->
         <h3><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/tree/qa/library/briefs/naming">Product Name Analysis (8 Aug)</a></h3>
         <p>Why the product should not be named &ldquo;WhatsApp anything&rdquo; (the mark belongs to Meta; the SERP head belongs to WhatsApp's own built-in transcripts), why the name should own the OUTPUT — the brief, not the transcription — and the proposal on the table. Decision: Dinis.</p></div>
-      <div class="card"><span class="tag">STRATEGY</span>
+      <div class="card"><span class="tag">Strategy</span>
         <h3><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/tree/dev/library/briefs/lineage">The Lineage Briefs</a></h3>
         <p>Where the thinking came from: open source as strategy, commercialising the primitives, and the nine-tools-ready-to-productise inventory.</p></div>
-      <div class="card"><span class="tag">INFOGRAPHICS</span>
+      <div class="card"><span class="tag">Infographics</span>
         <h3><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/blob/dev/library/infographics/README.md">The Infographics</a></h3>
         <p>Visual one-pagers of the briefs above — generated with the same infographic engine this product reuses.</p></div>
     </div>
 
-    <div class="kicker">The Agentic Team</div>
+    <div class="kicker">The agentic team</div>
     <div class="grid">
-      <div class="card"><span class="tag">TEAM</span>
+      <div class="card"><span class="tag">Team</span>
         <h3><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/blob/dev/team/README.md">The Team &amp; Its Roles</a></h3>
         <p>The roster: Conductor, Architect, Dev, Designer, DevOps, Librarian, QA, AppSec, DPO, Ambassador, Journalist — how an agentic team plus humans builds this in the open.</p></div>
-      <div class="card"><span class="tag">WORK</span>
+      <div class="card"><span class="tag">Work</span>
         <h3><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/blob/dev/issues/README.md">The Work Queue</a></h3>
         <p>Issues-FS-lite: every task as a file, open/blocked/done, updated in the same commit as the work it describes.</p></div>
-      <div class="card"><span class="tag">CHANGES</span>
+      <div class="card"><span class="tag">Changes</span>
         <h3><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/blob/dev/CHANGELOG.md">The Changelog</a></h3>
         <p>What each version changed — captured by the Librarian and the Journalist together, one entry per tag.</p></div>
     </div>
@@ -152,12 +154,13 @@
   </div>
 </main>
 
-<footer>
+<footer data-own>
   <div class="wrap">© 2026 SGraph / The Cyber Boardroom — CC BY 4.0 ·
     <a href="../">Home</a> · <a href="../updates/">Updates</a> ·
     <a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription">GitHub</a> ·
     <a href="../versions/"><span id="site-version">dev</span></a></div>
 </footer>
+<template><vd-footer></vd-footer></template><vd-words hidden></vd-words>
 <script>fetch('/version.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'dev').then(v=>{document.getElementById('site-version').textContent=v.trim()}).catch(()=>{})</script>
 </body>
 </html>

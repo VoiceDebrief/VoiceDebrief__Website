@@ -3,18 +3,25 @@
    Two pages were wider than a phone's screen and nobody knew, because nothing
    opened them on one: their tables pushed the whole page sideways, and the words
    above were cut off with it. So every page is opened, in Signal and in the
-   designs on trial, on a small screen, and three things are asked of it:
+   designs on trial, on a small screen, and these things are asked of it:
 
      - it fits, which is measured and not read from a style sheet;
      - it raises no error;
-     - somebody on a keyboard can get past the header in one press.
+     - somebody on a keyboard can get past the header in one press;
+     - its words can be read against what they lie on, there and on a laptop. The
+       designs on trial are held to the usual 4.5 to 1. Signal is only asked that
+       nothing is invisible, because its green has always been paler than that;
+     - in the designs on trial, nothing jumps while it loads. A line that breaks one
+       word later when the font arrives moves the rest by a line, and that is let be.
+       A header or a picture that nobody kept room for moves it by much more.
 
    The pages are found, not listed: a page added tomorrow is tested tomorrow. The
    ones a build writes (updates, user guide, videos, versions of the app in other
    languages) are included whenever they are there, so SITE_DIR=<a full build>
    tests the site as it is published.
 
-   Run: node tests/integration/pages.test.mjs */
+   Run: node tests/integration/pages.test.mjs
+   One page: node tests/integration/pages.test.mjs /library/ */
 
 import { chromium } from 'playwright'
 import { createServer } from 'node:http'
@@ -38,21 +45,71 @@ const LEAVE = /^(tests|design|components|content|fonts|shared)\//
 const pages = readdirSync(SITE_DIR, { recursive: true }).map(f => String(f).split(path.sep).join('/'))
     .filter(f => /(^|\/)(index|404)\.html$/.test(f) && !LEAVE.test(f)).map(f => '/' + f.replace(/index\.html$/, '')).sort()
 check('the pages are found', pages.length >= 12, pages.join(' '))
+const only = process.argv[2]
 
 const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml',
     md: 'text/markdown', png: 'image/png', woff2: 'font/woff2', txt: 'text/plain' }
+/* Scripts and fonts arrive a little after the page, as they do from far away. When
+   everything comes at once a page has no time to jump, and no jump is seen. The one
+   script the page waits for is not held back: that would hold back the page. */
+const LATE = /(?<!vd-theme)\.(js|woff2)$/
 const site = createServer((q, r) => {
     let f = path.join(SITE_DIR, decodeURIComponent(new URL(q.url, 'http://x').pathname))
     if (existsSync(f) && statSync(f).isDirectory()) f = path.join(f, 'index.html')
     if (!existsSync(f)) return r.writeHead(404).end()
-    r.writeHead(200, { 'content-type': TYPES[path.extname(f).slice(1)] || 'application/octet-stream' }).end(readFileSync(f))
+    setTimeout(() => r.writeHead(200, { 'content-type': TYPES[path.extname(f).slice(1)] || 'application/octet-stream' }).end(readFileSync(f)), LATE.test(f) ? 120 : 0)
 })
 await new Promise(r => site.listen(0, '127.0.0.1', r))
 const origin = `http://127.0.0.1:${site.address().port}`
 
+/* Runs in the page: every piece of text that can be seen, against what it lies on.
+   Returns the ones that are too faint. What lies on a picture, or on a layer
+   painted by a ::before, is left out: there is no asking what is behind it. */
+const reading = (least) => {
+    const dot = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })
+    const known = {}
+    const rgba = (c) => known[c] ??= (() => {              // any way of writing a colour, as four numbers
+        dot.clearRect(0, 0, 1, 1); dot.fillStyle = c; dot.fillRect(0, 0, 1, 1)
+        const d = [...dot.getImageData(0, 0, 1, 1).data]
+        return [...d.slice(0, 3), d[3] / 255]
+    })()
+    const over = ([r, g, b, a], under) => [r, g, b].map((v, i) => v * a + under[i] * (1 - a))
+    const light = (c) => c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+        .reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], .05)
+    const up = (n) => n.assignedSlot || n.parentElement || n.getRootNode().host
+    const all = (root) => [...root.querySelectorAll('*')].flatMap(e => e.shadowRoot ? [e, ...all(e.shadowRoot)] : [e])
+    // Painted by a ::before or ::after of its own: there is no asking how much of it.
+    const seen = new Map()
+    const layered = (n) => { if (!seen.has(n)) seen.set(n, ['::before', '::after'].some(p => {
+        const s = getComputedStyle(n, p); return s.content !== 'none' && s.display !== 'inline' && rgba(s.backgroundColor)[3] > 0 }))
+        return seen.get(n) }
+    const faint = []
+    for (const e of all(document.body)) {
+        if (![...e.childNodes].some(n => n.nodeType === 3 && /\w/.test(n.data)) || e.closest('svg,script,style,[disabled]')) continue
+        const box = e.getBoundingClientRect(), css = getComputedStyle(e)
+        if (box.width < 3 || box.height < 3 || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
+        const under = []
+        let n = e, last = null
+        for (; n; n = up(n)) {
+            const s = getComputedStyle(n)
+            if (s.backgroundImage !== 'none' || layered(n)) break
+            const c = rgba(s.backgroundColor)
+            if (c[3] === 1) { last = c.slice(0, 3); break }
+            if (c[3]) under.push(c)
+        }
+        if (n && !last) continue
+        last ??= [255, 255, 255]
+        const on = under.reduceRight((b, c) => over(c, b), last), ink = over(rgba(css.color), on)
+        const [a, b] = [light(ink), light(on)], ratio = Math.max(a, b) / Math.min(a, b), px = parseFloat(css.fontSize)
+        if (ratio < (least || (px >= 24 || (px >= 18.6 && +css.fontWeight >= 700) ? 3 : 4.5)))
+            faint.push(`${ratio.toFixed(1)}:1 <${e.localName} class="${typeof e.className === 'string' ? e.className : ''}"> ${e.textContent.trim().replace(/\s+/g, ' ').slice(0, 50)}`)
+    }
+    return faint
+}
+
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] })
-const work = pages.map(at => async () => {
-    const wide = [], errors = [], stuck = []
+const work = pages.filter(at => !only || at === only).map(at => async () => {
+    const wide = [], errors = [], stuck = [], faint = [], jumps = []
     for (const design of DESIGNS) {
         const context = await browser.newContext({ viewport: { width: 360, height: 740 }, reducedMotion: 'reduce' })
         try {
@@ -60,10 +117,16 @@ const work = pages.map(at => async () => {
             page.on('pageerror', e => errors.push(`${design}: ${String(e).slice(0, 120)}`))
             // The page itself is what is being asked about, not what it borrows.
             await context.route(u => u.origin !== origin, r => r.abort())
-            await page.addInitScript(d => localStorage.setItem('vd.theme', d), design)
+            await page.addInitScript(d => {
+                localStorage.setItem('vd.theme', d)
+                window.__moved = 0
+                new PerformanceObserver(l => { for (const e of l.getEntries()) for (const { previousRect: a, currentRect: b } of e.sources)
+                    if (!e.hadRecentInput && a.height && b.height) window.__moved = Math.max(window.__moved, Math.abs(a.y - b.y)) })
+                    .observe({ type: 'layout-shift', buffered: true })
+            }, design)
             await page.goto(origin + at, { waitUntil: 'load' })
             await page.evaluate(() => document.fonts.ready)
-            await page.waitForTimeout(150)
+            await page.waitForTimeout(200)
             const over = await page.evaluate(() => {
                 const by = document.documentElement.scrollWidth - innerWidth
                 if (by <= 0) return ''
@@ -72,19 +135,50 @@ const work = pages.map(at => async () => {
                 return `${by}px, by <${widest.localName} class="${widest.className}">`
             })
             if (over) wide.push(`${design}: ${over}`)
+            const moved = await page.evaluate(() => window.__moved)
+            if (design !== 'signal' && moved > 74) jumps.push(`${design}: by ${Math.round(moved)}px of 740`)
+            const least = design === 'signal' ? 1.5 : 0
+            faint.push(...(await page.evaluate(reading, least)).map(f => `${design}, phone: ${f}`))
             if (await page.locator('wa-site-nav').count()) {
                 const skip = page.locator('wa-site-nav .skip')
                 if (await skip.count()) { await skip.focus(); await page.keyboard.press('Enter') }
                 if (await page.evaluate(() => ['BODY', 'WA-SITE-NAV'].includes(document.activeElement.nodeName))) stuck.push(design)
             }
+            await page.setViewportSize({ width: 1280, height: 800 })
+            await page.waitForTimeout(50)
+            faint.push(...(await page.evaluate(reading, least)).map(f => `${design}, laptop: ${f}`))
         } catch (e) { errors.push(`${design}: ${e.message.split('\n')[0]}`) }
         finally { await context.close().catch(() => {}) }
     }
     check(`${at} fits a phone in every design`, !wide.length, wide.join('; '))
     check(`${at} raises no error in any`, !errors.length, errors.slice(0, 3).join('; '))
     check(`${at} lets a keyboard past the header`, !stuck.length, stuck.join(', '))
+    check(`${at} can be read`, !faint.length, faint.slice(0, 4).join('; '))
+    check(`${at} does not jump while it loads`, !jumps.length, jumps.join(', '))
 })
 await Promise.all(Array.from({ length: 5 }, async () => { for (let w; (w = work.shift());) await w() }))
+
+/* The tool opens the key guide in a tab of its own, because the recording lives
+   in the page that holds it. The guide's way back closes that tab. Reached any
+   other way, it goes to the tool. */
+{
+    const context = await browser.newContext()
+    await context.route(u => u.origin !== origin, r => r.abort())
+    await context.addInitScript(() => localStorage.setItem('vd.theme', 'markedup'))
+    const tool = await context.newPage()
+    await tool.goto(origin + '/')
+    const [guide] = await Promise.all([context.waitForEvent('page'), tool.evaluate(() =>
+        document.body.appendChild(Object.assign(document.createElement('a'), { href: '/openrouter-key/', target: '_blank', rel: 'noopener' })).click())])
+    await guide.waitForLoadState()
+    await Promise.all([guide.waitForEvent('close', { timeout: 3000 }).catch(() => {}), guide.locator('[data-back]').click()])
+    check('the key guide\'s way back closes the tab the tool opened, and the tool is still there', guide.isClosed() && new URL(tool.url()).pathname === '/')
+    const alone = await context.newPage()
+    await alone.goto(origin + '/openrouter-key/')
+    await alone.locator('[data-back]').click()
+    await alone.waitForURL(origin + '/#add', { timeout: 3000 }).catch(() => {})
+    check('and opened any other way, it leads to the tool', alone.url() === origin + '/#add', alone.url())
+    await context.close()
+}
 
 await browser.close().catch(() => {})
 site.close()

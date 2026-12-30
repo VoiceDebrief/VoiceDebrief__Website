@@ -3,7 +3,7 @@
    through window.__tool — the UI is just one consumer of the API. */
 
 import { fmtGbp } from './config.js'
-import { initI18n, t, tOr, applyIn, culture, getLocale, getLocales, defaultLocale, setLocale } from './i18n.js'
+import { initI18n, t, tOr, apply, applyIn, culture, getLocale, getLocales, defaultLocale, setLocale } from './i18n.js'
 import { bootEngine } from './engine.js'
 import { createPipeline } from './pipeline.js'
 import { INFOGRAPHIC_MODELS, INFOGRAPHIC_MODEL_DEFAULT } from './infographic.js'
@@ -11,16 +11,16 @@ import { createChat, CHAT_MODELS, CHAT_SUGGESTIONS } from './chat.js'
 import { debugStore } from './debug-store.js'
 
 // Components (ours; the SgComponent base loads from the tools origin inside each).
-import '../components/wa-locale-picker/v0/v0.1/v0.1.4/wa-locale-picker.js'
+import '../components/wa-locale-picker/v0/v0.1/v0.1.5/wa-locale-picker.js'
 import '../components/wa-facts-card/v0/v0.1/v0.1.0/wa-facts-card.js'
-import '../components/wa-key-panel/v0/v0.1/v0.1.4/wa-key-panel.js'
-import '../components/wa-drop-zone/v0/v0.1/v0.1.2/wa-drop-zone.js'
+import '../components/wa-key-panel/v0/v0.1/v0.1.5/wa-key-panel.js'
+import '../components/wa-drop-zone/v0/v0.1/v0.1.3/wa-drop-zone.js'
 import '../components/wa-progress-rail/v0/v0.1/v0.1.5/wa-progress-rail.js'
 import '../components/wa-result-card/v0/v0.1/v0.1.3/wa-result-card.js'
 import '../components/wa-cost-line/v0/v0.1/v0.1.1/wa-cost-line.js'
-import '../components/wa-debug-panel/v0/v0.1/v0.1.3/wa-debug-panel.js'
-import '../components/wa-chat-panel/v0/v0.1/v0.1.2/wa-chat-panel.js'
-import '../components/wa-flow-panel/v0/v0.1/v0.1.1/wa-flow-panel.js'
+import '../components/wa-debug-panel/v0/v0.1/v0.1.4/wa-debug-panel.js'
+import '../components/wa-chat-panel/v0/v0.1/v0.1.3/wa-chat-panel.js'
+import '../components/wa-flow-panel/v0/v0.1/v0.1.2/wa-flow-panel.js'
 
 // The chat panel reads these at mount time — before the engine has booted.
 window.__waChat = { models: CHAT_MODELS, suggestions: CHAT_SUGGESTIONS }
@@ -40,7 +40,10 @@ const $ = (s) => document.querySelector(s)
    RUN time: load a file, set the options, read the quoted ceiling, and only then
    is a key needed. */
 const sections = ['#file-section', '#work-section', '#results-section', '#error-section']
-const show = (...ids) => sections.forEach(s => { $(s).hidden = !ids.includes(s) })
+const show = (...ids) => {
+    sections.forEach(s => { $(s).hidden = !ids.includes(s) })
+    document.body.classList.toggle('in-use', ids.length > 0)     // the three designs make room for it
+}
 
 const ERROR_COPY = {
     'not-audio':       ["That doesn't look like an audio file we can read.", 'Try the .opus/.ogg file from WhatsApp, or an .m4a forward.'],
@@ -68,6 +71,8 @@ async function main() {
     // A failure here must NOT stop the app: the markup already reads correctly.
     await initI18n().catch(e => console.warn('[whatsapp-transcribe] i18n unavailable, using the markup as written:', e))
     window.dispatchEvent(new CustomEvent('wa:i18n-ready'))   // the picker renders once there is something to pick
+    // Another design brings its own words, and they arrive in English.
+    window.addEventListener('vd:theme-changed', () => apply($('.drop-in')))
 
     // Version stamp (written by CI at publish time).
     fetch('../version.txt', { cache: 'no-store' }).then(r => r.ok ? r.text() : 'dev').then(v => { $('#site-version').textContent = v.trim() }).catch(() => {})
@@ -291,7 +296,7 @@ async function main() {
         const mine = ++passNo
         const wantInfographic = $('#want-infographic').checked
         $('.working-name').textContent = pendingFile.name
-        tCard.hidden = xCard.hidden = sCard.hidden = cost.hidden = true
+        tCard.hidden = xCard.hidden = sCard.hidden = cost.hidden = $('#summary-missing').hidden = true
         $('#infographic-card').hidden = true; $('#save-svg').hidden = true
         $('#infographic-note').hidden = true
         clearDemoBanner()   // a real run must never inherit the demo's stamp
@@ -457,13 +462,14 @@ async function main() {
         // sections are hidden (the page was reset mid-run), bring them back.
         const done = pipeline.results() || {}
         if (done.transcript && $('#results-section').hidden && $('#error-section').hidden) {
-            $('#results-section').hidden = false
+            $('#results-section').hidden = false; document.body.classList.add('in-use')
             tCard.show(done.transcript); tCard.hidden = false
             if (done.translation) { xCard.show(done.translation); xCard.hidden = false }
             if (done.summary) { sCard.show(done.summary); sCard.hidden = false }
         }
         // No infographic asked for? Offer to draw one from the finished pass.
         const r = pipeline.results() || {}
+        $('#summary-missing').hidden = !r.transcript || !!r.summary
         if (r.transcript && !r.svg && !r.image && drawTimer == null) {
             $('#redraw-infographic').hidden = false
             $('#redraw-infographic').textContent = 'draw infographic'

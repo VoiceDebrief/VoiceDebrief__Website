@@ -44,7 +44,12 @@
    dark chrome — which is invisible while both are near-white and wrong the
    moment a dark scheme makes them differ. Rather than ship a workbench that
    goes unreadable in Night, that page stays light and says so. The lock comes
-   off one component at a time, as each is ported to --vd-*. */
+   off one component at a time, as each is ported to --vd-*.
+
+   It does not hold back the three designs on trial: each of them has white cards
+   and white ink on its dark band, so both jobs land on the same colour, exactly
+   as they do in Signal. A design with a dark card would have to wait like Night.
+   tests/unit/designs.test.mjs checks that those two stay the same in all three. */
 
 (function () {
     var KEY = 'vd.theme'
@@ -82,10 +87,15 @@
         } catch (e) { return picked }         // storage blocked: no memory, still a colour
     }
 
+    // What this page is pinned to, for somebody who chose `name`; null for no pin.
+    function pin(name) {
+        var lock = document.documentElement.getAttribute('data-vd-theme-lock')
+        return Object.prototype.hasOwnProperty.call(SCHEMES, lock) && !TRIAL[name] ? lock : null
+    }
+
     function apply(name) {
         var root = document.documentElement
-        var lock = root.getAttribute('data-vd-theme-lock')
-        var use = Object.prototype.hasOwnProperty.call(SCHEMES, lock) ? lock : name
+        var use = pin(name) || name
         root.setAttribute('data-vd-theme', use)
         // The CHOICE is still readable even where it is not applied, so a
         // picker can show what is selected rather than what is painted.
@@ -137,10 +147,7 @@
         schemes: SCHEMES,
         get: stored,
         applied: function () { return document.documentElement.getAttribute('data-vd-theme') },
-        locked: function () {
-            var l = document.documentElement.getAttribute('data-vd-theme-lock')
-            return Object.prototype.hasOwnProperty.call(SCHEMES, l) ? l : null
-        },
+        locked: function () { return pin(stored()) },
         set: function (name) {
             if (!Object.prototype.hasOwnProperty.call(SCHEMES, name)) return stored()
             picked = name
@@ -151,5 +158,14 @@
         },
     }
 
-    apply(stored())
+    // Each design's font, asked for here instead of when the stylesheet has been
+    // read and the first line laid out. Less time in the stand-in, and less of the
+    // page moving under somebody who has started to read.
+    var FONT = { markedup: 'atkinson-hyperlegible-next', copies: 'archivo', reply: 'gabarito' }
+
+    var font = FONT[apply(stored())]
+    if (font) {
+        document.head.append(Object.assign(document.createElement('link'),
+            { rel: 'preload', as: 'font', type: 'font/woff2', crossOrigin: '', href: '/fonts/' + font + '.woff2' }))
+    }
 })()

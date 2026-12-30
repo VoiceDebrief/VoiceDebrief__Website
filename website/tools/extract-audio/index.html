@@ -64,7 +64,7 @@
   main{padding:34px 0 60px;display:flex;flex-direction:column;gap:26px}
   /* The page is as wide as the screen, and the developers' table scrolls inside
      it. The other way round, the page grew to 824px on a phone. */
-  main>.wrap{width:100%}
+  main>.wrap{width:100%;display:flex;flex-direction:column;gap:26px}
   .scroll{overflow-x:auto}
   .card{border:1px solid var(--line);border-radius:var(--radius);padding:20px;background:var(--vd-c);min-width:0;overflow-wrap:break-word}
   .card.alt{background:var(--mist)}
@@ -108,29 +108,41 @@
   .api-state[data-state="degraded"]{background:var(--vd-wb);color:var(--vd-wi);border-color:var(--vd-wl)}
   .note{border:1px dashed var(--line);border-radius:10px;padding:12px 15px;font-size:.88rem;color:var(--muted)}
   .note b{color:var(--ink)}
-  .free{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.4px;padding:2px 8px;
+  .free{display:inline-block;text-transform:uppercase;font-size:.68rem;font-weight:700;letter-spacing:.4px;padding:2px 8px;
         border-radius:999px;background:var(--vd-tn);color:var(--vd-ti);border:1px solid var(--vd-tl)}
   footer{background:var(--navy);color:var(--vd-km);padding:30px 0;font-size:.85rem}
   footer a{color:var(--vd-km)}
   a{color:var(--accent)}
 </style>
+<link rel="stylesheet" href="/page-designs.css">
+<script type="module" src="/components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js"></script>
 </head>
 <body>
 
 <wa-site-nav></wa-site-nav>
 
-<div class="page-head">
+<div class="page-head" data-own>
   <div class="wrap">
     <div class="crumb"><a href="../">tools</a> / extract audio</div>
-    <h1>Extract the audio from a video <span class="free">FREE — NO KEY</span></h1>
+    <h1>Extract the audio from a video <span class="free">Free — no key</span></h1>
     <p>Drop in an <code>.mp4</code>, <code>.mov</code> or <code>.webm</code> and take the sound out
       of it. It happens in this tab: the video is never uploaded anywhere, and there is nothing to
       pay because nothing leaves your machine. Then send it straight to the app to be transcribed.</p>
   </div>
 </div>
+<template>
+<div class="page-head" data-group="product">
+  <div class="wrap">
+    <div class="crumb"><a href="/tools/">Tools</a> / Extract audio</div>
+    <h1><span>Extract the audio from a video</span></h1>
+    <p>Drop in an <code>.mp4</code>, <code>.mov</code> or <code>.webm</code> and take the sound
+      out of it, to save or to turn into a debrief. It’s free, and you don’t need a key.</p>
+  </div>
+</div>
+</template><vd-words hidden></vd-words>
 
 <main>
-  <div class="wrap" style="display:flex;flex-direction:column;gap:26px">
+  <div class="wrap">
 
     <section class="card">
       <div class="drop" id="drop">
@@ -161,7 +173,7 @@
       </div>
     </section>
 
-    <section class="card alt">
+    <section class="card alt" data-own>
       <h2>What actually happens</h2>
       <p class="sub">Four steps, and not one of them is an upload.</p>
       <ol class="flow">
@@ -188,8 +200,25 @@
         is what makes a tool with no server possible, what it costs, and the two failures
         this design produced.</p>
     </section>
+    <template>
+    <section class="card alt">
+      <h2>What it sends, and to whom</h2>
+      <p><b>Your video isn’t sent to anyone.</b> The work happens in this tab, and nothing is
+        uploaded.</p>
+      <p>The first time you press the button, your browser downloads about 32 MB of software
+        called FFmpeg from <code>unpkg.com</code>, using a module from <code>tools.sgraph.ai</code>.
+        Those two sites can see that your browser asked for it.</p>
+      <h3>What comes back</h3>
+      <p>An <code>.m4a</code> file. The sound from a phone or WhatsApp video is copied across
+        unchanged. A screen recording usually has to be converted, and the result says when that
+        happened.</p>
+      <p>“Transcribe this in VoiceDebrief” opens the sound in the workbench. Nothing is sent from
+        there until you press Transcribe.</p>
+      <p><a href="/engineering/wasm/">How FFmpeg runs in your browser</a></p>
+    </section>
+    </template><vd-words hidden></vd-words>
 
-    <section class="card">
+    <section class="card api-docs">
       <h2>For agents: the JS API</h2>
       <p class="sub">The page publishes <code>window.__tool</code> — the same
         <a href="/app/skills/SKILL__api.md">SgToolApi contract</a> the app and the
@@ -230,12 +259,13 @@ await writeFile('holiday.m4a', Buffer.from(r.base64, 'base64'))</code></pre>
   </div>
 </main>
 
-<footer>
+<footer data-own>
   <div class="wrap">© 2026 SGraph / The Cyber Boardroom — CC BY 4.0 ·
     <a href="/">Home</a> · <a href="../">Tools</a> · <a href="/app/">The app</a> ·
     <a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription">GitHub</a> ·
     <a href="/versions/"><span id="site-version">dev</span></a></div>
 </footer>
+<template><vd-footer></vd-footer></template><vd-words hidden></vd-words>
 
 <script type="module" src="./extract-page.js"></script>
 

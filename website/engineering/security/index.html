@@ -20,15 +20,17 @@
 <script src="/vd-theme.js"></script>
 <link rel="stylesheet" href="../eng.css">
 <script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.15/wa-site-nav.js"></script>
+<link rel="stylesheet" href="/page-designs.css">
+<script type="module" src="/components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js"></script>
 </head>
 <body>
 
 <wa-site-nav></wa-site-nav>
 
-<div class="hero">
+<div class="hero" data-group="built">
   <div class="wrap">
     <div class="crumb"><a href="../">engineering</a> / security</div>
-    <h1>The strongest security control here is architecture: there is nothing to breach.</h1>
+    <h1><span>The strongest security control here is architecture: there is nothing to breach.</span></h1>
     <p class="lead">No backend means no server holding your audio, your transcripts or your
       key. What remains to secure is the page itself — and that work is done in public,
       including the parts still open.</p>
@@ -63,25 +65,25 @@
     <h2>The app page's own defences</h2>
     <p class="sub">A public review (v0.1.20, 6 Aug 2026) graded the app's security findings
       S1–S5. The state below is kept honest — shipped means shipped, open means open.</p>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="The app page’s defences">
       <table>
         <thead><tr><th>Finding</th><th>Defence</th><th>State</th></tr></thead>
         <tbody>
           <tr><td>S1 — a crafted <code>?origin=</code> link could load attacker code into the page that holds the key</td>
               <td>The parameter was removed entirely — the engine origin is a hardcoded constant, and a test asserts the config never reads the query string (two teams allow-listed it independently the same day; deleting the feature beat both)</td>
-              <td><span class="tag ok">SHIPPED</span></td></tr>
+              <td><span class="tag ok">Shipped</span></td></tr>
           <tr><td>S2 — no Content-Security-Policy</td>
               <td>Meta CSP pinning script and connection sources to exactly the origins the app uses</td>
-              <td><span class="tag ok">SHIPPED</span></td></tr>
+              <td><span class="tag ok">Shipped</span></td></tr>
           <tr><td>S3 — the chat model can persist prompt overrides across sessions</td>
               <td>Human confirmation (or de-scoping) of the prompt-writing chat tools</td>
-              <td><span class="tag warn">OPEN</span></td></tr>
+              <td><span class="tag warn">Open</span></td></tr>
           <tr><td>S4 — model-generated SVG enters the DOM</td>
               <td>Verify upstream sanitisation or strip event handlers locally; hostile-content render tests</td>
-              <td><span class="tag warn">OPEN</span></td></tr>
+              <td><span class="tag warn">Open</span></td></tr>
           <tr><td>S5 — key-name hygiene, key validation on save, one unescaped interpolation</td>
               <td>Rename + migrate the localStorage key; validate via key status; escape</td>
-              <td><span class="tag warn">OPEN</span></td></tr>
+              <td><span class="tag warn">Open</span></td></tr>
         </tbody>
       </table>
     </div>
@@ -98,7 +100,7 @@
     <h2>The ciphertext rule: what may be public, what must never be</h2>
     <p class="sub">This repo is public and always will be. The line between publishable and
       secret is written down and enforced as a rule, not left to judgement per commit:</p>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="What may be public, and what must not">
       <table>
         <thead><tr><th>MAY live in this public repo</th><th>MUST NEVER be committed</th></tr></thead>
         <tbody>
@@ -112,7 +114,7 @@
     <p class="sub" style="margin-top:14px">Automated enforcement (a secrets scanner in CI and a
       pre-commit hook) is tracked as
       <a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/blob/dev/issues/open/013-admin-vault-and-ciphertext-rule.md">issue 013</a>
-      <span class="tag warn">OPEN</span> — the rule currently lives in the rulebook and in review.</p>
+      <span class="tag warn">Open</span> — the rule currently lives in the rulebook and in review.</p>
     <div class="receipts"><strong>Receipts</strong>
       <ul>
         <li><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/blob/dev/issues/open/037-app-security-hardening.md">Issue 037</a> — the hardening queue, with what shipped when</li>
@@ -122,13 +124,14 @@
   </div>
 </section>
 
-<footer>
+<footer data-own>
   <div class="wrap">
     <div>© 2026 SGraph / The Cyber Boardroom · Site content CC BY 4.0 &nbsp;·&nbsp;
       <a href="../../versions/"><span id="site-version">dev</span></a></div>
     <div><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription">GitHub</a></div>
   </div>
 </footer>
+<template><vd-footer></vd-footer></template><vd-words hidden></vd-words>
 
 </body>
 </html>

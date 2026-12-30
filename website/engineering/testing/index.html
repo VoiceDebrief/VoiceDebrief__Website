@@ -20,15 +20,17 @@
 <script src="/vd-theme.js"></script>
 <link rel="stylesheet" href="../eng.css">
 <script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.15/wa-site-nav.js"></script>
+<link rel="stylesheet" href="/page-designs.css">
+<script type="module" src="/components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js"></script>
 </head>
 <body>
 
 <wa-site-nav></wa-site-nav>
 
-<div class="hero">
+<div class="hero" data-group="built">
   <div class="wrap">
     <div class="crumb"><a href="../">engineering</a> / testing</div>
-    <h1>Three layers, none optional. Every release passed all of them.</h1>
+    <h1><span>Three layers, none optional. Every release passed all of them.</span></h1>
     <p class="lead">The numbers below are the gate this exact deploy went through — not a
       badge from some earlier good day.</p>
     <div class="status-strip" id="layers">
@@ -115,13 +117,14 @@
   </div>
 </section>
 
-<footer>
+<footer data-own>
   <div class="wrap">
     <div>© 2026 SGraph / The Cyber Boardroom · Site content CC BY 4.0 &nbsp;·&nbsp;
       <a href="../../versions/"><span id="site-version">dev</span></a></div>
     <div><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription">GitHub</a></div>
   </div>
 </footer>
+<template><vd-footer></vd-footer></template><vd-words hidden></vd-words>
 
 <script type="module">
 try {

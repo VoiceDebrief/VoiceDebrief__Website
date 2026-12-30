@@ -124,3 +124,19 @@ ul.plain li{margin-bottom:9px;font-size:.95rem}
   .concept{padding:15px 16px}
   .labgrid{grid-template-columns:1fr}
 }
+
+/* The three designs on trial (issue 052): the same parts, at a size that can be
+   read. Labels are in the reader's own case, as on every other page. The graph
+   keeps its letters: its boxes were measured for them. */
+[data-vd-trial] .viewpick button{min-height:44px;padding:8px 18px;font-size:1rem}
+[data-vd-trial] .filters{gap:8px;margin-bottom:28px}
+[data-vd-trial] .filters button{min-height:36px;padding:5px 14px;font-size:.95rem}
+[data-vd-trial] .scheme-h{font-size:1.4rem;line-height:1.2;font-weight:800}
+[data-vd-trial] :is(.scheme-n,.def,.scope,.why,.lab,.tnote,table.matrix){font-size:1.02rem;line-height:1.5}
+[data-vd-trial] :is(.scheme-n,.def,.scope,.why){max-width:44em}
+[data-vd-trial] .cid{font-size:1.1rem}
+[data-vd-trial] :is(.verdict,.finding,.scope span,.labels-h,.rel,.lab .lc,table.matrix thead th){font-size:.9rem;letter-spacing:0;text-transform:none}
+[data-vd-trial] :is(.verdict,.scope span,.labels-h){font-weight:700}
+[data-vd-trial] .concept{padding:20px 24px 22px;border-radius:var(--vd-r-card)}
+[data-vd-trial] .labels{border-radius:var(--vd-r-ctl)}
+[data-vd-trial] table.matrix{background:var(--vd-c)}

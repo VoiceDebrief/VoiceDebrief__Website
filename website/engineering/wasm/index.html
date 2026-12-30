@@ -20,15 +20,17 @@
 <script src="/vd-theme.js"></script>
 <link rel="stylesheet" href="../eng.css">
 <script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.15/wa-site-nav.js"></script>
+<link rel="stylesheet" href="/page-designs.css">
+<script type="module" src="/components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js"></script>
 </head>
 <body>
 
 <wa-site-nav></wa-site-nav>
 
-<div class="hero">
+<div class="hero" data-group="built">
   <div class="wrap">
     <div class="crumb"><a href="../">engineering</a> / webassembly</div>
-    <h1>A 400 MB video, no upload, no server, no bill: FFmpeg runs in the tab.</h1>
+    <h1><span>A 400 MB video, no upload, no server, no bill: FFmpeg runs in the tab.</span></h1>
     <p class="lead">The <a href="/tools/extract-audio/">extract-audio tool</a> takes the
       soundtrack out of a video without sending the video anywhere. This is how that works,
       and why WebAssembly is the reason a product with no backend can still do real work.</p>
@@ -225,13 +227,14 @@
   </div>
 </section>
 
-<footer>
+<footer data-own>
   <div class="wrap">
     <div>© 2026 SGraph / The Cyber Boardroom · Site content CC BY 4.0 &nbsp;·&nbsp;
       <a href="../../versions/"><span id="site-version">dev</span></a></div>
     <div><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription">GitHub</a></div>
   </div>
 </footer>
+<template><vd-footer></vd-footer></template><vd-words hidden></vd-words>
 
 <script type="module" src="./wasm-page.js"></script>
 

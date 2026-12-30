@@ -186,7 +186,7 @@
    to take up the same room. Without it every heading wrapped differently for a
    moment, and the page below it moved. */
 @font-face { font-family:"Atkinson stand-in"; font-weight:200 600; src:local("Arial"),local("Liberation Sans"),local("Roboto");
-  size-adjust:98.6%; ascent-override:99.4%; descent-override:32.5%; line-gap-override:0%; }
+  size-adjust:99.1%; ascent-override:98.9%; descent-override:32.3%; line-gap-override:0%; }
 @font-face { font-family:"Atkinson stand-in"; font-weight:601 900; src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");
   size-adjust:102.7%; ascent-override:95.4%; descent-override:31.1%; line-gap-override:0%; }
 @font-face { font-family:"Archivo stand-in"; font-weight:200 600; src:local("Arial"),local("Liberation Sans"),local("Roboto");
@@ -264,17 +264,18 @@
   --vd-desk:#FF7A1A; --vd-x1:#FFFFFF; --vd-x2:#3A0D12; --vd-x3:#FFD9B8;
 }
 
-/* What sits straight on a coloured desk: the header on every page, and on the
-   home page anything marked .vd-desk. The names stay the same and the values
-   change, so nothing inside has to know which surface it landed on. */
-[data-vd-theme="copies"] :is(wa-site-nav,.vd-desk) {
+/* What sits straight on a coloured desk: the header, the footer and the page
+   heading on every page, and anything marked .vd-desk. The names stay the same
+   and the values change, so nothing inside has to know which surface it landed
+   on. */
+[data-vd-theme="copies"] :is(wa-site-nav,vd-footer,.vd-desk,.page-head,div.hero) {
   --vd-p:var(--vd-desk); --vd-b:#1B2A94; --vd-c:#1B2A94;
   --vd-l:rgba(255,255,255,.26); --vd-L:rgba(255,255,255,.55);
   --vd-i:#FFFFFF; --vd-t:#E7EAFF; --vd-m:#D5DBFF; --vd-f:#D5DBFF;
   --vd-a:#FFE98A; --vd-ai:#1B2A94; --vd-at:#FFE98A;
   --vd-tn:rgba(255,255,255,.14); --vd-tl:rgba(255,255,255,.55); --vd-ti:#FFFFFF;
 }
-[data-vd-theme="reply"] :is(wa-site-nav,.vd-desk) {
+[data-vd-theme="reply"] :is(wa-site-nav,vd-footer,.vd-desk,.page-head,div.hero) {
   --vd-p:var(--vd-desk); --vd-l:rgba(58,13,18,.26); --vd-L:rgba(58,13,18,.6);
   --vd-t:#3A0D12; --vd-m:#4A1417; --vd-f:#4A1417; --vd-at:#3A0D12;
   --vd-tl:#3A0D12;

@@ -7,6 +7,8 @@ version: v0.1.19
 youtube_id: Vvl-96z7YUU
 status: published
 tags: qa, release
+title_now: Models, requests and costs, step by step
+cover: steps.webp
 ---
 
 A look at what was shipping in the QA environment before it reached production —

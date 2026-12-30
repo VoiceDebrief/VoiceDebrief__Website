@@ -37,12 +37,15 @@
   code{background:var(--mist);padding:1px 5px;border-radius:4px;font-size:.9em}
 </style>
 <script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.15/wa-site-nav.js"></script>
+<link rel="stylesheet" href="/page-designs.css">
+<script type="module" src="/components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js"></script>
+<script type="module" src="/shared/back-to-recording.js"></script>
 </head>
 <body>
 
 <wa-site-nav></wa-site-nav>
 
-<div class="hero">
+<div class="hero" data-own>
   <div class="wrap">
     <div class="crumb">Getting started</div>
     <h1>You bring the key. We never see it, and we never charge you.</h1>
@@ -53,7 +56,7 @@
   </div>
 </div>
 
-<section>
+<section data-own>
   <div class="wrap">
     <span class="kicker">First, why</span>
     <h2>Why we ask you to do this instead of just charging you</h2>
@@ -79,7 +82,7 @@
   </div>
 </section>
 
-<section class="alt">
+<section data-own class="alt">
   <div class="wrap">
     <span class="kicker">The steps</span>
     <h2>From nothing to a working key</h2>
@@ -117,7 +120,7 @@
   </div>
 </section>
 
-<section>
+<section data-own>
   <div class="wrap">
     <span class="kicker">Afterwards</span>
     <h2>Checking, capping and revoking</h2>
@@ -139,7 +142,7 @@
   </div>
 </section>
 
-<section class="alt">
+<section data-own class="alt">
   <div class="wrap">
     <span class="kicker">If it does not work</span>
     <h2>The three things that usually go wrong</h2>
@@ -161,7 +164,116 @@
   </div>
 </section>
 
-<footer>
+<!-- The three designs on trial (issue 052): the steps first, one time and one full cost, the
+     messages in the words the tool uses for them, and a way back to the recording. The cost is
+     OpenRouter's own example (openrouter.ai/docs/faq, "What are the fees for using OpenRouter?"). -->
+<template>
+<div class="hero" data-group="help">
+  <div class="wrap">
+    <h1><span>Get an OpenRouter key</span></h1>
+    <p class="lead">OpenRouter passes your recording to a model and bills you for it. You create
+      a key with them and paste it into VoiceDebrief. We have no accounts, and we add nothing to
+      the price. Getting a key takes about two minutes.</p>
+  </div>
+</div>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>Five steps to a working key</h2>
+    <ol class="steps">
+      <li><h3>Create an OpenRouter account</h3>
+        <p>Go to <a href="https://openrouter.ai" target="_blank" rel="noopener">openrouter.ai<span class="vd-sr"> (opens in a new tab)</span></a>
+           and sign up with Google, GitHub or an email address. There is nothing to install.</p></li>
+      <li><h3>Add a little credit</h3>
+        <p>The models VoiceDebrief uses cost money, so the key needs credit behind it. $5 of
+           credit costs $5.80 by card, before any tax. OpenRouter adds 5.5% each time you buy,
+           and never less than $0.80.</p>
+        <p>The infographic is the expensive part. You see the most a run can cost before it
+           starts.</p></li>
+      <li><h3>Create the key</h3>
+        <p>Go to <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys<span class="vd-sr"> (opens in a new tab)</span></a>
+           and choose <strong>Create key</strong>. Give it a name you will recognise later, such
+           as <code>voicedebrief</code>, so you know which one to delete if you ever want to.</p></li>
+      <li><h3>Set a spending limit on it</h3>
+        <p>While creating the key, set a <strong>credit limit</strong>. This is the most useful
+           step on this page: it caps what that key can ever spend, whatever happens. Set it to
+           something you would not mind losing. A dollar or two is plenty to start.</p>
+        <p>A key with a limit cannot cost you more than the limit. A key without one can spend
+           whatever is in your account.</p></li>
+      <li><h3>Copy it, then paste it into VoiceDebrief</h3>
+        <p>The key starts with <code>sk-or-</code> and is shown <strong>once</strong>, so copy it
+           before you close the window. VoiceDebrief asks for it after you press Run.</p>
+        <p>It is stored in this browser, on this device, and sent only to OpenRouter. It never
+           reaches us, because we have no server to send it to.</p></li>
+    </ol>
+    <div class="btns"><a class="btn btn-primary" href="/#add" data-back>Go back to your recording</a></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>If the key doesn’t work</h2>
+    <p class="sub">VoiceDebrief keeps your recording loaded, so you can put the key right and run
+      it again. These are the messages you might see.</p>
+    <div class="grid cols-3">
+      <div class="card"><h3>OpenRouter refused that key</h3>
+        <p>Usually part of it is missing, because the key is long. Copy it again, or create a new
+           one. If you created it a moment ago, give it a few seconds.</p></div>
+      <div class="card"><h3>That key can’t run this</h3>
+        <p>The key has reached its spending limit. Raise the limit on OpenRouter’s keys page, or
+           use a different key.</p></div>
+      <div class="card"><h3>Your OpenRouter credit has run out</h3>
+        <p>The account is empty, whatever the limit on the key. Add credit on OpenRouter, then run
+           it again.</p></div>
+    </div>
+    <p class="sub">Still stuck? Ask in the <a href="/#support-chat">support chat</a>, or see if it is
+      already in the <a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/issues">public
+      list of problems</a>.</p>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>Check, cap or cancel a key</h2>
+    <ul class="plain">
+      <li><strong>See what you spent.</strong> OpenRouter’s Activity page lists every request with
+        its cost. VoiceDebrief shows what each run cost as well.</li>
+      <li><strong>Change the limit later.</strong> You can edit a key’s credit limit at any time
+        from the keys page.</li>
+      <li><strong>Cancel it.</strong> Delete the key on OpenRouter and it stops working
+        immediately, everywhere. You don’t need to tell us.</li>
+      <li><strong>Remove it from this browser.</strong> Add a recording, then choose “Change or
+        clear it” under the Run button.</li>
+    </ul>
+    <div class="callout warn"><strong>Never paste your key anywhere else.</strong> A key is a
+      password for spending money. We will never ask for it by email or chat. On this site, only
+      the tool on the main page, the workbench and text to speech use it. If you think one has
+      leaked, delete it on OpenRouter.</div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Why you bring your own key</h2>
+    <div class="grid cols-3">
+      <div class="card"><h3>We have nothing to bill you with</h3>
+        <p>VoiceDebrief is a set of web pages with no accounts and no database, so there is nowhere
+           to keep a balance or a card number.</p></div>
+      <div class="card"><h3>You set the limit</h3>
+        <p>The key, the limit and the account are yours. You can cap what it spends, see what it
+           costs and cancel it whenever you like.</p></div>
+      <div class="card"><h3>We add nothing to the price</h3>
+        <p>You pay what OpenRouter charges for the models. We take no part in the payment, so there
+           is no margin to add.</p></div>
+    </div>
+    <div class="callout"><strong>Your own key protects your money, not your recording.</strong> The
+      recording still goes to OpenRouter, and on to a model provider we cannot name. Read
+      <a href="/#privacy">where your recording goes</a> before you add anything sensitive.</div>
+  </div>
+</section>
+</template><vd-words hidden></vd-words>
+
+<footer data-own>
   <div class="wrap">
     <div>© 2026 SGraph / The Cyber Boardroom — CC BY 4.0 &nbsp;·&nbsp;
       <a href="../versions/"><span id="site-version">dev</span></a></div>
@@ -169,6 +281,7 @@
       &nbsp;·&nbsp; <a href="../library/">Library</a></div>
   </div>
 </footer>
+<template><vd-footer></vd-footer></template><vd-words hidden></vd-words>
 <script>fetch('/version.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'dev').then(v=>{document.getElementById('site-version').textContent=v.trim()}).catch(()=>{})</script>
 </body>
 </html>

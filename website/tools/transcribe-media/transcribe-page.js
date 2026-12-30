@@ -12,6 +12,8 @@ function switchTab(mode) {
     currentMode = mode
     $('tab-podcast').classList.toggle('tab-active', mode === 'podcast')
     $('tab-youtube').classList.toggle('tab-active', mode === 'youtube')
+    $('tab-podcast').setAttribute('aria-pressed', String(mode === 'podcast'))
+    $('tab-youtube').setAttribute('aria-pressed', String(mode === 'youtube'))
     $('url-input').placeholder = mode === 'podcast'
         ? 'https://feeds.npr.org/500005/podcast.xml' : 'https://youtube.com/watch?v=…'
     $('url-input').value = ''

@@ -54,8 +54,9 @@ What differs from the scope above, and why:
 - **No measurement hooks.** The choice is kept in the browser that made it, and
   nothing reports it. Comparing by looking and by asking people is open today;
   counting is not, until the question above is answered.
-- **No QA-to-docs journeys of their own.** The guide's screenshots stay in Signal.
-  The candidates are measured in `tests/integration/home-workflow.test.mjs`.
+- **No QA-to-docs journeys of their own** (until step 3: see below). The guide's
+  screenshots stay in Signal. The candidates are measured in
+  `tests/integration/home-workflow.test.mjs`.
 
 ## 29 Dec 2026, later — the three become full versions of the redesign plan
 
@@ -71,10 +72,23 @@ In three steps, each on the QA estate before anything goes further:
    which reach Signal too.
 2. **Done:** the home page: a headline for each design and the plan's sections. The
    two sets of words live in the one page, and Signal's is unchanged.
-3. The other pages: the shared heading and footer, and what the audit found on each.
+3. **Done (30 Dec):** the other pages: the shared heading and footer, and what the
+   audit found on each. The workbench follows the design too, the user guide has
+   pictures taken in each, and there is one new page, About and contact.
 
 Claims that need evidence ("~£0.003", "about two minutes") keep their wording in
 every design until somebody has the evidence.
 
-Still open: put them in front of people, pick one, then delete the others. The
-comment above the design blocks in `website/vd-tokens.css` lists where they live.
+Still open:
+
+- Put them in front of people, pick one, make it the default and delete the others.
+  The comment above the design blocks in `website/vd-tokens.css` lists where they
+  live. A date was suggested to the owner for choosing: 12 January 2027.
+- **Facts only the owner has:** the legal name, country and contact address for
+  `/about/`; one real run, for a real infographic in the worked example; anything
+  that measures the kept prices and "about two minutes".
+- **Nobody has run this with a real OpenRouter key.** Every test talks to a scripted
+  one. The new image model and the new text-to-speech model are unproven until
+  somebody does.
+- The engine is still fetched from `dev.tools.sgraph.ai`. The production address,
+  `tools.sgraph.ai`, does not serve eight of the files this site needs.

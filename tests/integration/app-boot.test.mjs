@@ -68,6 +68,30 @@ try {
     const missing = await page.evaluate((actions) => actions.filter(a => typeof window.__tool[a] !== 'function'), manifest.api.actions)
     check(`all ${manifest.api.actions.length} manifest actions callable`, missing.length === 0, missing.join(','))
 
+    /* 2b. The drop zone says it is a button and takes the focus, so the two keys
+       that press a button have to press it (issue 052). Nothing else here opens the
+       file picker, so without this there is no way in without a mouse. */
+    const opened = []
+    page.on('filechooser', c => opened.push(c))    // one listener throughout: the browser is told to report pickers only while there is one
+    await page.waitForTimeout(250)
+    for (const [i, key] of ['Enter', 'Space'].entries()) {
+        await page.locator('wa-drop-zone .wa-drop').focus()
+        await page.keyboard.press(key)
+        for (let n = 0; n < 40 && opened.length <= i; n++) await page.waitForTimeout(50)
+        check(`${key} on the drop zone opens the file picker`, opened.length === i + 1, `${opened.length} opened`)
+    }
+
+    /* The language button was white letters on a white header: there, and nobody
+       could see it (issue 052). Measured, because the colours come from two sheets. */
+    const button = await page.evaluate(() => {
+        const light = (c) => c.match(/[\d.]+/g).slice(0, 3).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+            .reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], .05)
+        const css = getComputedStyle(document.querySelector('wa-locale-picker').shadowRoot.querySelector('.trigger'))
+        const [a, b] = [light(css.color), light(css.backgroundColor)]
+        return Math.max(a, b) / Math.min(a, b)
+    })
+    check('the language button can be read', button >= 4.5, `${button.toFixed(1)}:1`)
+
     // 3. Ingest a real fixture through the API (no key needed).
     const buf = readFileSync(path.join(repo, 'tests/fixtures/whatsapp-voice-note-1.opus'))
     const added = await page.evaluate(async (bytes) => {
@@ -107,6 +131,9 @@ try {
         const sr = document.querySelector('wa-key-panel').shadowRoot
         return { painted: getComputedStyle(sec).display !== 'none',
                  formOpen: !sr.querySelector('.wa-key__form').hidden,
+                 // Painted, not `hidden`: this row said "your key is saved" to
+                 // people who had none, marked hidden all the while (issue 052).
+                 claims: getComputedStyle(sr.querySelector('.wa-key__saved')).display !== 'none',
                  // A run must NOT have started: nothing may reach OpenRouter
                  // before there is a key to reach it with.
                  working: !document.querySelector('#work-section').hidden,
@@ -114,6 +141,7 @@ try {
     })
     check('pressing Transcribe without a key opens the key panel', keyOnDemand.painted && keyOnDemand.formOpen)
     check('and starts nothing until one is saved', keyOnDemand.working === false)
+    check('and does not say that one is saved already', keyOnDemand.claims === false)
     check('the panel links to the guide for people who have no key at all', keyOnDemand.guide)
 
     // 5. The debug pane: opens, tabs work, prompts render.
@@ -188,6 +216,25 @@ try {
         null, { timeout: 10000 }).then(() => true).catch(() => false)
     check('flow pane renders the seven declared steps', flowRendered)
     await flow.locator('.wa-flow__close').click()
+
+    /* A closed pane is only slid out of sight, so the Tab key used to walk through
+       every control in it. Now it is inert until it is opened, Escape closes it, and
+       the focus goes back to the tab it was opened from (issue 052). */
+    for (const [tag, cls] of [['wa-chat-panel', 'wa-chat'], ['wa-flow-panel', 'wa-flow'], ['wa-debug-panel', 'wa-dbg']]) {
+        const at = () => page.locator(tag).evaluate((el, c) => {
+            const pane = el.shadowRoot.querySelector(`.${c}__panel`), tab = el.shadowRoot.querySelector(`.${c}__toggle`)
+            return [pane.inert ? 'shut' : 'open', tab.getAttribute('aria-expanded'), el.shadowRoot.activeElement === tab ? 'on the tab' : ''].join(' ').trim()
+        }, cls)
+        await page.locator(tag).evaluate(e => document.activeElement?.blur?.())
+        const before = await at()
+        await page.locator(`${tag} .${cls}__toggle`).press('Enter')
+        const open = await at()
+        await page.locator(`${tag} .${cls}__close`).focus()
+        await page.keyboard.press('Escape')
+        const after = await at()
+        check(`${tag}: shut, the keyboard passes it by; Escape shuts it and goes back to its tab`,
+            before === 'shut false' && open.startsWith('open true') && after === 'shut false on the tab', JSON.stringify([before, open, after]))
+    }
 
     // 7. The exchange log is empty (no key, no LLM calls) and clearable.
     const log = await page.evaluate(async () => ({

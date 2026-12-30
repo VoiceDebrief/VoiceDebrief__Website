@@ -40,6 +40,7 @@ import path from 'node:path'
 import { PNG } from 'pngjs'
 import pixelmatch from 'pixelmatch'
 import { installMockOpenRouter } from './mock-openrouter.mjs'
+import { EXAMPLE, QUESTION, TRANSLATE } from './worked-example.mjs'
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const SITE_DIR = process.env.SITE_DIR || path.join(repo, 'website')
@@ -55,6 +56,7 @@ const CANDIDATE_DIR = path.join(OUT_DIR, 'candidates')
 const UPDATED_DIR = path.join(OUT_DIR, 'updated')
 
 let failures = 0, candidates = 0
+const seen = new Set()     // the pictures this run took
 // Shots whose picture moved this run. Written to output/changes.json for the
 // commit job, which turns it into the reviewable log the agent reads.
 const changes = []
@@ -65,32 +67,42 @@ await new Promise(r => setTimeout(r, 1200))
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined,
     args: ['--no-sandbox', '--force-device-scale-factor=1', ...(MIRROR_DIR ? ['--no-proxy-server'] : [])] })
-const page = await browser.newPage({ viewport: manifest.viewport, deviceScaleFactor: 1, reducedMotion: 'reduce' })
 const errs = []
-page.on('pageerror', e => errs.push(String(e).slice(0, 180)))
 
-if (MIRROR_DIR) {
-    await page.route(TOOLS_ORIGIN + '/**', route => {
-        const u = new URL(route.request().url())
-        try { route.fulfill({ body: readFileSync(path.join(MIRROR_DIR, u.pathname)), contentType: 'text/javascript',
-            headers: { 'access-control-allow-origin': '*' } }) }
-        catch { route.fulfill({ status: 404, body: 'not mirrored' }) }
-    })
+/* One tab with a memory of its own: the scripted model in place of OpenRouter, the
+   local copy of the engine where there is one, and deterministic rendering (no
+   animations, no blinking caret, no smooth scroll). `example` scripts the worked
+   example (issue 052); `design` opens the site in one of the designs on trial. */
+async function open({ example = null, design = '', scale = 1, width = manifest.viewport.width } = {}) {
+    const context = await browser.newContext({ viewport: { ...manifest.viewport, width }, deviceScaleFactor: scale, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    page.on('pageerror', e => errs.push(String(e).slice(0, 180)))
+    if (MIRROR_DIR) {
+        await page.route(TOOLS_ORIGIN + '/**', route => {
+            const u = new URL(route.request().url())
+            try { route.fulfill({ body: readFileSync(path.join(MIRROR_DIR, u.pathname)), contentType: 'text/javascript',
+                headers: { 'access-control-allow-origin': '*' } }) }
+            catch { route.fulfill({ status: 404, body: 'not mirrored' }) }
+        })
+    }
+    await installMockOpenRouter(page, { example })
+    await page.addInitScript((design) => {
+        if (design) localStorage.setItem('vd.theme', design)
+        const style = document.createElement('style')
+        style.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}html{scroll-behavior:auto!important}'
+        document.addEventListener('DOMContentLoaded', () => document.head.appendChild(style))
+    }, design)
+    return page
 }
-await installMockOpenRouter(page)
-
-// Deterministic rendering: no animations, no blinking caret, no smooth scroll.
-await page.addInitScript(() => {
-    const style = document.createElement('style')
-    style.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}html{scroll-behavior:auto!important}'
-    document.addEventListener('DOMContentLoaded', () => document.head.appendChild(style))
-})
 
 const shotsById = Object.fromEntries(manifest.shots.map(s => [s.id, s]))
 
-async function capture(id) {
-    const spec = shotsById[id]
-    if (!spec) throw new Error(`shot ${id} not in journeys.json`)
+async function capture(page, shot, design = '') {
+    const spec = shotsById[shot]
+    if (!spec) throw new Error(`shot ${shot} not in journeys.json`)
+    if (!(spec.designs || ['']).includes(design)) throw new Error(`shot ${shot} is not declared for "${design}"`)
+    const id = design ? `${shot}--${design}` : shot      // a shot in three designs is three pictures
+    seen.add(id)
     await page.waitForTimeout(350)   // let the last DOM change settle
     const masks = (spec.masks || []).map(sel => page.locator(sel))
     /* Framing (manifest "clip"): absent = the whole page, "viewport" = the first
@@ -160,14 +172,17 @@ async function capture(id) {
     }
 }
 
-try {
-    // ── Journey 1: the one pass ────────────────────────────────────────────
+/* ── The workbench: the one pass, then chat with the materials ──────────────── */
+
+async function workbench() {
+    const page = await open()
+
     // No ?origin= — the parameter is gone (issue 041); the MIRROR_DIR route
     // intercepts requests to the real hardcoded origin instead.
     await page.goto(`http://127.0.0.1:${PORT}/app/`, { waitUntil: 'domcontentloaded' })
     await page.waitForFunction(() => !!window.__tool, null, { timeout: 30000 })
     check('one-pass: app boots', true)
-    await capture('01-app-start')
+    await capture(page, '01-app-start')
 
     /* The journey follows the product's own order, and that order CHANGED with
        issue 060: the key is no longer the first thing on the page. A visitor
@@ -182,7 +197,7 @@ try {
     check('one-pass: sample loads into the options screen', true)
     check('one-pass: no key was asked for to get this far',
         await page.evaluate(() => getComputedStyle(document.querySelector('#key-section')).display === 'none'))
-    await capture('03-options')
+    await capture(page, '03-options')
 
     // The drawn-SVG model renders the mock's deterministic SVG stream — the
     // image-model path would need a mocked image payload instead. The picker
@@ -210,7 +225,7 @@ try {
         return saved && !saved.hidden
     }, null, { timeout: 10000 })
     check('one-pass: key saves via the panel', true)
-    await capture('02-key-saved')
+    await capture(page, '02-key-saved')
     // DOM-state predicate only: waitForFunction does not await async
     // predicates on every poll, so window.__tool calls cannot be used here.
     // #work-section hides on wa:pass:complete; the cards unhide as they fill.
@@ -223,7 +238,7 @@ try {
     check('one-pass: transcript arrived', /voice memo/.test(results?.transcript || ''), JSON.stringify(results)?.slice(0, 120))
     check('one-pass: summary arrived', /Key points/.test(results?.summary || ''))
     check('one-pass: infographic drawn', !!results?.svg)
-    await capture('04-results')
+    await capture(page, '04-results')
 
     // The flow panel over the finished run (issue 043): the declared workflow
     // with the execution trace — "what actually happened".
@@ -232,24 +247,109 @@ try {
         document.querySelector('wa-flow-panel').shadowRoot.querySelectorAll('.step--done').length >= 4,
         null, { timeout: 10000 })
     check('flow panel shows the executed steps', true)
-    await capture('08-flow-run')
+    await capture(page, '08-flow-run')
 
-    // ── Journey 2: chat with the materials ─────────────────────────────────
+    // ── chat with the materials ────────────────────────────────────────────
     await page.locator('wa-chat-panel .wa-chat__toggle').click()
     await page.waitForFunction(() => document.querySelector('wa-chat-panel').shadowRoot
         .querySelector('.wa-chat__panel.open'), null, { timeout: 10000 })
     check('chat: panel opens with context rows', true)
-    await capture('05-chat-open')
+    await capture(page, '05-chat-open')
 
     const a2 = await page.evaluate(async () => window.__tool.chatExchange({ text: 'Please generate the infographic now.' }))
     check('chat: tool-driven exchange ran one step', a2.steps === 1, String(a2.steps))
-    await capture('06-chat-thread')
+    await capture(page, '06-chat-thread')
 
     const a3 = await page.evaluate(async () => window.__tool.chatExchange({ text: 'Translate the summary into Spanish.' }))
     check('chat: edit exchange ran one step', a3.steps === 1, String(a3.steps))
     await page.waitForFunction(() => !document.querySelector('#summary-edit-note').hidden, null, { timeout: 10000 })
     check('chat: "edited by the assistant" note shows', true)
-    await capture('07-chat-edited')
+    await capture(page, '07-chat-edited')
+}
+
+/* ── The same walk with the worked example (issue 052) ──────────────────────────
+   For the three designs on trial: the same product, driven the same way, on a
+   recording worth reading. */
+
+const recording = () => ({ name: EXAMPLE.name, mimeType: 'audio/ogg',
+    buffer: readFileSync(path.join(repo, 'tests/fixtures/whatsapp-voice-note-1.opus')) })
+
+async function workbenchExample(design) {
+    const page = await open({ example: EXAMPLE, design })
+    await page.goto(`http://127.0.0.1:${PORT}/app/`, { waitUntil: 'domcontentloaded' })
+    await page.waitForFunction(() => !!window.__tool, null, { timeout: 30000 })
+    await capture(page, 'w1-start', design)
+    await page.locator('wa-drop-zone input[type=file]').setInputFiles(recording())
+    await page.waitForFunction(() => !document.querySelector('#file-section').hidden, null, { timeout: 10000 })
+    check(`example, ${design}: the recording is loaded in the workbench`, true)
+    await capture(page, 'w2-options', design)
+    await page.evaluate(() => {
+        const sel = document.querySelector('#infographic-model')
+        sel.value = 'google/gemini-3.5-flash'
+        sel.dispatchEvent(new Event('change'))
+    })
+    await page.locator('#go').click()
+    await page.locator('wa-key-panel input').fill('sk-or-v1-mock-qa-to-docs')
+    await capture(page, 'w3-key', design)
+    await page.locator('wa-key-panel .wa-key__save').click()
+    await page.waitForFunction(() => document.querySelector('#work-section').hidden &&
+        ['transcript', 'summary', 'infographic'].every(c => !document.querySelector(`#${c}-card`).hidden), null, { timeout: 60000 })
+    const r = await page.evaluate(async () => window.__tool.getResults())
+    check(`example, ${design}: the run produced the worked example`, /Nakamura/.test(r?.transcript || '') && /£11,000/.test(r?.summary || '') && !!r?.svg)
+    await capture(page, 'w4-results', design)
+    await page.locator('wa-flow-panel .wa-flow__toggle').click()
+    await page.waitForFunction(() => document.querySelector('wa-flow-panel').shadowRoot.querySelectorAll('.step--done').length >= 4, null, { timeout: 10000 })
+    await capture(page, 'w5-steps', design)
+    await page.locator('wa-chat-panel .wa-chat__toggle').click()
+    await page.waitForFunction(() => document.querySelector('wa-chat-panel').shadowRoot.querySelector('.wa-chat__panel.open'), null, { timeout: 10000 })
+    const drawer = page.locator('wa-chat-panel .wa-chat__drawer > summary').first()
+    await drawer.click()                    // what it may read: the thing this picture is about
+    await capture(page, 'w6-chat', design)
+    await drawer.click()
+    await page.evaluate(async (text) => window.__tool.chatExchange({ text }), QUESTION)
+    await capture(page, 'w7-ask', design)
+    const edit = await page.evaluate(async (text) => window.__tool.chatExchange({ text }), TRANSLATE)
+    await page.waitForFunction(() => !document.querySelector('#summary-edit-note').hidden, null, { timeout: 10000 })
+    check(`example, ${design}: asking for a change makes it`, edit.steps === 1, String(edit.steps))
+    await page.locator('wa-chat-panel .wa-chat__close').click()      // it would cover the change
+    await capture(page, 'w8-changed', design)
+}
+
+/* ── The main page, in each design on trial (issue 052) ─────────────────────────
+   Where everybody starts, and the guide never showed it. */
+
+async function mainPage(design) {
+    // Three copies sets the tool in two columns when there is room, and a picture
+    // that wide is too small to read on a phone.
+    const page = await open({ example: EXAMPLE, design, scale: shotsById['m1-add'].scale, width: design === 'copies' ? 660 : undefined })
+    const panel = page.locator('vd-workflow')
+    const state = (want) => page.waitForFunction((w) => document.querySelector('vd-workflow').state === w, want, { timeout: 60000 })
+    await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'domcontentloaded' })
+    await page.waitForFunction(() => !!window.__tool, null, { timeout: 30000 })
+    // The support chat's button floats over the corner of whatever is underneath.
+    await page.addStyleTag({ content: '.vd-chat{display:none!important}' })
+    await capture(page, 'm1-add', design)
+    await panel.locator('input[type=file]').setInputFiles(recording())
+    await state('ready')
+    await panel.locator('.quote').filter({ hasText: /£|p\b/ }).first().waitFor()
+    check(`main page, ${design}: a price before anything is sent`, true)
+    await capture(page, 'm2-price', design)
+    await panel.locator('[data-act=run]').click()
+    await state('key')
+    await capture(page, 'm3-key', design)
+    await panel.locator('[data-el=key]').fill('sk-or-v1-mock-qa-to-docs')
+    await panel.locator('[data-el=save]').click()
+    await state('results')
+    check(`main page, ${design}: the debrief is back`, /£11,000/.test(await panel.locator('[data-pane=debrief]').textContent()))
+    await capture(page, 'm4-result', design)
+}
+
+try {
+    await workbench()
+    // A tab of its own for each design, so the three can be walked at the same time.
+    for (const walk of [mainPage, workbenchExample]) await Promise.all(['markedup', 'copies', 'reply'].map(walk))
+    const taken = manifest.shots.flatMap(s => (s.designs || ['']).map(d => d ? `${s.id}--${d}` : s.id))
+    check('every declared picture was taken', taken.every(id => seen.has(id)), taken.filter(id => !seen.has(id)).join(' '))
 
     check('no page errors', errs.length === 0, errs.slice(0, 4).join(' | '))
 } catch (e) {

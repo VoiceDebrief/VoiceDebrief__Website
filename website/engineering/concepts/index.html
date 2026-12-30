@@ -21,15 +21,17 @@
 <link rel="stylesheet" href="../eng.css">
 <link rel="stylesheet" href="concepts.css">
 <script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.15/wa-site-nav.js"></script>
+<link rel="stylesheet" href="/page-designs.css">
+<script type="module" src="/components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js"></script>
 </head>
 <body>
 
 <wa-site-nav></wa-site-nav>
 
-<div class="hero">
+<div class="hero" data-group="built">
   <div class="wrap">
     <div class="crumb"><a href="../">engineering</a> / concepts</div>
-    <h1>Meaning lives in a definition. Words are just labels attached to it.</h1>
+    <h1><span>Meaning lives in a definition. Words are just labels attached to it.</span></h1>
     <p class="lead">Store a nuance in an English word and every translation inherits whatever
       that word got wrong. Store it in a <strong>concept</strong> — a definition, a scope note,
       and one label per culture — and translating stops being word-to-word.
@@ -149,12 +151,13 @@
   </div>
 </section>
 
-<footer>
+<footer data-own>
   <div class="wrap">© 2026 SGraph / The Cyber Boardroom — CC BY 4.0 ·
     <a href="../">Engineering</a> · <a href="../../">Home</a> ·
     <a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription">GitHub</a> ·
     <a href="../../versions/"><span id="site-version">dev</span></a></div>
 </footer>
+<template><vd-footer></vd-footer></template><vd-words hidden></vd-words>
 
 <script>fetch('/version.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'dev').then(v=>{document.getElementById('site-version').textContent=v.trim()}).catch(()=>{})</script>
 <script type="module" src="concepts.js"></script>

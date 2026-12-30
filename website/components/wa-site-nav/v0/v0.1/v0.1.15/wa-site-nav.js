@@ -224,8 +224,9 @@ const MENU = [
     { label: 'Engineering', href: '/engineering/', children: ENGINEERING },
 ]
 
-/* The trial header. Every page here is already in MENU: this chooses what leads
-   and lists each page once. It does not add a page or rename one. */
+/* The trial header. This chooses what leads and lists each page once. Every page
+   is already in MENU and keeps its name, but for one: About and contact is new
+   (issue 052), and until a design is chosen only these three link to it. */
 const LEAD = [
     ['/user-guide/', 'How it works'],
     ['/#cost',       'What it costs'],
@@ -234,8 +235,9 @@ const LEAD = [
 /* Where each of the three pages that sat in two menus does NOT need to be again.
    Library keeps the two that answer a visitor's question, Tools keeps the tool. */
 const TWICE = { Library: ['/tools/extract-audio/'], Engineering: ['/engineering/security/', '/engineering/wasm/'] }
+const NEW = { Library: [['/about/', 'About and contact']] }
 const GROUPS = MENU.filter(m => !Array.isArray(m)).map(g =>
-    ({ ...g, children: g.children.filter(([href]) => !(TWICE[g.label] || []).includes(href)) }))
+    ({ ...g, children: [...g.children.filter(([href]) => !(TWICE[g.label] || []).includes(href)), ...(NEW[g.label] || [])] }))
 
 // What a group's own landing page is called in the small-screen panel, where
 // there is no parent link to click — "Library ▸ Library" reads like a mistake.
@@ -326,7 +328,7 @@ nav.main .i18n-link > a::after{content:"↗";font-size:.7em;margin-left:5px;opac
 :host(.open) .panel{display:block}
 .sub{background:var(--vd-b,#F8FAFC);padding:8px 0;border-bottom:1px solid var(--vd-l,#E3E9EF)}
 .sub .wrap{justify-content:flex-start}
-.sub span{font-size:calc(var(--vd-lbl,1)*.66rem);font-weight:700;letter-spacing:calc(var(--vd-track,1)*.12em);color:var(--vd-f,#8697A8);margin-right:4px}
+.sub span{text-transform:uppercase;font-size:calc(var(--vd-lbl,1)*.66rem);font-weight:700;letter-spacing:calc(var(--vd-track,1)*.12em);color:var(--vd-f,#8697A8);margin-right:4px}
 .sub nav{display:flex;flex-wrap:wrap;gap:0}
 .sub a{margin-left:14px;font-size:.83rem;color:var(--vd-t,#45596E);text-decoration:none}
 .sub a:hover{color:var(--vd-i,#0B1B2B)}
@@ -400,6 +402,15 @@ const TRIAL_CSS = `
 .d-reply .g li a{border-radius:999px;padding:6px 11px;margin:0 -11px}
 .d-reply .g li a:hover,.d-reply .g li a.active{background:var(--vd-x3);color:var(--vd-i)}
 
+/* The engineering pages' own row. */
+.sub{padding:7px 0;background:var(--vd-p)}
+.sub span{font-size:1rem;letter-spacing:0;text-transform:none;font-weight:700;color:var(--vd-i);margin-right:6px}
+.sub nav{gap:0 4px}
+.sub a{margin:0;padding:4px 8px;border:0;border-radius:4px;font-size:1rem;color:var(--vd-t)}
+.sub a.active{border:0;font-weight:500;color:var(--vd-i);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.sub a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.sub a:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+
 /* On a phone: three links, then four groups that fold. */
 .trial .panel{position:absolute;left:0;right:0;top:100%;z-index:50;background:var(--vd-p);padding:6px 0 20px;
   border-bottom:1px solid var(--vd-l);box-shadow:0 22px 34px var(--vd-sh)}
@@ -420,6 +431,9 @@ const TRIAL_CSS = `
 /* A phone's first screen has the headline, the example, two buttons and the
    recording statement to hold, so the header gives up what it can spare. */
 @media (max-width:620px){header.trial{padding:11px 0 10px}}
+/* The workbench has a language button too, and the name of the product goes before
+   both: the design button shows its colours and keeps its name for a screen reader. */
+@media (max-width:480px){.tongues .badge,.tongues .scheme .short{display:none}.tongues .right{gap:6px}}
 @media (max-width:1000px){.lead{gap:0 22px;margin-left:16px}.d-copies .g{padding-left:16px;padding-right:12px}}
 @media (prefers-reduced-motion:no-preference){.all:not([hidden]){animation:open .18s ease-out}
   @keyframes open{from{opacity:0;transform:translateY(-8px)}}}
@@ -511,7 +525,7 @@ class WaSiteNav extends HTMLElement {
 
         const root = this.shadowRoot || this.attachShadow({ mode: 'open' })
         root.innerHTML = `<style>${CSS}${trial ? TRIAL_CSS : ''}</style>
-<header${trial ? ` class="trial d-${design}"` : ''}>
+<header${trial ? ` class="trial d-${design}${this.querySelector('[slot=locale]') ? ' tongues' : ''}"` : ''}>
   <a class="skip" href="#content">Skip to the page</a>
   <div class="wrap">
     <div class="brand"><a href="/">Voice<em>Debrief</em></a>
@@ -533,7 +547,7 @@ class WaSiteNav extends HTMLElement {
         + '<a class="chat" href="/#support-chat">Support chat</a>' : panel}</nav></div></div>
 </header>` + (inEngineering ? `
 <div class="sub">
-  <div class="wrap"><span>ENGINE ROOM</span>
+  <div class="wrap"><span>Engine room</span>
     <nav aria-label="Engineering sections">${ENGINEERING.map(l => link(l, section)).join('')}</nav>
   </div>
 </div>` : '')

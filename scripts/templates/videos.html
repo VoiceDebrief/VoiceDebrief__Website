@@ -77,11 +77,13 @@
      margin-bottom:26px;font-size:.86rem;color:var(--muted)}
 </style>
 <script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.15/wa-site-nav.js"></script>
+<link rel="stylesheet" href="/page-designs.css">
+<script type="module" src="/components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js"></script>
 </head>
 <body>
 <wa-site-nav></wa-site-nav>
 
-<div class="page-head">
+<div class="page-head" data-own>
   <div class="wrap">
     <h1>See it work</h1>
     <p>Short demos of the product doing the job, and longer explanations of how it is
@@ -90,35 +92,51 @@
   </div>
 </div>
 
-<main>
+<main data-own>
   <div class="wrap">
 <!--VIDEOS-->
 
   </div>
 </main>
+<template>
+<div class="page-head" data-group="help">
+  <div class="wrap">
+    <h1><span>Videos</span></h1>
+    <p>Short films of VoiceDebrief at work. Nothing loads from YouTube until you press play. After
+      that, YouTube knows you watched.</p>
+  </div>
+</div>
 
-<footer>
+<main>
+  <div class="wrap">
+<!--VIDEOS-TRIAL-->
+  </div>
+</main>
+</template><vd-words hidden></vd-words>
+
+<footer data-own>
   <div class="wrap">© 2026 SGraph / The Cyber Boardroom — CC BY 4.0 ·
     <a href="../">Home</a> · <a href="../library/">Library</a> ·
     <a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription">GitHub</a> ·
     <a href="../versions/"><span id="site-version">dev</span></a></div>
 </footer>
+<template><vd-footer></vd-footer></template><vd-words hidden></vd-words>
 <script>fetch('/version.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'dev').then(v=>{document.getElementById('site-version').textContent=v.trim()}).catch(()=>{})</script>
 <script>
 /* Facade: swap the card's poster for the player only when asked. youtube-nocookie
    avoids the tracking cookie until playback, and nothing at all is fetched before
-   the click. */
-document.querySelectorAll('.vid__play').forEach(function (btn) {
-  btn.addEventListener('click', function () {
-    var id = btn.dataset.yt;
-    if (!id) return;
-    var f = document.createElement('iframe');
-    f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0';
-    f.title = btn.getAttribute('aria-label') || 'Video';
-    f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture';
-    f.allowFullscreen = true;
-    btn.replaceWith(f);
-  });
+   the click. One listener for the page, because choosing another design puts other
+   cards on it. */
+document.addEventListener('click', function (e) {
+  var btn = e.target.closest('.vid__play')
+  if (!btn || !btn.dataset.yt) return
+  var f = document.createElement('iframe');
+  f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(btn.dataset.yt) + '?autoplay=1&rel=0';
+  f.title = btn.getAttribute('aria-label') || 'Video';
+  f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture';
+  f.allowFullscreen = true;
+  btn.replaceWith(f);
+  f.focus();          // the button that had it is gone
 });
 </script>
 </body>

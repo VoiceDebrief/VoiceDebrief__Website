@@ -104,7 +104,7 @@ function renderMatrix() {
               ${prop ? `<span class="prop">→ ${esc(prop)}</span>` : ''}</td>`
         }).join('')}
       </tr>`).join('')
-    view.innerHTML = `<div class="tablewrap"><table class="matrix">
+    view.innerHTML = `<div class="tablewrap" tabindex="0" role="region" aria-label="Every concept, in each language"><table class="matrix">
       <thead><tr><th scope="col">concept</th>
         ${data.locales.map(l => `<th scope="col">${FLAG[l] || ''} ${l}</th>`).join('')}</tr></thead>
       <tbody>${rows}</tbody></table></div>
@@ -177,7 +177,7 @@ function renderGraph() {
     }).join('')
     const width = W
 
-    view.innerHTML = `<div class="graphwrap">
+    view.innerHTML = `<div class="graphwrap" tabindex="0" role="region" aria-label="How the concepts relate">
       <svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img"
            aria-label="Concept relations: solid lines are broader-to-narrower, dashed lines are related">
         ${heads}${edges.join('')}${nodes}

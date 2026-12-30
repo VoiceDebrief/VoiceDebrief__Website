@@ -27,7 +27,7 @@ Usage:
     python3 scripts/build_content.py --out /tmp/x    # build elsewhere (tests)
 """
 
-import argparse, datetime, glob, html, json, os, re, sys
+import argparse, datetime, glob, html, itertools, json, os, re, sys
 
 REPO_URL = 'https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -43,6 +43,12 @@ VIDEO_KINDS = ('short', 'demo', 'explainer')   # also the display order
 # A YouTube id is 11 chars of [A-Za-z0-9_-]. Validated so a typo fails the build
 # rather than shipping a dead embed.
 YT_ID_RE = re.compile(r'^[A-Za-z0-9_-]{11}$')
+
+
+# Bold may hold italics: `**A folded *What ran* record**` reached the page with
+# its asterisks showing, because the text between ** and ** could not hold one.
+BOLD_RE = re.compile(r'\*\*((?:[^*]|\*(?!\*))+?)\*\*')
+ITALIC_RE = re.compile(r'(?<![*\w])\*([^*\n]+)\*')
 
 
 class ContentError(Exception):
@@ -78,8 +84,8 @@ def _inline(s):
     is never built by trusting a string."""
     s = html.escape(s, quote=False)
     s = re.sub(r'`([^`]+)`', r'<code>\1</code>', s)
-    s = re.sub(r'\*\*([^*]+)\*\*', r'<strong>\1</strong>', s)
-    s = re.sub(r'(?<![*\w])\*([^*\n]+)\*', r'<em>\1</em>', s)
+    s = BOLD_RE.sub(r'<strong>\1</strong>', s)
+    s = ITALIC_RE.sub(r'<em>\1</em>', s)
     def link(m):
         text, href = m.group(1), m.group(2)
         if not re.match(r'^(https?://|/|#|mailto:)', href):
@@ -148,7 +154,7 @@ def md_to_html(md, where=''):
 def md_to_text(md):
     """Plain text for summaries, RSS descriptions and the manifest."""
     t = re.sub(r'`([^`]+)`', r'\1', md)
-    t = re.sub(r'\*\*([^*]+)\*\*', r'\1', t)
+    t = ITALIC_RE.sub(r'\1', BOLD_RE.sub(r'\1', t))
     t = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', t)
     t = re.sub(r'^\s*([-*+]|\d+[.)])\s+', '', t, flags=re.M)
     t = re.sub(r'^#{1,6}\s+', '', t, flags=re.M)
@@ -250,6 +256,12 @@ def load_videos(problems):
         if dur and not re.match(r'^\d{1,2}:\d{2}$', dur):
             problems.append(f'{where}: duration must look like 2:23, got {dur!r}')
 
+        # A picture of ours, so a page of films is not a page of dark boxes. Never
+        # YouTube's own: asking for one tells YouTube who opened this page.
+        cover = meta.get('cover', '')
+        if cover and not os.path.exists(os.path.join(ROOT, 'website/videos/covers', cover)):
+            problems.append(f'{where}: cover {cover!r} is not in website/videos/covers/')
+
         slug = meta.get('slug') or os.path.basename(path)[:-3]
         slug = re.sub(r'[^a-z0-9-]+', '-', slug.lower()).strip('-')
         if slug in seen:
@@ -263,6 +275,9 @@ def load_videos(problems):
             'kind': kind, 'youtube_id': yt, 'duration': dur,
             'version': meta.get('version'), 'tags': meta.get('tags', []),
             'status': status, 'blurb': md_to_text(body)[:400],
+            # What it is about, in today's words: three of the first four were named
+            # after what the product was called then. `title` stays YouTube's.
+            'title_now': meta.get('title_now', ''), 'cover': cover, 'best': meta.get('best') == 'yes',
             'html': md_to_html(body, where), 'source': where,
         })
     # same-day videos tie on date; the version they demo restores publishing order
@@ -335,6 +350,9 @@ def load_posts(ordered_versions, problems):
 
 # --- rendering -----------------------------------------------------------------
 
+LATEST = 10
+
+
 def render_index(posts, template):
     articles = []
     for p in posts:
@@ -348,7 +366,20 @@ def render_index(posts, template):
             f'      <div class="meta">{meta}{tags}</div>\n'
             f'{p["html"]}\n'
             f'    </article>')
-    return template.replace('<!--POSTS-->', '\n\n'.join(articles))
+    # The older ones are grouped by month. Every group is open in the page as it
+    # is written, so nothing is hidden from a search engine, from a browser
+    # without JavaScript, or from Signal; the three designs on trial fold them
+    # (a script in the template). An address like #a-post opens its own month.
+    blocks = articles[:LATEST]
+    for month, group in itertools.groupby(zip(posts[LATEST:], articles[LATEST:]), key=lambda x: x[0]['date'][:7]):
+        old = [a for _, a in group]
+        name = f'{MONTHS[int(month[5:]) - 1]} {month[:4]}'
+        more = any(p['date'][:7] == month for p in posts[:LATEST])
+        blocks.append(f'    <details class="month" open>\n'
+                      f'      <summary>{"Earlier in " if more else ""}{name} '
+                      f'<span>{len(old)} update{"" if len(old) == 1 else "s"}</span></summary>\n\n'
+                      + '\n\n'.join(old) + '\n    </details>')
+    return template.replace('<!--POSTS-->', '\n\n'.join(blocks))
 
 
 # Grouped by editorial role rather than by YouTube's format: a "short" here is a
@@ -401,7 +432,38 @@ def render_videos(videos, template):
                 'point YouTube sees you, as it would on any site. Until then, nothing leaves '
                 'this page.</p>')
         body = note + '\n\n' + '\n\n'.join(sections)
-    return template.replace('<!--VIDEOS-->', body)
+    return template.replace('<!--VIDEOS-->', body).replace('<!--VIDEOS-TRIAL-->', render_videos_trial(videos))
+
+
+def render_videos_trial(videos):
+    """The same films in the three designs on trial (issue 052): one list with the
+    best first, each with a cover and the name it would have today."""
+    if not videos:
+        return '    <p class="vid-empty">There are no videos yet. <a href="/#add">Watch the sample</a> instead.</p>'
+    cards = []
+    for v in sorted(videos, key=lambda v: not v['best']):          # a stable sort: the rest stay newest first
+        name = v['title_now'] or v['title']
+        said = '{0} min {1} s'.format(*(int(n) for n in v['duration'].split(':'))) if v['duration'] else ''
+        meta = html.escape(v['date_label'], quote=False)
+        if v['version']:
+            meta += f', showing <a href="/versions/">{html.escape(v["version"], quote=False)}</a>'
+        if name != v['title']:
+            meta += f'. On YouTube it’s called “{html.escape(v["title"], quote=False)}”.'
+        cards.append(
+            f'      <article class="vid" id="{v["slug"]}">\n'
+            f'        <button class="vid__play" type="button" data-yt="{v["youtube_id"]}"\n'
+            f'                aria-label="Play: {html.escape(name, quote=True)}{", " + said if said else ""}">\n'
+            + (f'          <img src="covers/{html.escape(v["cover"], quote=True)}" alt="" width="960" height="540" loading="lazy">\n' if v['cover'] else '')
+            + '          <span class="vid__tri">▶</span>'
+            + (f'<span class="dur">{html.escape(v["duration"], quote=False)}</span>' if v['duration'] else '') + '\n'
+            f'        </button>\n'
+            f'        <div class="vid__body">\n'
+            f'          <h2>{html.escape(name, quote=False)}</h2>\n'
+            f'{v["html"]}\n'
+            f'          <p class="vid__meta">{meta}</p>\n'
+            f'        </div>\n'
+            f'      </article>')
+    return '    <div class="vid-grid">\n' + '\n'.join(cards) + '\n    </div>'
 
 
 def render_feed(posts):
@@ -493,7 +555,7 @@ def build(out_dir, check_only=False):
              ('/videos/', max((v['date'] for v in live_videos), default=None)),
              # Nobody can use the product without a key, so the page that gets
              # them one is a landing page in its own right, not an appendix.
-             ('/openrouter-key/', None), ('/user-guide/', None),
+             ('/openrouter-key/', None), ('/user-guide/', None), ('/about/', None),
              ('/library/', None), ('/tools/', None), ('/tools/extract-audio/', None), ('/tools/text-to-speech/', None),
              ('/tools/transcribe-media/', None),
              ('/engineering/', None), ('/engineering/pipeline/', None),

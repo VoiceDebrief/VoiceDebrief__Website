@@ -20,15 +20,17 @@
 <script src="/vd-theme.js"></script>
 <link rel="stylesheet" href="../eng.css">
 <script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.15/wa-site-nav.js"></script>
+<link rel="stylesheet" href="/page-designs.css">
+<script type="module" src="/components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js"></script>
 </head>
 <body>
 
 <wa-site-nav></wa-site-nav>
 
-<div class="hero">
+<div class="hero" data-group="built">
   <div class="wrap">
     <div class="crumb"><a href="../">engineering</a> / docs</div>
-    <h1>Docs that cannot lie: if it isn't in the reality doc, it doesn't exist.</h1>
+    <h1><span>Docs that cannot lie: if it isn't in the reality doc, it doesn't exist.</span></h1>
     <p class="lead">Documentation drifts unless something forces it to stay true. Here the
       forcing function is a rule, applied in the same commit as every change.</p>
     <div class="status-strip">
@@ -73,7 +75,7 @@
     <h2>The doc estate, as of this deploy</h2>
     <p class="sub">Every markdown doc in <code>library/</code> and <code>team/</code>, indexed by CI at
       deploy time. (The <code>team/humans/</code> area is human-only and deliberately unindexed.)</p>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Every public document">
       <table id="docs-table">
         <thead><tr><th>Doc</th><th>Area</th><th>Path</th></tr></thead>
         <tbody><tr><td colspan="3" class="loading">loading docs.json…</td></tr></tbody>
@@ -108,13 +110,14 @@
   </div>
 </section>
 
-<footer>
+<footer data-own>
   <div class="wrap">
     <div>© 2026 SGraph / The Cyber Boardroom · Site content CC BY 4.0 &nbsp;·&nbsp;
       <a href="../../versions/"><span id="site-version">dev</span></a></div>
     <div><a href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription">GitHub</a></div>
   </div>
 </footer>
+<template><vd-footer></vd-footer></template><vd-words hidden></vd-words>
 
 <script type="module">
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -127,7 +130,7 @@ try {
     document.getElementById('d-team').textContent = String(team)
     document.querySelector('#docs-table tbody').innerHTML = d.docs.map(x => `
         <tr><td><a href="${esc(x.url)}">${esc(x.title)}</a></td>
-            <td><span class="tag ${x.area === 'library' ? 'info' : 'ok'}">${esc(x.area.toUpperCase())}</span></td>
+            <td><span class="tag ${x.area === 'library' ? 'info' : 'ok'}">${esc(x.area[0].toUpperCase() + x.area.slice(1))}</span></td>
             <td><code>${esc(x.path)}</code></td></tr>`).join('')
 } catch { document.getElementById('d-count').textContent = 'docs.json unavailable' }
 </script>
