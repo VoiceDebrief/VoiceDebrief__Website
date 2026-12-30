@@ -104,10 +104,8 @@ other page. In Signal the other pages are what they were.
 - The videos have covers of our own and names in today's words. Nothing is asked
   of YouTube until somebody presses play, covers included.
 - The updates show the latest ten and fold the older months.
-- About and contact, a new page: who makes this, how to reach us, and what each
-  outside service receives. It is in the menu of the three, and in no other.
-- The podcast tool says before the link is sent that it goes to an outside
-  service. Today's page stays without that note, as its owner asked.
+- About and contact, a new page: who makes this, how to reach us, and what the
+  main outside services receive. It is in the menu of the three, and in no other.
 - A page that is not there says what to try instead.
 - Nothing moves while a page loads.
 

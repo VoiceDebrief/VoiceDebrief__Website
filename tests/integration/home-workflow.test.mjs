@@ -442,7 +442,7 @@ try {
        to stay; the rest is what the audit wanted said plainly. */
     const KEPT = ['Getting a key takes about two minutes', 'If your device can produce an audio file, this will read it',
         '~£0.003', 'under £0.20', 'not affiliated with, or endorsed by',
-        'Up to 8.7p', 'Up to 24p in total', 'We can’t tell you which', 'send what you enter to other services', 'This is a scripted example']
+        'Up to 8.7p', 'Up to 24p in total', 'We can’t tell you which', 'What you write there goes to an outside AI service', 'This is a scripted example']
     const says = at['signal 1440x900'].text
     for (const design of DESIGNS) {
         const all = SIZES.map(([w, h]) => [`${w}x${h}`, at[`${design} ${w}x${h}`]])

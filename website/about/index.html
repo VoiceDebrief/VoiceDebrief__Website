@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="canonical" href="https://voicedebrief.ai/about/">
 <title>About and contact — VoiceDebrief</title>
-<meta name="description" content="Who makes VoiceDebrief, how to reach them, and what each outside service receives when you use it.">
+<meta name="description" content="Who makes VoiceDebrief, how to reach them, and what the main outside services receive when you use it.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VoiceDebrief">
 <meta property="og:title" content="About and contact — VoiceDebrief">
-<meta property="og:description" content="Who makes VoiceDebrief, how to reach them, and what each outside service receives when you use it.">
+<meta property="og:description" content="Who makes VoiceDebrief, how to reach them, and what the main outside services receive when you use it.">
 <meta property="og:url" content="https://voicedebrief.ai/about/">
 <meta property="og:image" content="https://voicedebrief.ai/share.png">
 <meta property="og:image:width" content="1200">
@@ -42,15 +42,13 @@ section a{color:var(--accent-2)}
 <div class="hero" data-group="about">
   <div class="wrap">
     <h1><span>About VoiceDebrief</span></h1>
-    <p class="lead">Who makes it, how to reach us, and what each outside service receives when you
-      use it.</p>
+    <p class="lead">Who makes it, how to reach us, and what the main outside services receive when
+      you use it.</p>
   </div>
 </div>
 
 <!-- Everything on this page can be checked against the code or another page of this
-     site. STILL MISSING, and only the owner can supply them: the legal name behind
-     VoiceDebrief, its country, and an address to write to. They belong in the next
-     section, before this page goes on the live site. -->
+     site. -->
 <section>
   <div class="wrap">
     <h2>Who makes it</h2>
@@ -78,9 +76,10 @@ section a{color:var(--accent-2)}
 
 <section id="services">
   <div class="wrap">
-    <h2>What each outside service receives</h2>
+    <h2>What the main outside services receive</h2>
     <p class="sub">We have no server holding your audio. Your browser talks to these services
-      itself, and only when you use the part that needs them.</p>
+      itself, and only when you use the part that needs them. <a href="/tools/">The tools page</a>
+      says what each of our extra tools sends.</p>
     <dl class="each">
       <dt>OpenRouter</dt>
       <dd>Your recording, its text, your questions and your key, once you press the button that runs
@@ -89,13 +88,9 @@ section a{color:var(--accent-2)}
       <dt>The support chat</dt>
       <dd>What you type in it. It goes to <code>n8n.itwithus.com</code> and on to an AI service that
         writes the answer.</dd>
-      <dt>The podcast and YouTube tool</dt>
-      <dd>The link you paste. It goes through <code>voicedebrief-proxy.joeybota.workers.dev</code> to
-        a service that fetches the recording and writes it down.</dd>
       <dt>YouTube</dt>
-      <dd>Nothing until you press play on <a href="/videos/">a film</a>. Then its player loads, from
-        the address YouTube offers for pages without tracking cookies. The podcast and YouTube tool
-        also shows a video’s picture from YouTube.</dd>
+      <dd>On <a href="/videos/">the videos page</a>, nothing until you press play. Then its player
+        loads, from the address YouTube offers for pages without tracking cookies.</dd>
       <dt>Where the software comes from</dt>
       <dd>Your browser fetches the parts that do the work from <code>dev.tools.sgraph.ai</code>,
         <code>tools.sgraph.ai</code>, <code>cdn.jsdelivr.net</code> and <code>unpkg.com</code>. They
