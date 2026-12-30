@@ -2,6 +2,29 @@
   "note": "Written by scripts/record_baseline_changes.py on each qa push whose screenshots moved. A change is a record, not a failure \u2014 the review question is whether the movement matches the work the commit set out to do.",
   "entries": [
     {
+      "date": "2026-12-30 23:07 UTC",
+      "commit": "715de8648fca79abdaef168d0241757ce7d19bf0",
+      "commit_url": "https://github.com/VoiceDebrief/VoiceDebrief__Website/commit/715de8648fca79abdaef168d0241757ce7d19bf0",
+      "run": "100",
+      "run_url": "https://github.com/VoiceDebrief/VoiceDebrief__Website/actions/runs/52858585784",
+      "base_version": "v0.1.35",
+      "armed": [
+        "m1-add--boil",
+        "m2-price--boil",
+        "m3-key--boil",
+        "m4-result--boil",
+        "w1-start--boil",
+        "w2-options--boil",
+        "w3-key--boil",
+        "w4-results--boil",
+        "w5-steps--boil",
+        "w6-chat--boil",
+        "w7-ask--boil",
+        "w8-changed--boil"
+      ],
+      "changes": []
+    },
+    {
       "date": "2026-12-30 00:37 UTC",
       "commit": "1e00ee86779ddf7de046fcce49745562b0d570ac",
       "commit_url": "https://github.com/VoiceDebrief/VoiceDebrief__Website/commit/1e00ee86779ddf7de046fcce49745562b0d570ac",

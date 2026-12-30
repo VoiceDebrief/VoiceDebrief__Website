@@ -16,6 +16,12 @@ Newest first.
 
 ---
 
+## 2026-12-30 23:07 UTC — run [#100](https://github.com/VoiceDebrief/VoiceDebrief__Website/actions/runs/52858585784) · commit [`715de86`](https://github.com/VoiceDebrief/VoiceDebrief__Website/commit/715de8648fca79abdaef168d0241757ce7d19bf0) · base v0.1.35
+
+**Armed for the first time:** `m1-add--boil`, `m2-price--boil`, `m3-key--boil`, `m4-result--boil`, `w1-start--boil`, `w2-options--boil`, `w3-key--boil`, `w4-results--boil`, `w5-steps--boil`, `w6-chat--boil`, `w7-ask--boil`, `w8-changed--boil`
+
+---
+
 ## 2026-12-30 00:37 UTC — run [#95](https://github.com/VoiceDebrief/VoiceDebrief__Website/actions/runs/52646840707) · commit [`1e00ee8`](https://github.com/VoiceDebrief/VoiceDebrief__Website/commit/1e00ee86779ddf7de046fcce49745562b0d570ac) · base v0.1.34
 
 **Armed for the first time:** `m1-add--copies`, `m1-add--markedup`, `m1-add--reply`, `m2-price--copies`, `m2-price--markedup`, `m2-price--reply`, `m3-key--copies`, `m3-key--markedup`, `m3-key--reply`, `m4-result--copies`, `m4-result--markedup`, `m4-result--reply`, `w1-start--copies`, `w1-start--markedup`, `w1-start--reply`, `w2-options--copies`, `w2-options--markedup`, `w2-options--reply`, `w3-key--copies`, `w3-key--markedup`, `w3-key--reply`, `w4-results--copies`, `w4-results--markedup`, `w4-results--reply`, `w5-steps--copies`, `w5-steps--markedup`, `w5-steps--reply`, `w6-chat--copies`, `w6-chat--markedup`, `w6-chat--reply`, `w7-ask--copies`, `w7-ask--markedup`, `w7-ask--reply`, `w8-changed--copies`, `w8-changed--markedup`, `w8-changed--reply`
