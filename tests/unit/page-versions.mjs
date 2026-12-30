@@ -1,13 +1,13 @@
 /* A page as each design shows it (issue 052).
 
    The home page holds two sets of words. Signal shows the page's own, marked
-   data-own; the three designs on trial show the <template> after them instead,
+   data-own; the designs on trial show the <template> after them instead,
    less any passage that data-in keeps for another design. website/vd-theme.js
    does that in the browser. This does the same to the text of the file, because
    a test that read it as it stands would find an address, or a promise, that is
    only there in some other design. */
 
-export const TRIAL = ['markedup', 'copies', 'reply']
+export const TRIAL = ['markedup', 'copies', 'reply', 'boil']
 
 /** Take out every element whose opening tag is one that `unwanted` accepts. */
 function without (html, unwanted) {
@@ -28,7 +28,7 @@ function without (html, unwanted) {
     return html
 }
 
-/** { signal, markedup, copies, reply }: the page's HTML in each. */
+/** { signal, markedup, copies, reply, boil }: the page's HTML in each. */
 export function versions (html) {
     html = html.replace(/<!--[\s\S]*?-->/g, '')
     const all = { signal: html.replace(/<template>[\s\S]*?<\/template>/g, '') }
@@ -41,7 +41,7 @@ export function versions (html) {
     return all
 }
 
-/** The footer the three share. Its words and links are in the component, not in
+/** The footer they share. Its words and links are in the component, not in
     any page: { links: [[address, label], …], html }. */
 export function sharedFooter (js) {
     const groups = /export const GROUPS = (\[[\s\S]*?\n\])\n/.exec(js)[1]

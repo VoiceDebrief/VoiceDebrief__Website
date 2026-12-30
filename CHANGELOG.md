@@ -18,7 +18,41 @@ the Updates page is the story. One entry per tag, newest first, grounded in
 
 ## Unreleased
 
-Nothing yet.
+**A fifth design to choose from: Boil it down** (issue 052). It is on trial, like
+Marked up, Three copies and The reply, and on the test site only. Signal is still
+the design the site opens on, and looks as it did.
+
+- The first screen boils a friend's voice note down while you watch: every word,
+  then the debrief, then the point. Drag the slider back and the words return.
+  Nothing in the note is rewritten, the count under it is of the words that are
+  there, and it says that the note is scripted.
+- Size is the only thing that stresses anything, and the red gets stronger as the
+  words get fewer. Nothing is boxed in or highlighted to make it stand out.
+- The tool is a sentence: "Write up a recording in English, with a translation if
+  need be, without an infographic, for at most 8.7p." The underlined words are the
+  options, and the price changes with them.
+- Your own result comes back on the same slider, and opens at the point. The point
+  is the sentence the debrief already ends on, with the list of what there is to do.
+  What we ask of the AI model has not changed, so your own words do not shrink one by
+  one as the example's do: the slider steps between three texts.
+- Every other page follows: the workbench, the key guide, the tools, and the user
+  guide, with pictures taken in this design.
+
+**Repaired in Marked up, Three copies and The reply.** Some outlines had gone
+missing: the dashed one around the drop area on Extract audio, and those on the
+concepts page. A button that is switched off had lost its grey ground. The name of
+the pages' line colour had been used for a width. A test now fails if a design does
+that again.
+
+In the user guide of the designs on trial, the caption under a finished result now
+says "The short version comes first, and every word is one click away", which is true
+in all four of them.
+
+**Internal.** `vd-boil` v0.1.0 is the note that boils down, `vd-workflow` v0.1.5 the
+sentence and the slider, `wa-site-nav` v0.1.16 the header. `wa-result-card` v0.1.4,
+`wa-facts-card` v0.1.1 and `wa-key-panel` v0.1.6 can be reached with `::part()`.
+Every check that ran in four designs runs in five, with four journeys through the
+tool that only this design needs, and four tests that hold `vd-boil` to its rules.
 
 ## [v0.1.35](https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/compare/v0.1.34...v0.1.35) — 30 Dec 2026
 

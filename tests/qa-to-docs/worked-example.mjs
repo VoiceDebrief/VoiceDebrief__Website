@@ -2,7 +2,7 @@
 
    The user guide's first pictures were of a recording that says "this is me
    recording a voice memo that we can use in our tests", which shows a reader
-   nothing about what the tool is for. The three designs on trial are illustrated
+   nothing about what the tool is for. The designs on trial are illustrated
    with the example the home page uses: the same words, from the file the free
    sample plays (website/app/demo.js), so the guide, the home page and the sample
    can never tell three different stories.

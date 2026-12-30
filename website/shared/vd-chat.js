@@ -1,6 +1,6 @@
 // VoiceDebrief support chat (n8n Chat Trigger + Claude Haiku). Backend: n8n workflow NlKHyqrb7KEdx1EQ.
 /* What loads, and when (issue 052). Signal loads the package with the page, as
-   it always has. The three designs on trial load it when somebody opens the
+   it always has. The designs on trial load it when somebody opens the
    chat: it is 440 KB, nearly twice the rest of the page, and most visits never
    open it. Until then the button in the corner is this file's own, drawn like
    the package's. On a phone there is no button, because it lay across the

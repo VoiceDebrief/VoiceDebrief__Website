@@ -364,7 +364,7 @@ try {
        Only layout is asked about here, so nothing outside this origin answers.
        The engine is left LOADING rather than refused: that is the first screen a
        visitor gets, and a refusal would swap it for an error. */
-    const DESIGNS = ['signal', 'markedup', 'copies', 'reply']
+    const DESIGNS = ['signal', 'markedup', 'copies', 'reply', 'boil']
     // Two of these are what a laptop leaves a page under its tabs and toolbar, and
     // 390x664 is a phone with the browser's own bars showing.
     const SIZES = [[1440, 900], [1366, 768], [1280, 720], [1100, 1000], [1010, 900], [900, 1000], [768, 1024], [390, 844], [390, 664], [360, 740]]
@@ -408,8 +408,8 @@ try {
             // How far down the last of what has to be on the first screen reaches.
             first: Math.round(Math.max(...lines.map(r => r.bottom), ...[document.querySelector('h1'), document.querySelector('.lede'),
                 sr.querySelector('[data-act=demo]')].map(e => e.getBoundingClientRect().bottom))),
-            // One of the two examples, with the line that says what it is.
-            example: [shown('.example') && shown('.ex-note'), shown('.short') && shown('.short-note')].filter(Boolean).length,
+            // One of the examples, with the line that says what it is.
+            example: [shown('.example') && shown('.ex-note'), shown('.short') && shown('.short-note'), shown('.pot') && shown('.pot-note')].filter(Boolean).length,
             // Room between the words on a sheet and the line printed at its foot.
             // Offsets, because the sheets lie at an angle.
             foot: Math.min(...[...document.querySelectorAll('.example .ex-foot')].filter(f => f.offsetHeight > 1).map(f =>
@@ -424,6 +424,13 @@ try {
             await p.setViewportSize({ width: w, height: h })
             await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
             at[`${design} ${w}x${h}`] = await measure(p)
+            // In Boil it down the window says how large the note can be written.
+            if (design === 'boil') at[`boil ${w}x${h}`].smallest = await p.evaluate(() => {
+                const pot = document.querySelector('vd-boil'); pot.to(0)
+                const px = [...pot.shadowRoot.querySelectorAll('.fit p:not([hidden]) span:not(.gone)')].map(s => parseFloat(getComputedStyle(s).fontSize))
+                pot.to(1)
+                return px.length ? Math.min(...px) : 0
+            })
         }
         // The same words come out a little wider on another system, and take a line
         // more: a first screen that fits to the pixel here is cut off there. So the
@@ -464,6 +471,7 @@ try {
         check(`${design}: what was to stay can be read at every size`, !lost.length, lost.slice(0, 4).join(' | '))
         check(`${design}: one example is shown, with the line that says what it is`, !not(m => m.example === 1), not(m => m.example === 1))
         check(`${design}: nothing in the example is printed over anything else`, !not(m => m.foot >= 6), not(m => m.foot >= 6))
+        if (design === 'boil') check('boil: with every word there, every word can be read', !not(m => m.smallest >= 15), all.map(([s, m]) => `${s}: ${m.smallest}px`).join(' '))
         // The chat button floats 16px in from the right and is 60px wide. On a
         // phone these designs do without it, and the menu opens the chat.
         const under = all.filter(([s, m]) => parseInt(s) > 620 && parseInt(s) < 1366 && m.right > parseInt(s) - 76).map(([s]) => s)
@@ -471,13 +479,15 @@ try {
     }
 
     await Promise.all(DESIGNS.slice(1).map(async (design) => {
-        // Following a topic, with the arrow keys that radio buttons come with.
+        // Following a topic, with the arrow keys that radio buttons come with. It is
+        // marked in colour, and in Boil it down, which marks nothing, by its size.
         const p = await openIn(design, 1280, 800)
-        const marks = () => p.evaluate(() => [1, 2, 3].map(n => {
-            const mark = getComputedStyle(document.querySelector(`.gets-said .t${n}`)), part = getComputedStyle(document.querySelector(`.gets-drawn g.t${n}`))
-            const wave = getComputedStyle(document.querySelector(`.gets-wave .t${n}`))
-            return +(!mark.backgroundSize.startsWith('0') && +part.opacity === 1 && +wave.opacity === 1)
-        }).join(''))
+        const marks = () => p.evaluate((boil) => [1, 2, 3].map(n => {
+            const css = (sel) => { const e = document.querySelector(sel); return e && getComputedStyle(e) }
+            const mark = css(`.gets-said .t${n}`), part = css(`.gets-drawn g.t${n}`), wave = css(`.gets-wave .t${n}`)
+            const stands = boil ? parseFloat(mark.fontSize) > 1.2 * parseFloat(css('.gets-said p').fontSize) : !mark.backgroundSize.startsWith('0') && +wave.opacity === 1
+            return +(stands && +part.opacity === 1)
+        }).join(''), design === 'boil')
         const before = await marks()
         await p.locator('[name=topic]').first().focus()
         await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight')
@@ -532,8 +542,16 @@ try {
     await p3.waitForFunction(() => document.getElementById('site-version').textContent !== '')
     const today = await own()
     await pick('Signal', 'Three copies')
+    const heading = async () => (await p3.locator('h1').allInnerTexts()).join('|').replace(/\s+/g, ' ')
     check('a design chosen from the header menu is applied, words and all', (await measure(p3)).design === 'copies'
-        && (await p3.locator('h1').allInnerTexts()).join('|').replace(/\s+/g, ' ') === 'Record it once. Get three copies.')
+        && await heading() === 'Record it once. Get three copies.')
+    // The tool sets its offers out another way in this one, so it is drawn again.
+    await pick('Three copies', 'Boil it down')
+    const tool = () => p3.locator('vd-workflow .panel').evaluate(e => [e.className.trim(), e.querySelectorAll('.say').length].join())
+    check('and so is the next one chosen, in the tool as well', await heading() === 'Boil a voice note down to what matters'
+        && await tool() === 'panel trial boil empty,1', await tool())
+    await pick('Boil it down', 'Three copies')
+    check('and back', await heading() === 'Record it once. Get three copies.' && await tool() === 'panel trial empty,0', await tool())
     await pick('Three copies', 'Signal')
     check('and going back to Signal gives today\'s page back exactly', await own() === today)
     await pick('Signal', 'Three copies')

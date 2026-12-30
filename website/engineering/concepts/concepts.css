@@ -125,7 +125,7 @@ ul.plain li{margin-bottom:9px;font-size:.95rem}
   .labgrid{grid-template-columns:1fr}
 }
 
-/* The three designs on trial (issue 052): the same parts, at a size that can be
+/* The designs on trial (issue 052): the same parts, at a size that can be
    read. Labels are in the reader's own case, as on every other page. The graph
    keeps its letters: its boxes were measured for them. */
 [data-vd-trial] .viewpick button{min-height:44px;padding:8px 18px;font-size:1rem}

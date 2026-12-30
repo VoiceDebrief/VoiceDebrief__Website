@@ -217,12 +217,13 @@
     section{padding:44px 0 0;margin-top:40px}
   }
 </style>
-<!-- The design trial (issue 052): layouts for the three candidates. Every rule in
-     it is scoped to a design, so Signal never matches one. After the page's own
+<!-- The design trial (issue 052): layouts for the candidates. Every rule in it
+     is scoped to a design, so Signal never matches one. After the page's own
      styles, because it has to win ties with them. -->
 <link rel="stylesheet" href="/home-designs.css">
-<script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.15/wa-site-nav.js"></script>
+<script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.16/wa-site-nav.js"></script>
 <script type="module" src="/components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js"></script>
+<script type="module" src="/components/vd-boil/v0/v0.1/v0.1.0/vd-boil.js"></script>
 <script type="module" src="/home.js"></script>
 <script type="module" src="/shared/vd-chat.js"></script>
 </head>
@@ -254,8 +255,8 @@
       </div>
     </div>
 
-    <!-- What the three designs on trial show instead (issue 052): the wording and
-         the example from the redesign plan. How the two are told apart is in
+    <!-- What the designs on trial show instead (issue 052): the wording and the
+         example from the redesign plan. How the two are told apart is in
          /vd-theme.js, and how each design lays them out in /home-designs.css.
 
          The example's words are the scripted demo's own (app/demo.js), cut where
@@ -264,7 +265,36 @@
          the note says, and a design may move the note but not drop it. A phone
          gets the short version above the tool, and the whole of it below. -->
     <template>
-      <div class="hero-words vd-desk">
+      <vd-boil class="pot" data-in="boil">
+        <div slot="head">
+          <h1>Boil a voice note down to what matters</h1>
+          <p class="lede"><span class="extra">Add a recording. </span>Read every word, the debrief, or just the point.</p>
+        </div>
+        <p data-spare="3">Hey hey, me again, sorry, I know you hate these.</p>
+        <p data-spare="5">So, <span data-keep="1">the dinner.</span> Okay, so I talked to Sam, and Sam talked to
+          Jo, and basically <span data-keep="1">everyone’s got a thing on Friday,</span> it’s a whole saga, I’ll
+          tell you when I see you, so <span data-keep="2">it’s</span> <span data-keep="3">Saturday, not
+          Friday.</span> <span data-keep="2">Same time, same place,</span> I think, unless Sam’s moved it again, he
+          hasn’t, no, he hasn’t.</p>
+        <p><span data-keep="1">Could you</span> <span data-keep="3">bring the big pan,</span> you know the one,
+          <span data-keep="2">the orange one,</span> the heavy one, because <span data-keep="1">ours has got that
+          wobble</span> and last time we nearly lost the rice.</p>
+        <p>Oh! And this is important, don’t let me forget, <span data-keep="3">Jo can’t eat nuts,</span> like
+          properly can’t, <span data-keep="2">so not the thing with the almonds,</span> which I know is your thing,
+          and it’s a great thing, just, not this time.</p>
+        <p data-spare="2">What was the other, oh yeah, <span data-keep="1">parking,</span> don’t even try,
+          <span data-keep="2">just get the bus.</span></p>
+        <p data-spare="4">And <span data-keep="1">Sam’s doing the list,</span> so can you <span
+          data-keep="3">tell me by Wednesday</span> <span data-keep="2">if you’re bringing anybody,</span> because of
+          chairs. We’ve got, what, seven chairs? Eight if you count the stool.</p>
+        <p data-spare="1">Okay. That’s it. I’ll stop. Love you, bye.</p>
+        <p class="pot-note" slot="note">This is a scripted note from a friend, not a real recording. Nothing in it
+          is rewritten.</p>
+      </vd-boil>
+      <!-- The same heading for a screen reader while the pot is away. One of the two at a time. -->
+      <p class="pot-gone" role="heading" aria-level="1" data-in="boil">Boil a voice note down to what matters</p>
+
+      <div class="hero-words vd-desk" data-in="markedup copies reply">
         <h1 data-in="markedup">Turn a voice note into a written debrief</h1>
         <p class="lede" data-in="markedup">Add a recording. Get back what was said, the key points
           and what you need to do. <span class="extra">Add an infographic if you want one.</span></p>
@@ -297,7 +327,7 @@
         <p class="short-note">Scripted example</p>
       </div>
 
-      <div class="example" role="group" aria-label="Example">
+      <div class="example" role="group" aria-label="Example" data-in="markedup copies reply">
         <p class="ex-note">This is a scripted example, not a real recording. The picture is an illustration.</p>
         <div class="ex-said">
           <b class="ex-name">Transcript</b>
@@ -382,7 +412,7 @@
     <!-- id="privacy" rides on the ELEMENT, not on the statement inside it: the
          routing block now lives in the shadow root, and a fragment anchor cannot
          address anything in there. Scrolling to the panel does land the reader on
-         it, which is what the published /#privacy link has always meant. The three
+         it, which is what the published /#privacy link has always meant. The
          designs on trial have a section about it, so there #privacy is that section
          and the tool is #add. -->
     <vd-workflow id="privacy" data-trial-id="add">
@@ -511,7 +541,7 @@
     </div>
   </section>
 
-  <!-- The three designs on trial: the plan's sections, in the plan's order. The
+  <!-- The designs on trial: the plan's sections, in the plan's order. The
        prices are the workflow's own limits, and tests/unit/designs.test.mjs fails
        if the two stop agreeing. The typical costs stand as they were. -->
   <template>
@@ -525,7 +555,7 @@
         <label class="t3"><input type="radio" name="topic" value="3"> <span>Budget</span></label>
       </div>
       <div class="gets-wave">
-        <svg viewBox="0 0 364 40" preserveAspectRatio="none" aria-hidden="true">
+        <svg viewBox="0 0 364 40" preserveAspectRatio="none" aria-hidden="true" data-in="markedup copies reply">
           <rect class="t1" x="44.7" y="1" width="78.4" height="38" rx="4"/>
           <rect class="t2" x="126.1" y="1" width="106" height="38" rx="4"/>
           <rect class="t3" x="235.1" y="1" width="93" height="38" rx="4"/>
@@ -602,7 +632,8 @@
         <p class="note">Illustration only</p>
       </div>
       <div class="gets-foot">
-        <p>This is a scripted example. We added the highlights to show where each point came from.</p>
+        <p data-in="markedup copies reply">This is a scripted example. We added the highlights to show where each point came from.</p>
+        <p data-in="boil">This is a scripted example. We made some words larger to show where each point came from.</p>
         <a class="btn btn-primary" href="#add" data-tool="demo">Watch the sample</a>
         <p class="film">Or see the workbench in use:
           <a href="videos/#chat-with-your-voice-memos">asking a recording questions, on film</a> (2 min 23 s).</p>
@@ -642,8 +673,8 @@
         <div class="card"><h3>Dictaphones and cameras</h3> <span class="fmt">WAV, MP3</span>
           <p>Copy the file off the device.</p></div>
         <div class="card"><h3>Anything else</h3>
-          <p>If your device can produce an audio file, this will read it. We read the format from the
-            file itself, not its name.</p></div>
+          <p>If your device can produce an audio file, this will read it. <span class="more">We read the
+            format from the file itself, not its name.</span></p></div>
       </div>
       <!-- The trademark position, not decoration. It stays on the page. -->
       <p class="note">Chat apps are named here descriptively. VoiceDebrief is not affiliated
@@ -660,7 +691,7 @@
         <h3>The most one run can cost</h3>
         <div class="most">
           <p><b>Up to 8.7p</b> <span>Transcript, translation and debrief</span></p>
-          <p><b>Up to 24p in total</b> <span>With an infographic, only if you tick it</span></p>
+          <p><b>Up to 24p in total</b> <span data-in="markedup copies reply">With an infographic, only if you tick it</span><span data-in="boil">With an infographic, only if you ask for one</span></p>
         </div>
         <h3>A guide to what it does cost</h3>
         <div class="cost-rows">
@@ -682,7 +713,7 @@
         <li><b>A model provider</b> We can’t tell you which</li>
       </ol>
       <p>The text comes back to your browser. We can’t control what the provider does with your
-        recording, so don’t send anything you wouldn’t hand to a stranger.</p>
+        recording, <span class="point">so don’t send anything you wouldn’t hand to a stranger.</span></p>
       <p><b>The support chat works differently.</b> What you write there goes to an outside AI
         service.</p>
       <div class="btns"><a class="btn btn-quiet" href="engineering/security/">Read about security</a></div>
@@ -736,7 +767,7 @@
   </div>
 </footer>
 
-<!-- The three designs on trial: every page, grouped by what a visitor wants. -->
+<!-- The designs on trial: every page, grouped by what a visitor wants. -->
 <template>
   <vd-footer></vd-footer>
 </template><vd-words hidden></vd-words>

@@ -49,7 +49,7 @@ test('no formatting mark reaches the reader', () => {
 })
 
 /* The older updates are grouped by month (issue 052). The groups are open in the
-   file: folding them is the page's own script, in the three designs on trial. */
+   file: folding them is the page's own script, in the designs on trial. */
 test('the latest ten stand in front, and every older one is in its month, open', () => {
     const [front, ...months] = indexHtml.slice(indexHtml.indexOf('<article id="')).split('<details class="month" ')
     const count = (s) => (s.match(/<article id="/g) || []).length
@@ -109,7 +109,7 @@ test('the videos page never embeds a player before the visitor asks', () => {
 })
 
 /* The covers are ours. Asking YouTube for one tells YouTube who opened the page. */
-test('the three designs show every film once, with a cover of ours and today\'s name', () => {
+test('the designs on trial show every film once, with a cover of ours and today\'s name', () => {
     const shown = inEach(readOut('videos/index.html'))
     for (const design of TRIAL) {
         const cards = shown[design].split('<article class="vid" ').slice(1)

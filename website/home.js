@@ -25,7 +25,7 @@
    rejection, and a run that had been stopped then reported itself as broken.
    `live` is the run on screen; an ending that belongs to any other is ignored.
 
-   Signal and the three designs on trial run this same code. Where they differ is
+   Signal and the designs on trial run this same code. Where they differ is
    in what a person is told, so the words are in two tables and the panel decides
    which screen shows them. */
 
@@ -36,7 +36,7 @@ import { loadWorkflow, pathUsd } from './app/workflow.js'
 import { fetchKeyStatus } from './app/openrouter.js'
 import { refusal } from './app/audio-normalise.js'
 import { baseName, textFile, pictureFile, download, zip } from './shared/save-files.js'
-import { plain } from './components/vd-workflow/v0/v0.1/v0.1.4/vd-workflow.js'
+import { plain } from './components/vd-workflow/v0/v0.1/v0.1.5/vd-workflow.js'
 
 // Which designs those are is in vd-theme.js, which marks the page with it.
 const onTrial = () => document.documentElement.hasAttribute('data-vd-trial')
@@ -64,7 +64,7 @@ const ERRORS = {
 }
 const OTHER = ['The pass stopped part way.', 'The recording is still loaded here and can be run again.']
 
-/* The same states on the three designs: what happened, then what to do. */
+/* The same states on the designs on trial: what happened, then what to do. */
 const LOADED = 'Your recording is still loaded.'
 const PLAIN = {
     'no-speech':       ['No speech was found', 'Check that the recording plays and that you can hear someone speaking, then run it again.'],
@@ -169,6 +169,10 @@ function main() {
             panel.setQuote(fmtGbp(pathUsd(def, o)), { plain: pence(pathUsd(def, o)), more: pence(drawn) })
         } catch { panel.setQuote('') }
     }
+    /* Boil it down has the price in its first sentence, before there is a recording. */
+    const priced = () => { if (!file && document.documentElement.dataset.vdTheme === 'boil') quote() }
+    window.addEventListener('vd:theme-changed', priced)
+    priced()
 
     /* ── a recording arrives ───────────────────────────────────────────── */
 
@@ -503,7 +507,7 @@ function main() {
    script violates…"). Moving it into this module is the fix; loosening the
    policy to print a version number would not have been.
 
-   Signal and the three designs have a footer each, so it is written again when
+   Signal and the designs on trial have a footer each, so it is written again when
    the design changes. */
 let version = ''
 const stamp = () => { const el = document.getElementById('site-version'); if (el && version) el.textContent = version }

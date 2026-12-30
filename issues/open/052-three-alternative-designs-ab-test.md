@@ -83,6 +83,36 @@ Decided by the owner, 30 Dec: `/about/` gives no legal name, country or address,
 the podcast and YouTube tool's own page carries no note about the service behind it,
 as in Signal. The Tools page still says it, in every design.
 
+## 30 Dec 2026, later — a fourth candidate, Boil it down
+
+The three were reviewed once more, side by side, and four new directions were built
+as working pages to look at. The owner chose one to go into the menu beside them:
+**Boil it down** (`boil`). It is on the QA estate only. The live site keeps the three
+until the owner says otherwise.
+
+- **The bet:** the page does what the product does. A friend's rambling voice note
+  boils down on the first screen to the few words that matter, and a slider brings
+  them all back. Nothing in the note is rewritten, and it says that it is scripted.
+- **Two rules make the look.** Size is importance, and nothing else is used to stress
+  anything. The more a thing has been boiled down, the stronger its colour.
+- **The tool stands beside the note, not under it,** because the statement about
+  where a recording goes has to be on the first screen in every design.
+- **A visitor's own result is on the same slider, made from what a run already
+  gives:** the transcript, the debrief, and for "The point" the sentence the debrief
+  ends on with its actions. So it steps between three texts. In the example the words
+  shrink one by one. For a real recording that needs the model to mark which words to
+  keep: a change to `summary-prompt.md`, and a run with a real key to see whether it
+  can be trusted. **PROPOSED, does not exist yet.**
+
+Found on the way, in the three that are live: Marked up, Three copies and The reply
+had lost every outline drawn in the pages' line colour, because `page-designs.css`
+used the name `--line` for a width. It is repaired here, with a test. **On the live
+site it is still so until this is released.**
+
+Seen and left alone, because Signal was not to change: in Signal's workbench on a
+phone, the menu of drawing models runs about 20px past its card, and its arrow is cut
+off. It still opens. The four on trial do not have it.
+
 Still open:
 
 - Put them in front of people, pick one, make it the default and delete the others.

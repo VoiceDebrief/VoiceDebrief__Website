@@ -368,7 +368,7 @@ def render_index(posts, template):
             f'    </article>')
     # The older ones are grouped by month. Every group is open in the page as it
     # is written, so nothing is hidden from a search engine, from a browser
-    # without JavaScript, or from Signal; the three designs on trial fold them
+    # without JavaScript, or from Signal; the designs on trial fold them
     # (a script in the template). An address like #a-post opens its own month.
     blocks = articles[:LATEST]
     for month, group in itertools.groupby(zip(posts[LATEST:], articles[LATEST:]), key=lambda x: x[0]['date'][:7]):
@@ -436,7 +436,7 @@ def render_videos(videos, template):
 
 
 def render_videos_trial(videos):
-    """The same films in the three designs on trial (issue 052): one list with the
+    """The same films in the designs on trial (issue 052): one list with the
     best first, each with a cover and the name it would have today."""
     if not videos:
         return '    <p class="vid-empty">There are no videos yet. <a href="/#add">Watch the sample</a> instead.</p>'

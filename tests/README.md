@@ -22,10 +22,11 @@ that was gone a moment later (the QA run for 20ba9a0). For the same reason, don'
 the site while these run.
 
 While the design trial runs, a page holds two sets of words in one file: today's,
-and the three designs' in `<template>`s. A test that reads a page asks
-`unit/page-versions.mjs` for it as each design shows it, and for the footer the
-three share. `designs` checks what the three say against the workflow, the tool and
-the scripted demo, and that no rule of theirs can reach Signal; `home-anchors` that
+and in `<template>`s those of the designs on trial. A test that reads a page asks
+`unit/page-versions.mjs` for it as each design shows it, and for the footer they
+share. `designs` checks what they say against the workflow, the tool and the scripted
+demo, that no rule of theirs can reach Signal, and that no design gives one of the
+pages' own names (`--line`, `--ink`) a value that is not a colour; `home-anchors` that
 every published address is there in each; `user-guide` that each design shows one
 whole guide, with its own pictures.
 
@@ -40,7 +41,7 @@ with Enter and Space, a closed pane is out of the way, Escape closes an open one
 
 `integration/home-workflow.test.mjs` holds the home page to its promises: no key
 before Run, the statement and the caveat where they belong, a labelled demo that sends
-nothing. It then measures all four designs at ten window sizes, laptops and phones with
+nothing. It then measures every design at ten window sizes, laptops and phones with
 their browser's own bars included. The designs on trial are measured twice, the second
 time in slightly wider letters, because another system draws the same words wider and a
 first screen that fits to the pixel on one is cut off on the next.

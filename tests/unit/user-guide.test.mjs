@@ -23,7 +23,7 @@ const out = mkdtempSync(path.join(tmpdir(), 'wa-guide-'))
 run('--out', out)
 const html = readFileSync(path.join(out, 'user-guide/index.html'), 'utf8')
 const guide = JSON.parse(readFileSync(path.join(out, 'user-guide/guide.json'), 'utf8'))
-// The three designs on trial have a guide of their own (issue 052), and most of its
+// The designs on trial have a guide of their own (issue 052), and most of its
 // steps are pictured once in each: <id>--<design>.png.
 const pictures = manifest.shots.flatMap(s => (s.designs || ['']).map(d => d ? `${s.id}--${d}` : s.id))
 

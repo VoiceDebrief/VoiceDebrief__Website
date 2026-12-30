@@ -44,7 +44,7 @@ SECTIONS = [
      'to do the work, not just describe it.'),
 ]
 
-# The three designs on trial (issue 052) start with the tool on the main page,
+# The designs on trial (issue 052) start with the tool on the main page,
 # which this guide never showed, and teach the workbench after it. Its sections
 # keep their addresses.
 TRIAL_SECTIONS = [
@@ -59,7 +59,7 @@ TRIAL_SECTIONS = [
      'Once there is a result, ask about it in your own words, or ask for it to be changed.'),
 ]
 GUIDES = {'': SECTIONS, 'trial': TRIAL_SECTIONS}
-DESIGNS = ('markedup', 'copies', 'reply')
+DESIGNS = ('markedup', 'copies', 'reply', 'boil')
 
 
 def load_manifest(problems):
@@ -96,7 +96,7 @@ def load_manifest(problems):
             problems.append(f'{where}: missing "title"')
         designs = s.get('designs', [])
         if designs and (not guide or set(designs) != set(DESIGNS)):
-            problems.append(f'{where}: "designs" must name the three designs on trial, or be left out')
+            problems.append(f'{where}: "designs" must name every design on trial, or be left out')
         out.append({'id': s['id'], 'caption': s.get('caption', ''), 'section': section,
                     'anchor': anchor, 'journey': s.get('journey', ''),
                     **({'guide': guide, 'title': s.get('title', '')} if guide else {}),
@@ -115,8 +115,8 @@ def png_size(path):
 
 def render(shots, shot_dir, guide=''):
     """One <section> per guide section, one figure per shot, in manifest order. A
-    shot taken in three designs is three figures, and the page keeps the one for
-    the design it is shown in (data-in, see website/vd-theme.js)."""
+    shot taken in four designs is four figures, and the page keeps the one for the
+    design it is shown in (data-in, see website/vd-theme.js)."""
     blocks, captured, missing = [], 0, 0
     pictures = [dict(s, file=f'{s["id"]}--{d}' if d else s['id'], design=d)
                 for s in shots if s.get('guide', '') == guide for d in s.get('designs', [''])]

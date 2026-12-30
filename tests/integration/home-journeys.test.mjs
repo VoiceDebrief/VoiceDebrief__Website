@@ -1,7 +1,7 @@
 /* Integration — the home page's tool, from arrival to a saved file (issue 052).
 
    home-workflow.test.mjs proves the panel and its promises. This walks the whole
-   way a person walks, in the three designs on trial and in Signal, and it spends
+   way a person walks, in the designs on trial and in Signal, and it spends
    most of its time on the days when something goes wrong: a key that is refused,
    a drawing that never comes, a change of mind half way. Every one of these was a
    real fault of the live page, and each cost somebody money or their recording:
@@ -13,7 +13,7 @@
      - what a run cost was said without its dearest step;
      - "the last result is already there" was said of a page that opened empty.
 
-   The three designs also have buttons for the tool further down the page. What
+   The designs on trial also have buttons for the tool further down the page. What
    those do is walked here too.
 
    Nothing here reaches OpenRouter: scripted-openrouter.mjs answers, and the list
@@ -36,7 +36,7 @@ const MIRROR_DIR = process.env.MIRROR_DIR || ''
 const CHAT = 'cdn.jsdelivr.net'
 const [NOTE, OTHER] = [1, 2].map(n => readFileSync(path.join(repo, `tests/fixtures/whatsapp-voice-note-${n}.opus`)))
 const KEY = 'sk-or-v1-' + 'a'.repeat(40), REFUSED = 'sk-or-v1-' + 'b'.repeat(40)
-const TRIAL = ['markedup', 'copies', 'reply']
+const TRIAL = ['markedup', 'copies', 'reply', 'boil']
 
 let failures = 0
 const check = (name, ok, extra = '') => {
@@ -66,7 +66,7 @@ async function visit (design, { say, key = '', phone = false, at = '', engine = 
         reducedMotion: 'reduce', acceptDownloads: true })
     const page = await context.newPage()
     page.setDefaultTimeout(20000)
-    page.errs = []; page.chat = []
+    page.design = design; page.errs = []; page.chat = []
     page.on('pageerror', e => page.errs.push(String(e).slice(0, 180)))
     page.on('request', r => { if (new URL(r.url()).hostname === CHAT) page.chat.push(r.url()) })
     await context.route(`https://${CHAT}/**`, r => r.abort())
@@ -100,9 +100,18 @@ const says = async (p, what, ms = 8000) => {
 }
 const add = (p, name = 'Thursday call.opus', body = NOTE, type = 'audio/ogg') =>
     p.locator(`${W} [data-el=file]`).setInputFiles({ name, mimeType: type, buffer: body })
+/* Boil it down asks for the same things its own way: an option is a word in a
+   sentence, and what comes back has names of its own. */
+const infographic = async (p, wanted) => {
+    const word = p.locator(`${W} [data-turn=infographic]`)
+    if (p.design !== 'boil') return p.locator(`${W} [data-opt=infographic]`).setChecked(wanted)
+    if (/^without/.test(await word.innerText()) === wanted) await word.click()
+}
+const named = (p) => (p.design === 'boil' ? { debrief: 'The debrief', transcript: 'Every word', save: 'Save the debrief' }
+    : { debrief: 'Debrief', transcript: 'Transcript', save: 'Save debrief' })
 const load = async (p, { picture = false, file = ['Thursday call.opus', NOTE] } = {}) => {
     await add(p, ...file); await until(p, 'ready')
-    await p.locator(`${W} [data-opt=infographic]`).setChecked(picture)
+    await infographic(p, picture)
 }
 const sent = (p, step) => p.log.filter(x => x.step === step)
 
@@ -115,10 +124,10 @@ journey(TRIAL, 'a refused key, corrected; then everything is kept', async (p, ok
     ok('what is not a recording is refused where it was added',
         await add(p, 'notes.txt', Buffer.from('just some words'), 'text/plain').then(() => says(p, /isn’t a recording/)))
     await load(p)
-    ok('the price is without the infographic', await says(p, /most this run can cost is 8\.7p/))
-    await p.locator(`${W} [data-opt=infographic]`).check()
-    ok('and goes up when somebody ticks it', await says(p, /most this run can cost is 24p/))
-    await p.locator(`${W} [data-opt=infographic]`).uncheck()
+    ok('the price is without the infographic', await says(p, /(most this run can cost is|for at most) 8\.7p/))
+    await infographic(p, true)
+    ok('and goes up when somebody asks for one', await says(p, /(most this run can cost is|for at most) 24p/))
+    await infographic(p, false)
     ok('no key is asked for before Run', await keyField(p).count() === 0)
 
     await button(p, 'Run').click(); await until(p, 'key')
@@ -134,16 +143,18 @@ journey(TRIAL, 'a refused key, corrected; then everything is kept', async (p, ok
     await keyField(p).fill(KEY); await p.keyboard.press('Enter'); await until(p, 'results')
 
     ok('what it cost is said', await says(p, /This run cost 0\.6p/))
-    ok('one tab for each thing that exists', (await p.locator(`${W} [role=tab]`).allTextContents()).join() === 'Debrief,Transcript')
-    await tab(p, 'Debrief').press('ArrowRight')
-    ok('the arrow keys move between them', await tab(p, 'Transcript').getAttribute('aria-selected') === 'true')
-    await tab(p, 'Transcript').press('Home')
+    const { debrief, transcript, save: keep } = named(p), boil = p.design === 'boil'
+    ok('one tab for each thing that exists', (await p.locator(`${W} [role=tab]`).allTextContents()).join() === (boil ? 'Every word,The debrief' : 'Debrief,Transcript'))
+    ok('and it opens at the debrief', await tab(p, debrief).getAttribute('aria-selected') === 'true')
+    await tab(p, debrief).press('ArrowRight')
+    ok('the arrow keys move between them', await tab(p, transcript).getAttribute('aria-selected') === 'true')
+    await tab(p, transcript).press(boil ? 'End' : 'Home')
 
     const save = async (name) => {
         const [file] = await Promise.all([p.waitForEvent('download'), button(p, name).click()])
         return [file.suggestedFilename(), readFileSync(await file.path())]
     }
-    const [name, text] = await save('Save debrief')
+    const [name, text] = await save(keep)
     ok('the debrief is saved under the recording’s name', name === 'Thursday call - debrief.txt', name)
     ok('in plain words, without the marks', /Contract: 60 days, not 30/.test(text) && !/\*\*|##/.test(text), text)
     await button(p, /^Draw an infographic, up to/).click()
@@ -225,7 +236,7 @@ journey(TRIAL, 'from the rest of the page into the tool', async (p, ok) => {
         await asked.setFiles({ name: 'Thursday call.opus', mimeType: 'audio/ogg', buffer: NOTE })
         await until(p, 'ready')
     }
-    await p.locator(`${W} [data-opt=infographic]`).setChecked(false)
+    await infographic(p, false)
     await button(p, 'Run').click(); await until(p, 'results')
     await p.locator('.gets-foot').getByRole('link', { name: 'Watch the sample' }).click()
     ok('the sample does not take the place of a real result', await says(p, /Your last result is still here/))
@@ -260,6 +271,96 @@ journey(TRIAL, 'the support chat, and a phone’s menu', async (p, ok) => {
     ok('and if it cannot be, that is said', /didn’t load/.test(await p.locator('.vd-chat-note').innerText().catch(() => '')))
 }, { phone: true })
 
+/* ── only in Boil it down ──────────────────────────────────────────────── */
+
+const DEBRIEF = `## Key points
+- **Contract:** 60 days, not 30
+- **Budget:** about £11,000 over
+
+## Actions
+- [you] Come back before Friday
+
+## In one sentence
+The contract is agreed and the budget needs an answer before Friday.`
+
+/* Its slider goes to "The point", which nobody has written: it is the sentence the
+   debrief ends on, and what there is to do. */
+journey(['boil'], 'a result in its three strengths', async (p, ok) => {
+    const at = () => p.locator(`${W} [role=tab][aria-selected=true]`).innerText()
+    const shown = async () => (await p.locator(`${W} [role=tabpanel]:visible`).innerText()).replace(/\s+/g, ' ').trim()
+    await load(p); await button(p, 'Run').click(); await until(p, 'results')
+    ok('it has three stops', (await p.locator(`${W} [role=tab]`).allTextContents()).join() === 'Every word,The debrief,The point')
+    ok('and opens at the point', await at() === 'The point')
+    ok('the page keeps its name for a screen reader, though the note is gone', await p.getByRole('heading', { level: 1 }).count() === 1)
+    const point = await shown()
+    ok('which is the debrief’s own sentence, and what there is to do', /^The contract is agreed and the budget needs an answer before Friday\. Actions/.test(point) &&
+        /Come back before Friday$/.test(point) && !/60 days/.test(point), point)
+    await tab(p, 'The point').press('ArrowLeft')
+    ok('one press back is the debrief, whole', await at() === 'The debrief' && /60 days, not 30.*11,000 over.*needs an answer/.test(await shown()), await shown())
+    await tab(p, 'The debrief').press('Home')
+    ok('and the first is every word', await at() === 'Every word' && await shown() === 'This is me recording a voice memo.', await shown())
+
+    const [first, last] = await Promise.all(['Every word', 'The point'].map(n => tab(p, n).boundingBox()))
+    await p.mouse.move(first.x + 20, first.y - 20); await p.mouse.down()
+    await p.mouse.move(last.x + last.width - 20, last.y - 20, { steps: 8 }); await p.mouse.up()
+    ok('the slider can be dragged', await at() === 'The point')
+
+    await p.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+    await button(p, 'Copy the point').click()
+    ok('what is copied is what is shown', await p.waitForFunction(() => navigator.clipboard.readText().then(t => /^The contract is agreed/.test(t) && /before Friday/.test(t) && !/60 days|\*\*|##/.test(t)))
+        .then(() => true, () => p.evaluate(() => navigator.clipboard.readText())))
+    const [file] = await Promise.all([p.waitForEvent('download'), button(p, 'Save the debrief').click()])
+    ok('and what is saved is the debrief it belongs to', file.suggestedFilename() === 'Thursday call - debrief.txt' && /60 days, not 30/.test(readFileSync(await file.path(), 'utf8')))
+}, { key: KEY, say: { summary: DEBRIEF } })
+
+/* With no box around it, a text that goes on has to show that it does. */
+journey(['boil'], 'a transcript longer than the screen', async (p, ok) => {
+    await load(p); await button(p, 'Run').click(); await until(p, 'results')
+    await tab(p, 'Every word').click()
+    const end = () => p.locator(`${W} #p-transcript`).evaluate(e => {
+        const said = document.createRange(); said.selectNodeContents(e)
+        return { under: said.getBoundingClientRect().bottom - (e.getBoundingClientRect().bottom - parseFloat(getComputedStyle(e, '::after').height)), more: e.scrollHeight - e.clientHeight }
+    })
+    const start = await end()
+    ok('it scrolls in its place, and fades out where it goes on', start.more > 200 && start.under > 20, start)
+    ok('with the buttons for it still on the screen', await button(p, 'Copy every word').evaluate(e => e.getBoundingClientRect().bottom < innerHeight))
+    await p.locator(`${W} #p-transcript`).evaluate(e => { e.scrollTop = e.scrollHeight })
+    const last = await end()
+    ok('and at its end nothing lies on the last line', last.under <= 1, last)
+}, { key: KEY, say: { transcript: () => 'So I talked to Sam, and Sam talked to Jo, and it is Saturday, not Friday. '.repeat(60) } })
+
+/* The note beside the tool goes when a result needs the room, and comes back. The
+   browser used to hold on to the section below, and move the reader with it. */
+journey(['boil'], 'the page holds still', async (p, ok) => {
+    const top = () => p.evaluate(() => Math.round(document.querySelector('vd-workflow').getBoundingClientRect().top))
+    await p.locator('.gets-foot').getByRole('link', { name: 'Watch the sample' }).click()
+    const start = await top(), moved = async () => (await top()) - start
+    await until(p, 'results')
+    ok('when a result arrives', await moved() === 0, await moved())
+    for (const name of ['Every word', 'The debrief', 'The point']) await tab(p, name).click()
+    ok('while it is boiled down', await moved() === 0, await moved())
+    await button(p, 'Close the sample').click(); await until(p, 'empty')
+    ok('and when it is closed', await moved() === 0, await moved())
+})
+
+/* The options are words in a sentence, so they have to work the way buttons do. */
+journey(['boil'], 'the sentence that is the options', async (p, ok) => {
+    const word = p.locator(`${W} [data-turn=infographic]`), said = () => p.locator(`${W} .say`).innerText()
+    ok('it says what a run does and what it can cost, before anything is added',
+        await says(p, /Write up a recording\b.{0,20} in English, with a translation if need be, without an infographic, for at most 8\.7p\./))
+    await word.focus(); await p.keyboard.press('Enter')
+    ok('a word changes from the keyboard, and the price with it', await says(p, /with an infographic, for at most 24p\./))
+    ok('the keyboard is still on it', await p.locator(W).evaluate(e => e.shadowRoot.activeElement?.dataset.turn === 'infographic'))
+    ok('and the change is read out', await p.waitForFunction(() => /with an infographic, for at most 24p/.test(
+        document.querySelector('vd-workflow').shadowRoot.querySelector('[data-r=live]').textContent), null, { timeout: 3000 }).then(() => true, () => false))
+    await add(p); await until(p, 'ready')
+    ok('the recording takes its place in the sentence, and the choice is kept', await says(p, /^.*Write up Thursday call\.opus.* in English, .*with an infographic, for at most 24p\./), await said())
+    await p.locator(`${W} [data-turn=translate]`).click()
+    ok('the translation is a word as well', await says(p, /without a translation, with an infographic/))
+    await word.click(); await button(p, 'Run').click(); await until(p, 'results')
+    ok('and what was not asked for is not sent', sent(p, 'picture').length === 0 && !(await p.locator(`${W} [role=tab]`).allTextContents()).includes('Infographic'), p.log.map(x => x.step))
+}, { key: KEY })
+
 /* ── found by the review before the trial went live ────────────────────── */
 
 /* Between Run and the first request there is a moment, and on a slow connection a
@@ -286,7 +387,7 @@ journey(['signal', 'markedup'], 'the sample, carried to the workbench before it 
 journey(['signal', ...TRIAL], 'the engine never came', async (p, ok) => {
     const sorry = /did(n’t| not) (load|answer)/
     ok('it says so', await says(p, sorry))
-    await button(p, 'Start another').click({ timeout: 2000 }).catch(() => p.locator(W).evaluate(e => e.reset()))   // Signal has no such button here
+    await button(p, 'Start another').click({ timeout: 2000 }).catch(() => p.locator(W).evaluate(e => e.reset()))   // some have no such button here
     await until(p, 'empty')
     await p.locator(`${W} [data-act=demo]`).click()
     ok('and again when somebody presses something, instead of running for ever', await says(p, sorry))
@@ -314,7 +415,7 @@ journey(TRIAL, 'a drawing left behind', async (p, ok, say) => {
 
 /* The workbench keeps everything on one page, so what the last run left has to go
    before the next one starts. */
-journey(['signal', 'copies'], 'one run after another in the workbench', async (p, ok, say) => {
+journey(['signal', 'copies', 'boil'], 'one run after another in the workbench', async (p, ok, say) => {
     const take = async (name, body, picture) => {
         await p.locator('wa-drop-zone input[type=file]').setInputFiles({ name, mimeType: 'audio/ogg', buffer: body })
         await p.locator('#want-infographic').setChecked(picture)
@@ -323,6 +424,18 @@ journey(['signal', 'copies'], 'one run after another in the workbench', async (p
     const done = () => p.waitForFunction(() => document.querySelector('#work-section').hidden && !document.querySelector('#summary-card').hidden)
     await take('Thursday call.opus', NOTE, true); await done()
     ok('the first has its picture', await p.locator('#infographic-mount img').count() === 1)
+    // In Signal the menu of drawing models runs past its card on a phone, as it always has.
+    if (p.design !== 'signal') {
+        await p.setViewportSize({ width: 390, height: 844 })
+        const cut = await p.evaluate(() => {
+            const all = (root) => [...root.querySelectorAll('*')].flatMap(e => [e, ...(e.shadowRoot ? all(e.shadowRoot) : [])])
+            const results = document.querySelector('#results-section'), edge = results.getBoundingClientRect().right + 1
+            const there = all(results).filter(e => e.matches('button,select,a') && e.getClientRects().length)
+            return { menu: there.some(e => e.matches('select')), out: there.filter(e => e.getBoundingClientRect().right > edge).map(e => e.id || e.textContent.trim().slice(0, 30)) }
+        })
+        ok('and on a phone nothing in it that can be pressed is cut off', cut.menu && !cut.out.length, cut)
+        await p.setViewportSize({ width: 1280, height: 900 })
+    }
     say.wait = { picture: 6000, transcribe: 900 }
     await p.locator('#redraw-infographic').click()                 // and is being drawn again when it is left
     await take('Friday.opus', OTHER, false)
@@ -349,7 +462,7 @@ const work = journeys.filter(j => `${j.d}: ${j.name}`.includes(wanted)).map(({ d
     let p
     const mine = { ...say }                               // changed by a journey, never by its neighbour
     const ok = (what, value, extra) => check(`${d}: ${name} — ${what}`,
-        value === true || value === '', extra ?? (typeof value === 'string' ? value : ''))
+        value === true || value === '', typeof extra === 'object' ? JSON.stringify(extra) : extra ?? (typeof value === 'string' ? value : ''))
     try {
         p = await visit(d, { ...visitor, say: mine })
         await fn(p, ok, mine)

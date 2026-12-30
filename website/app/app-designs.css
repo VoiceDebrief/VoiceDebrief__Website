@@ -1,6 +1,6 @@
-/* app-designs.css — the workbench in the three designs on trial (issue 052).
+/* app-designs.css — the workbench in the designs on trial (issue 052).
 
-   Signal is untouched: every rule needs data-vd-trial, or one of the three names,
+   Signal is untouched: every rule needs data-vd-trial, or the name of one of them,
    on <html>. The heading, the buttons and the text come from page-designs.css,
    like those of any other page. What is here is the workbench's own: the box a
    recording goes into, the results under it, and the three tabs.
@@ -36,7 +36,7 @@
 [data-vd-trial] .demo-chip:hover{color:var(--vd-c);background:var(--vd-i);border-color:var(--vd-i)}
 [data-vd-trial] .find-note{margin-top:16px;font-size:1.02rem;color:var(--vd-t)}
 [data-vd-trial] .find-note summary{padding:6px 0;color:var(--vd-i)}
-[data-vd-trial] .bench-empty{max-width:var(--line);margin:26px var(--gut) 72px calc(var(--gut) + (100% - 2*var(--gut))*var(--hang));font-size:1.14rem;line-height:1.5;color:var(--vd-t)}
+[data-vd-trial] .bench-empty{max-width:var(--read);margin:26px var(--gut) 72px calc(var(--gut) + (100% - 2*var(--gut))*var(--hang));font-size:1.14rem;line-height:1.5;color:var(--vd-t)}
 [data-vd-trial]{--hang:.32}
 
 /* With a recording or a result on the page, that comes first: what is left of the
@@ -125,3 +125,71 @@
 [data-vd-theme="reply"] .bench{border-radius:var(--vd-r-panel) var(--vd-r-panel) var(--vd-r-panel) 6px}
 [data-vd-theme="reply"] :is(.goes,.wa-info-card,.options){border-radius:var(--vd-r-card)}
 [data-vd-theme="reply"] .in-use wa-drop-zone::part(zone){border-radius:18px}
+
+/* Boil it down: the box is not a box, it lies straight on the page. With a recording
+   in it the page's own name gives way to the recording's, and what came back is told
+   apart by the size of its heading. The labels are capitals in the words themselves,
+   so they are put in lower case here, all but the first letter. */
+[data-vd-theme="boil"] .bench{gap:0 clamp(40px,6vw,84px);padding:clamp(28px,3.6vw,48px) 0 0}
+[data-vd-theme="boil"] .bench>.goes.goes{padding:0;background:none}
+[data-vd-theme="boil"] .goes h2{font-size:clamp(1.5rem,2.2vw,1.95rem);line-height:1.02;letter-spacing:-.024em}
+[data-vd-theme="boil"] wa-drop-zone{--wa-line:var(--vd-i)}
+[data-vd-theme="boil"] .sample-chip{border:2px solid var(--vd-i)}
+[data-vd-theme="boil"] .in-use .page-head>.wrap{padding-block:15px 17px}
+[data-vd-theme="boil"] .in-use .page-head h1{font-size:1.75rem;letter-spacing:-.028em}
+[data-vd-theme="boil"] .in-use .page-head p{display:none}
+[data-vd-theme="boil"] .in-use .bench{padding:26px 0 0}
+
+[data-vd-theme="boil"] :is(.file-card,.options,.routing,.error-card,.wa-info-card,.model-caveat){padding:0;background:none;border:0;border-radius:0}
+[data-vd-theme="boil"] .file-name{min-width:0;font-size:clamp(1.9rem,4.2vw,3.5rem);line-height:1;font-weight:800;letter-spacing:-.032em;color:var(--vd-i);overflow-wrap:anywhere}
+[data-vd-theme="boil"] .options{gap:16px;margin-top:22px}
+[data-vd-theme="boil"] .handoff-note{padding:0;font-size:1.0625rem;border:0;border-radius:0}
+[data-vd-theme="boil"] :is(.routing,.model-caveat){max-width:var(--read);font-size:1.0625rem;color:var(--vd-i)}
+[data-vd-theme="boil"] .max-cost{font-size:1.5rem;line-height:1.15;font-weight:800;letter-spacing:-.02em;color:var(--vd-i)}
+[data-vd-theme="boil"] #results-section{gap:clamp(34px,4vw,52px)}
+
+[data-vd-theme="boil"] :is(wa-result-card,wa-facts-card)::part(card){margin:0;border:0;border-radius:0;background:none}
+[data-vd-theme="boil"] :is(wa-result-card,wa-facts-card)::part(head){flex-wrap:wrap;padding:0;border:0;background:none}
+[data-vd-theme="boil"] .wa-info-card__head{padding:0 0 12px;border:0;background:none}
+[data-vd-theme="boil"] :is(wa-result-card,wa-facts-card)::part(title),
+[data-vd-theme="boil"] :is(.wa-info-card__title,.error-title){font-size:clamp(1.65rem,2.7vw,2.3rem);line-height:1.05;font-weight:800;letter-spacing:-.026em;text-transform:lowercase;color:var(--vd-i)}
+[data-vd-theme="boil"] :is(wa-result-card,wa-facts-card){--wa-title-first:uppercase}
+[data-vd-theme="boil"] :is(wa-result-card,wa-facts-card)::part(title)::first-letter,
+[data-vd-theme="boil"] wa-facts-card::part(signals-title)::first-letter{text-transform:uppercase}
+[data-vd-theme="boil"] .wa-info-card__title{display:block}
+[data-vd-theme="boil"] .wa-info-card__title::first-letter{text-transform:uppercase}
+[data-vd-theme="boil"] .error-title{text-transform:none}
+[data-vd-theme="boil"] :is(wa-result-card,wa-facts-card)::part(body){padding:12px 0 0;font-size:1.0625rem}
+/* With no box around it, a text that scrolls would look as if it ended there. A
+   summary is short by nature and shown whole; the others fade out while there is
+   more. At the end the fade lies on the space below the last line. */
+[data-vd-theme="boil"] #summary-card::part(body){max-height:none}
+[data-vd-theme="boil"] :is(#transcript-card,#translation-card){margin-bottom:-28px}
+[data-vd-theme="boil"] :is(#transcript-card,#translation-card)::part(body)::after{content:"";position:sticky;bottom:0;display:block;height:38px;background:linear-gradient(transparent,var(--vd-p) 70%);pointer-events:none}
+[data-vd-theme="boil"] wa-result-card::part(button){margin:0 8px 0 0}
+[data-vd-theme="boil"] wa-result-card::part(button),
+[data-vd-theme="boil"] main .wa-info-card__head :is(button,select){min-height:44px;padding:6px 16px;font-size:1rem;font-weight:700;color:var(--vd-i);background-color:transparent;border:2px solid var(--vd-i);border-radius:999px}
+[data-vd-theme="boil"] .wa-info-card__ctls{min-width:0;max-width:100%}
+[data-vd-theme="boil"] .wa-info-card__ctls select{max-width:100%}
+[data-vd-theme="boil"] .wa-info-card__mount:has(img){min-height:0}
+[data-vd-theme="boil"] wa-facts-card::part(gist){flex-basis:100%;font-size:1.0625rem;color:var(--vd-i)}
+[data-vd-theme="boil"] wa-facts-card::part(chip){font-size:1rem;color:var(--vd-i);background:var(--vd-b);border:0}
+[data-vd-theme="boil"] wa-facts-card::part(key){font-size:1em;font-weight:400;letter-spacing:0;text-transform:none;color:var(--vd-i)}
+[data-vd-theme="boil"] wa-result-card::part(list){margin-left:0;padding-left:1.15em}
+[data-vd-theme="boil"] wa-facts-card::part(signals){margin-top:14px;padding:14px 18px 12px;font-size:1rem;background:var(--vd-x3);border:0}
+[data-vd-theme="boil"] wa-facts-card::part(signals-title){font-size:1.25rem;line-height:1.2;letter-spacing:-.01em;text-transform:lowercase;color:var(--vd-i)}
+[data-vd-theme="boil"] wa-facts-card::part(note){padding:12px 0 0;font-size:1rem;color:var(--vd-i);border:0}
+[data-vd-theme="boil"] wa-key-panel::part(box){padding:0;background:none;border:0;border-radius:0}
+[data-vd-theme="boil"] wa-key-panel::part(saved){min-height:44px;font-size:1.0625rem;color:var(--vd-i)}
+[data-vd-theme="boil"] wa-key-panel::part(tick){width:24px;height:24px;font-size:.8rem;color:var(--vd-p);background:var(--vd-i);border:0}
+[data-vd-theme="boil"] wa-key-panel::part(quiet){box-sizing:border-box;min-height:44px;padding:0 4px;font-size:1.0625rem;font-weight:400;color:var(--vd-i);text-decoration:underline;text-underline-offset:.2em;background:none;border:0}
+[data-vd-theme="boil"] wa-key-panel::part(label){font-size:clamp(1.65rem,2.7vw,2.3rem);line-height:1.05;font-weight:800;letter-spacing:-.026em;text-transform:none;color:var(--vd-i)}
+[data-vd-theme="boil"] wa-key-panel::part(input){box-sizing:border-box;min-height:50px;padding:9px 20px;font-size:1.0625rem;color:var(--vd-i);background:none;border:2px solid var(--vd-i);border-radius:999px}
+[data-vd-theme="boil"] wa-key-panel::part(save){box-sizing:border-box;min-height:50px;padding:9px 23px 7px;font-size:1.0625rem;font-weight:700;border-radius:999px}
+[data-vd-theme="boil"] wa-key-panel::part(note){max-width:var(--read);font-size:1.0625rem;line-height:1.5;color:var(--vd-i)}
+@media (min-width:761px){[data-vd-theme="boil"] :is(wa-flow-panel,wa-chat-panel,wa-debug-panel)::part(tab){color:var(--vd-p);background:var(--vd-i);border:0;border-radius:0}}
+@media (min-width:621px){
+  [data-vd-theme="boil"] wa-result-card::part(button){margin:0 0 0 8px}
+  [data-vd-theme="boil"] wa-key-panel::part(text){flex:none}
+}
+@media (max-width:1000px){[data-vd-theme="boil"] .bench{gap:28px}}

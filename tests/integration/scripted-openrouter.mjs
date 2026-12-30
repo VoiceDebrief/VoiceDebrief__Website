@@ -11,6 +11,7 @@
      status.STEP    → the status one step gets
      wait.STEP      → how long that step takes, in ms
      transcript(n)  → what the nth recording says
+     summary        → what the debrief says, DEBRIEF unless it says otherwise
      picture        → 'image' (the default), 'none' or '404' */
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS' }
@@ -67,7 +68,7 @@ export async function scriptedOpenRouter (page, say = {}) {
             transcribe: () => (say.transcript ? say.transcript(++recordings) : 'This is me recording a voice memo.'),
             classify: () => JSON.stringify({ language: { code: 'en', name: 'English', confidence: 0.97 }, topics: ['test'],
                 register: 'casual', sentiment: 'neutral', urgency: 'low', signals: [], summaryLine: 'A test' }),
-            summary: () => DEBRIEF,
+            summary: () => say.summary || DEBRIEF,
             chat: () => 'An answer.',
         }[step]()
         return answer({ status: 200, headers: JSON_HEADERS, body: JSON.stringify({ id: `gen-${step}-${log.length}`,

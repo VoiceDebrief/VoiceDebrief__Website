@@ -1,11 +1,11 @@
-/* page-designs.css: every page except the home page, in the three designs on trial
+/* page-designs.css: every page except the home page, in the designs on trial
    (issue 052).
 
-   Signal is untouched: each rule below needs data-vd-trial, or one of the three
-   names, on <html>. The home page has a sheet of its own (home-designs.css), and
+   Signal is untouched: each rule below needs data-vd-trial, or the name of one of
+   them, on <html>. The home page has a sheet of its own (home-designs.css), and
    the workbench adds one to this (app/app-designs.css).
 
-   ONE LAYOUT, THREE MATERIALS. Every page hangs from the same line. A section's
+   ONE LAYOUT, A MATERIAL EACH. Every page hangs from the same line. A section's
    heading, or the date of an entry, stands in the left margin; what there is to
    read starts at --col and keeps to a comfortable width; what needs room (a
    table, a row of cards) goes right across underneath. A phone puts it all in
@@ -15,15 +15,17 @@
    part of the site: the page heading is struck through with the same pen as its
    group in the menu. Three copies lays a punched sheet on a blue desk for every
    section. In The reply a page is a thread, so what there is to read comes in
-   bubbles.
+   bubbles. Boil it down has no lines and no boxes: the newer or the more useful a
+   thing is, the larger it is set, and each part of the site has its own strength
+   of the one red.
 
    No colour is written here, and no words: those are in vd-tokens.css and in the
    pages. */
 
-/* --line is about 78 letters. It is in em, not ch: the figure nought is a fifth
+/* --read is about 78 letters. It is in em, not ch: the figure nought is a fifth
    wider in Atkinson than in its stand-in, so a width in ch grew as the font
    arrived, the lines broke elsewhere, and the page jumped under the reader. */
-[data-vd-trial]{--gut:max(32px,calc((100% - 1240px)/2));--line:34em;--col:32%;--side:28%;--rule:color-mix(in srgb,var(--vd-i) 24%,transparent)}
+[data-vd-trial]{--gut:max(32px,calc((100% - 1240px)/2));--read:34em;--col:32%;--side:28%;--rule:color-mix(in srgb,var(--vd-i) 24%,transparent)}
 [data-vd-trial] body{font-family:var(--vd-font);font-size:1.0625rem;line-height:1.55;color:var(--vd-t);background:var(--vd-desk);-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
 
 /* A browser gives custom elements no height until their script has run. */
@@ -42,7 +44,7 @@
 [data-vd-trial] :is(.page-head,div.hero){padding:0;background:none;color:var(--vd-t)}
 [data-vd-trial] :is(.page-head,div.hero)>.wrap{max-width:none;padding:52px var(--gut) 60px}
 [data-vd-trial] :is(.page-head,div.hero) h1{max-width:21em;color:var(--vd-i);font-weight:800;text-wrap:balance}
-[data-vd-trial] :is(.page-head,div.hero) p{max-width:var(--line);margin:24px 0 0 var(--col);font-size:1.14rem;line-height:1.5;color:var(--vd-t);text-wrap:pretty}
+[data-vd-trial] :is(.page-head,div.hero) p{max-width:var(--read);margin:24px 0 0 var(--col);font-size:1.14rem;line-height:1.5;color:var(--vd-t);text-wrap:pretty}
 [data-vd-trial] :is(.page-head,div.hero) p+p{margin-top:12px}
 [data-vd-trial] :is(.page-head,div.hero) :is(p,.crumb) a{color:inherit!important;text-decoration:underline;text-underline-offset:.18em}
 [data-vd-trial] .crumb{margin:0 0 14px;font-size:1rem;letter-spacing:0;text-transform:none;color:var(--vd-t)}
@@ -89,7 +91,7 @@
 [data-vd-trial] body>section>.wrap>:is(.kicker,h2){float:left;clear:left;width:var(--side)}
 [data-vd-trial] body>section>.wrap>h2{margin:0;padding-bottom:34px}
 [data-vd-trial] body>section>.wrap>.kicker{margin-bottom:6px}
-[data-vd-trial] body>section>.wrap>:not(.kicker,h2,.grid,.tablewrap,.viewpick,.filters,[id=view]){margin-left:var(--col);max-width:var(--line)}
+[data-vd-trial] body>section>.wrap>:not(.kicker,h2,.grid,.tablewrap,.viewpick,.filters,[id=view]){margin-left:var(--col);max-width:var(--read)}
 [data-vd-trial] body>section>.wrap>:is(.grid,.tablewrap,[id=view]){clear:both}
 [data-vd-trial] .sub{margin-bottom:0;font-size:1.0625rem;color:var(--vd-t)}
 [data-vd-trial] .sub+.sub{margin-top:14px}
@@ -133,11 +135,11 @@
 [data-vd-trial] main .grid>.card>*{grid-column:1/-1;margin:0}
 [data-vd-trial] main .grid>.card>h3{grid-area:1/1;font-size:1.25rem}
 [data-vd-trial] main .grid>.card>.tag{grid-area:1/2;align-self:start;margin-top:2px}
-[data-vd-trial] main .grid>.card>p{max-width:var(--line)}
+[data-vd-trial] main .grid>.card>p{max-width:var(--read)}
 [data-vd-trial] main .grid>.card>p+p{margin-top:6px}
 [data-vd-trial] main .card h3 a{color:inherit}
 [data-vd-trial] .card .api{margin-top:8px;font-family:inherit;font-size:1rem;color:var(--vd-t)}
-[data-vd-trial] main>.wrap>:is(.note,.rules){margin:0 0 0 var(--col);max-width:var(--line)}
+[data-vd-trial] main>.wrap>:is(.note,.rules){margin:0 0 0 var(--col);max-width:var(--read)}
 [data-vd-trial] .rules h2{font-size:1.5rem;line-height:1.15;font-weight:800;margin-bottom:12px}
 [data-vd-trial] .rules ul{margin:0;padding-left:1.25em;font-size:1.0625rem;color:var(--vd-t)}
 [data-vd-trial] .rules li{margin-bottom:10px}
@@ -145,7 +147,7 @@
 /* ── entries with a date: updates, versions ──────────────────────────────── */
 
 [data-vd-trial] main article:not(.vid){display:grid;grid-template-columns:var(--side) minmax(0,1fr);column-gap:calc(var(--col) - var(--side));margin:0 0 56px;padding:0;border:0;border-radius:0;background:none}
-[data-vd-trial] main article:not(.vid)>*{grid-column:2;max-width:var(--line)}
+[data-vd-trial] main article:not(.vid)>*{grid-column:2;max-width:var(--read)}
 /* The dots between them are text in the page, and they have nothing to separate here. */
 [data-vd-trial] main article:not(.vid)>.meta{grid-area:1/1/span 3/2;max-width:none;margin:0;font-size:0;color:var(--vd-t)}
 [data-vd-trial] main article:not(.vid) .meta>*{font-size:1.02rem;line-height:1.4}
@@ -180,17 +182,17 @@
 [data-vd-trial] .v-rail::after,[data-vd-trial] .v-dot{display:none}
 [data-vd-trial] .v-tag{margin:0;font-size:1.5rem;line-height:1.15;font-weight:800;color:var(--vd-i)}
 [data-vd-trial] .v-date{margin:4px 0 0;font-size:1.02rem;color:var(--vd-t)}
-[data-vd-trial] .v-card{max-width:var(--line);margin:0;padding:0;border:0;border-radius:0;background:none}
+[data-vd-trial] .v-card{max-width:var(--read);margin:0;padding:0;border:0;border-radius:0;background:none}
 [data-vd-trial] .v-card h2{margin-bottom:10px;font-size:1.3rem;line-height:1.22;font-weight:700}
 [data-vd-trial] .v-card ul{margin:0 0 8px;padding-left:1.25em;font-size:1.0625rem}
 [data-vd-trial] .v-card .cmp{font-size:1.02rem}
 
 /* ── pictures and films ──────────────────────────────────────────────────── */
 
-[data-vd-trial] main>.wrap>:is(.guide-note,.vid-note){margin:0 0 48px var(--col);max-width:var(--line);padding:0;border:0;font-size:1.0625rem;color:var(--vd-t)}
+[data-vd-trial] main>.wrap>:is(.guide-note,.vid-note){margin:0 0 48px var(--col);max-width:var(--read);padding:0;border:0;font-size:1.0625rem;color:var(--vd-t)}
 [data-vd-trial] :is(.guide-group,.vid-group){margin-bottom:64px}
 [data-vd-trial] :is(.guide-group,.vid-group) h2{font-size:1.65rem;line-height:1.14;font-weight:800}
-[data-vd-trial] :is(.guide-group__blurb,.vid-group__blurb){max-width:var(--line);margin:6px 0 24px;font-size:1.0625rem;color:var(--vd-t)}
+[data-vd-trial] :is(.guide-group__blurb,.vid-group__blurb){max-width:var(--read);margin:6px 0 24px;font-size:1.0625rem;color:var(--vd-t)}
 [data-vd-trial] .shot{display:grid;grid-template-columns:var(--side) minmax(0,1fr);column-gap:calc(var(--col) - var(--side));margin:0 0 34px;border:0;border-radius:0;background:none;overflow:visible}
 [data-vd-trial] .shot figcaption{grid-area:1/1;padding:0;font-size:1.0625rem;color:var(--vd-t)}
 [data-vd-trial] .shot h3{margin-bottom:4px}
@@ -244,7 +246,7 @@
 [data-vd-trial] main>.wrap>.api-docs>:is(.scroll,pre){margin-top:20px}
 [data-vd-trial] main .api-state{padding:9px 14px}
 
-[data-vd-trial] .facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;max-width:var(--line);margin-top:12px!important}
+[data-vd-trial] .facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;max-width:var(--read);margin-top:12px!important}
 [data-vd-trial] .facts dt{font-weight:700;color:var(--vd-i)}
 [data-vd-trial] .facts dd{margin:0}
 
@@ -326,7 +328,7 @@
    the page's opening words are the reply to its heading, so they are ours, in
    maroon on the right; the rest is white, or pale in every other section. */
 
-[data-vd-theme="reply"]{--line:37em;--in:var(--vd-r-card) var(--vd-r-card) var(--vd-r-card) 5px;--out:var(--vd-r-card) var(--vd-r-card) 5px var(--vd-r-card);--said:var(--vd-c)}
+[data-vd-theme="reply"]{--read:37em;--in:var(--vd-r-card) var(--vd-r-card) var(--vd-r-card) 5px;--out:var(--vd-r-card) var(--vd-r-card) 5px var(--vd-r-card);--said:var(--vd-c)}
 [data-vd-theme="reply"] body>section.alt{--said:var(--vd-b)}
 [data-vd-theme="reply"] :is(.page-head,div.hero) h1{font-size:clamp(2.3rem,5vw,4.4rem);line-height:.98;letter-spacing:-.026em}
 [data-vd-theme="reply"] :is(.page-head,div.hero) p{width:fit-content;padding:15px 24px 17px;background:var(--vd-k);color:var(--vd-ki);border-radius:var(--out)}
@@ -376,3 +378,86 @@
   [data-vd-theme="reply"] body>section>.wrap>:is(.plain,.flow):is(ol,ul){padding-left:40px}
   [data-vd-theme="reply"] body>section>.wrap>ol.steps.steps{padding:26px 20px 0}
 }
+
+
+/* ── Boil it down ────────────────────────────────────────────────────────────
+   Size says what matters, and nothing else says it as well: no boxes, no rules
+   between things, no label in a colour of its own. A page's heading is the page
+   boiled down, so it is the largest thing there is and it lies on colour. The
+   nearer the page is to a recording of your own, the stronger that colour. What
+   follows is every word of it, so that is on white. */
+
+[data-vd-theme="boil"]{--heat:var(--vd-x1)}
+[data-vd-theme="boil"] [data-group="help"]{--heat:var(--vd-x2)}
+[data-vd-theme="boil"] [data-group="built"]{--heat:var(--vd-x3)}
+[data-vd-theme="boil"] [data-group="about"]{--heat:var(--vd-b)}
+[data-vd-theme="boil"] :is(.page-head,div.hero){background:var(--heat)}
+[data-vd-theme="boil"] :is(.page-head,div.hero)>.wrap{padding-block:clamp(26px,3.4vw,46px) clamp(36px,4.4vw,60px)}
+[data-vd-theme="boil"] :is(.page-head,div.hero) h1{max-width:none;font-size:clamp(2.55rem,7.4vw,6.7rem);line-height:.92;letter-spacing:-.036em;font-stretch:116%}
+/* The engineering pages open with a whole sentence. */
+[data-vd-theme="boil"] [data-group="built"]:has(.crumb) h1{max-width:19em;font-size:clamp(1.9rem,4.4vw,3.8rem);line-height:1;letter-spacing:-.028em;font-stretch:104%}
+
+[data-vd-theme="boil"] :is(main,section) h2,[data-vd-theme="boil"] main>.wrap>.kicker{font-weight:800;letter-spacing:-.026em;line-height:1.02;font-stretch:104%}
+[data-vd-theme="boil"] :is(main,section) h3{font-weight:800;letter-spacing:-.012em}
+[data-vd-theme="boil"] :is(body>section>.wrap>h2,main>.wrap>.kicker,.rules h2){font-size:clamp(1.75rem,2.75vw,2.45rem)}
+[data-vd-theme="boil"] code{padding:0;background:none}
+[data-vd-theme="boil"] pre{border-radius:0}
+[data-vd-theme="boil"] vd-footer{--vd-l:transparent}
+[data-vd-theme="boil"] body>section .card h3{font-size:1.4rem;line-height:1.1}
+/* What asks for attention is the strongest here too. */
+[data-vd-theme="boil"] .tag{background:var(--vd-b);color:var(--vd-i);border-radius:999px;padding-inline:11px}
+[data-vd-theme="boil"] .tag:is(.warn,.soon){background:var(--vd-x3)}
+[data-vd-theme="boil"] .tag.bad{background:var(--vd-x1)}
+[data-vd-theme="boil"] main article:not(.vid) .meta .tag{padding-inline:11px;background:var(--vd-b);border-color:transparent}
+
+[data-vd-theme="boil"] ol.steps>li{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:baseline;padding:0 0 24px}
+[data-vd-theme="boil"] ol.steps>li::before{position:static;grid-area:1/1;justify-self:start;font-size:3rem;letter-spacing:-.04em;line-height:.8}
+[data-vd-theme="boil"] ol.steps>li>*{grid-column:2}
+[data-vd-theme="boil"] ol.steps p{margin-block:0 8px}
+[data-vd-theme="boil"] ol.steps h3{font-size:1.45rem;line-height:1.1}
+/* The one the page itself calls the most useful step on it. */
+[data-vd-theme="boil"] ol.steps>li:nth-child(4) h3{margin-bottom:12px;font-size:clamp(1.9rem,3.5vw,3.1rem);line-height:.98;letter-spacing:-.03em}
+
+[data-vd-theme="boil"] main>.wrap>.kicker+.grid>.card:first-child{padding-top:0}
+[data-vd-theme="boil"] main .grid>.card>h3{font-size:clamp(1.5rem,2.1vw,1.9rem);line-height:1.05;letter-spacing:-.02em}
+[data-vd-theme="boil"] [data-group="built"]~main .grid>.card>h3{font-size:1.4rem}
+
+/* Newest first, and largest. */
+[data-vd-theme="boil"] main article:not(.vid) h2{font-size:1.75rem}
+[data-vd-theme="boil"] main>.wrap>article:not(.vid):nth-of-type(1) h2{margin-bottom:18px;font-size:clamp(2.1rem,4.3vw,3.8rem);line-height:.98;letter-spacing:-.034em}
+[data-vd-theme="boil"] main>.wrap>article:not(.vid):nth-of-type(2) h2{font-size:clamp(1.9rem,3.1vw,2.7rem);line-height:1;letter-spacing:-.03em}
+[data-vd-theme="boil"] main>.wrap>article:not(.vid):nth-of-type(3) h2{font-size:clamp(1.8rem,2.4vw,2.1rem)}
+[data-vd-theme="boil"] .v-card h2{font-size:1.45rem}
+[data-vd-theme="boil"] .version:first-of-type h2{font-size:clamp(1.9rem,3.5vw,3rem);line-height:1}
+
+[data-vd-theme="boil"] :is(.guide-group,.vid-group) h2{font-size:clamp(2rem,4vw,3.4rem);line-height:1;letter-spacing:-.032em}
+[data-vd-theme="boil"] .shot h3{font-size:1.35rem}
+[data-vd-theme="boil"] .vid__body h2{font-size:1.55rem}
+
+/* The tools: a form lies straight on the page, so it starts where everything else does. */
+[data-vd-theme="boil"] main>.wrap>.card{padding-inline:0}
+[data-vd-theme="boil"] main>.wrap>.card.api-docs{padding-top:0;border-top:0}
+[data-vd-theme="boil"] main>.wrap>.card:not(.api-docs) h2{font-size:clamp(1.5rem,2.2vw,1.95rem)}
+[data-vd-theme="boil"] main :is(textarea,input:not([type=file],[type=checkbox],[type=radio]),select){border:2px solid var(--vd-i)}
+[data-vd-theme="boil"][data-vd-trial] main textarea{border-radius:0}
+[data-vd-theme="boil"] main .drop{border:2px dashed var(--vd-i)}
+[data-vd-theme="boil"] main .api-state{border:0;border-radius:0}
+[data-vd-theme="boil"] main .tab{color:var(--vd-i);background:none;border:2px solid var(--vd-i);box-shadow:none}
+[data-vd-theme="boil"] main .tab:hover:not(.tab-active){background:var(--vd-b)}
+[data-vd-theme="boil"] main .tab.tab-active{color:var(--vd-p);background:var(--vd-i);box-shadow:none}
+@media (min-width:1001px){[data-vd-theme="boil"] main>.wrap:has(>.card){column-gap:clamp(40px,6vw,84px)}}
+@media (max-width:900px){
+  [data-vd-theme="boil"] main>.wrap>.kicker{margin-bottom:20px}
+  [data-vd-theme="boil"] main article:not(.vid) .meta>*{vertical-align:middle}
+}
+
+/* The table of concepts and its three views. */
+[data-vd-theme="boil"] :is(.viewpick,.filters) button{border:2px solid var(--vd-i);color:var(--vd-i)}
+[data-vd-theme="boil"] :is(.viewpick,.filters) button.on{background:var(--vd-i);color:var(--vd-p)}
+[data-vd-theme="boil"] .concept{margin-bottom:44px;padding:0;border:0;border-radius:0;background:none}
+[data-vd-theme="boil"] .concept .cid{font-size:1.45rem;letter-spacing:-.02em;color:var(--vd-i)}
+[data-vd-theme="boil"] .labels{border-radius:0}
+[data-vd-theme="boil"] .concept .why{border-top:0;padding-top:0}
+
+/* The page that was not found: three ways on, and they are the point of it. */
+[data-vd-theme="boil"] .ways a{color:var(--vd-i);font-size:clamp(1.7rem,2.75vw,2.45rem);line-height:1.02;letter-spacing:-.026em}

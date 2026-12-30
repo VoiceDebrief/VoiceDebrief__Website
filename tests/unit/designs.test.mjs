@@ -1,6 +1,6 @@
 /* The design trial's own promises (issue 052).
 
-   Three candidate designs sit beside today's page in the header menu. They look
+   The candidate designs sit beside today's page in the header menu. They look
    different and they say different things: each is the redesign plan made real.
    So these are the promises that hold whichever one is on screen. Signal, the
    control, is untouched. A price, a limit or a quotation on the page is the
@@ -53,7 +53,7 @@ for (const [file, least] of Object.entries(SHEETS)) {
 
     test(`no rule in ${file} can reach today's design`, () => {
         assert.ok(rules.length > least, `the stylesheet was parsed (${rules.length} rules)`)
-        const design = /^\[data-vd-(trial|theme="(markedup|copies|reply)")\]/
+        const design = /^\[data-vd-(trial|theme="(markedup|copies|reply|boil)")\]/
         for (const [list] of rules) for (const sel of splitList(list))
             assert.ok(design.test(sel), `"${sel}" is not scoped to a design on trial`)
     })
@@ -64,7 +64,19 @@ for (const [file, least] of Object.entries(SHEETS)) {
     })
 }
 
-test('only vd-theme.js says which designs are on trial, and only for those three', () => {
+/* A page writes --ink or --line, and vd-tokens.css says what colour that is. A
+   design may choose another colour for one of them. One used --line for a width of
+   its own, on the whole page, and every outline drawn in it was gone in three designs. */
+test('a name the pages use for a colour is a colour in every design', () => {
+    const names = [...sheet('vd-tokens.css').matchAll(/(--[\w-]+)\s*:/g)].map(m => m[1])
+    const taken = new Set(names.filter(n => !n.startsWith('--vd-') && n !== '--radius'))
+    assert.ok(taken.has('--line') && taken.has('--ink'), [...taken].join(' '))
+    for (const file of Object.keys(SHEETS)) for (const [sel, body] of rulesOf(sheet(file)))
+        for (const [, name, value] of body.matchAll(/(?:^|;)\s*(--[\w-]+)\s*:\s*([^;]+)/g))
+            if (taken.has(name)) assert.match(value, /^(var\(--vd-|transparent$)/, `${file}: ${sel} makes ${name} something else`)
+})
+
+test('only vd-theme.js says which designs are on trial, and only for those', () => {
     const theme = read('vd-theme.js')
     const list = /var TRIAL = \{([^}]*)\}/.exec(theme)?.[1] ?? ''
     assert.deepEqual([...list.matchAll(/(\w+): true/g)].map(m => m[1]), TRIAL)
@@ -74,8 +86,8 @@ test('only vd-theme.js says which designs are on trial, and only for those three
     assert.deepEqual(marked, [])
 })
 
-test('Signal\'s page holds nothing of the other three', () => {
-    for (const theirs of ['class="example"', 'class="short"', 'id="example"', 'data-tool=', 'data-in=', '<template'])
+test('Signal\'s page holds nothing of the designs on trial', () => {
+    for (const theirs of ['class="example"', '<vd-boil', 'class="short"', 'id="example"', 'data-tool=', 'data-in=', '<template'])
         assert.ok(!home.signal.includes(theirs), `${theirs} is in the page Signal shows`)
 })
 
@@ -95,31 +107,49 @@ const quotes = (text, original, least) => {
     for (const p of pieces) assert.ok(original.includes(p), `the demo never says "${p}"`)
 }
 
+/* On the first screen three of them show a finished debrief, and Boil it down shows
+   a friend's note that the reader boils down. Further down all four show the demo. */
 for (const design of TRIAL) {
-    const page = home[design]
+    const page = home[design], pot = design === 'boil'
 
     test(`${design}: the example says what it is, wherever it stands`, () => {
-        assert.match(words(part(page, 'ex-note')), /^This is a scripted example, not a real recording\. The picture is an illustration\.$/)
-        assert.match(words(page), /Scripted example/)                       // the short one, on a phone
-        assert.match(words(part(page, 'gets-foot')), /^This is a scripted example\. We added the highlights/)
+        if (pot) assert.match(words(part(page, 'pot-note')), /^This is a scripted note from a friend, not a real recording\. Nothing in it is rewritten\.$/)
+        else {
+            assert.match(words(part(page, 'ex-note')), /^This is a scripted example, not a real recording\. The picture is an illustration\.$/)
+            assert.match(words(page), /Scripted example/)                   // the short one, on a phone
+        }
+        assert.match(words(part(page, 'gets-foot')), pot ? /^This is a scripted example\. We made some words larger/ : /^This is a scripted example\. We added the highlights/)
         assert.match(words(part(page, 'gets-drawn')), /Illustration only$/)
         assert.match(words(part(page, 'ask')), /To agree the wording/)
         assert.match(words(page), /Illustration, based on the scripted demo/)
     })
 
     test(`${design}: the example quotes the scripted demo, cutting only where it shows a cut`, () => {
-        quotes(words(/<div class="ex-said">[\s\S]*?<p>([\s\S]*?)<\/p>/.exec(page)[1]), demo, 6)
+        if (!pot) quotes(words(/<div class="ex-said">[\s\S]*?<p>([\s\S]*?)<\/p>/.exec(page)[1]), demo, 6)
         quotes(words(/<div class="gets-said">[\s\S]*?<p>([\s\S]*?)<\/p>/.exec(page)[1]), demo, 4)
         for (const [, li] of (part(page, 'gets-written') + part(page, 'gets-todo')).matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g))
             quotes(words(li), debrief, 1)
     })
 
-    test(`${design}: the picture is one picture, shown twice`, () => {
+    test(`${design}: the picture is one picture, wherever it is shown`, () => {
         const drawn = [...page.matchAll(/<svg viewBox="0 0 480 330"[\s\S]*?<\/svg>/g)].map(m => m[0].replace(/\s+/g, ' '))
-        assert.equal(drawn.length, 2)
-        assert.equal(drawn[0], drawn[1])
+        assert.equal(drawn.length, pot ? 1 : 2)
+        assert.equal(new Set(drawn).size, 1)
     })
 }
+
+/* The page marks what matters in the note, and <vd-boil> does the rest: that it
+   rewrites nothing is tested where it runs, in website/tests/browser. */
+test('boil: at its end the note says four things, and a small screen never loses them all', () => {
+    const note = /<vd-boil\b[\s\S]*?<\/vd-boil>/.exec(home.boil)[0]
+    const subjects = [...note.matchAll(/<p(?: data-spare="(\d)")?>([\s\S]*?)<\/p>/g)].map(([, spare, html]) => ({ spare: +spare || 0,
+        point: [...html.matchAll(/<span\s+data-keep="3">([\s\S]*?)<\/span>/g)].map(m => words(m[1])).join(' ') }))
+    assert.deepEqual(subjects.map(s => s.point).filter(Boolean),
+        ['Saturday, not Friday.', 'bring the big pan,', "Jo can't eat nuts,", 'tell me by Wednesday'])
+    const spare = subjects.map(s => s.spare).filter(Boolean)
+    assert.deepEqual([...spare].sort(), spare.map((_, i) => i + 1), 'two subjects would be left out at the same time')
+    assert.ok(subjects.filter(s => !s.spare).length >= 2 && subjects.every(s => s.spare || s.point), 'what is never left out has a point')
+})
 
 test('the short example quotes the demo too', () => {
     quotes(words(part(home.markedup, 'short-said')), demo, 2)
@@ -171,7 +201,7 @@ test('what was to stay is there word for word, in every design', () => {
 /* The audit found no evidence for these, or evidence against them. */
 const NOT_SO = [/nothing of it remains anywhere/, /straight into this page/, /\bamr\b/i, /on real runs/, /a few pence at most/,
     /four artefacts/, /only if asked/, /already\s+there/, /no upload/i, /everything runs in/i]
-test('what the audit found untrue is not said by the three designs', () => {
+test('what the audit found untrue is not said by the designs on trial', () => {
     for (const d of TRIAL) for (const claim of NOT_SO)
         assert.doesNotMatch(words(home[d]), claim, d)
 })
@@ -207,7 +237,7 @@ test('the page for an address that is not there works at any depth', () => {
 })
 
 test('the About page can be found, by a person, a search engine and an agent', () => {
-    const nav = read('components/wa-site-nav/v0/v0.1/v0.1.15/wa-site-nav.js')
+    const nav = read('components/wa-site-nav/v0/v0.1/v0.1.16/wa-site-nav.js')
     assert.match(nav, /'\/about\/', 'About and contact'/)
     assert.match(readFileSync(path.join(site, '../scripts/build_content.py'), 'utf8'), /\('\/about\/', None\)/)
     assert.match(read('llms.txt'), /https:\/\/voicedebrief\.ai\/about\//)
@@ -215,7 +245,7 @@ test('the About page can be found, by a person, a search engine and an agent', (
 })
 
 /* The workbench is held in Signal's colours, because its panels print the dark
-   band's ink straight onto its paper. The three designs may take it over only
+   band's ink straight onto its paper. A design on trial may take it over only
    while those two are one colour (pin() in vd-theme.js). */
 test('the workbench may follow a design whose paper is the ink of its dark band, and only then', () => {
     const tokens = sheet('vd-tokens.css')

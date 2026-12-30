@@ -4,7 +4,7 @@
 Colour lives in ONE file — website/vd-tokens.css — which declares five --vd-*
 schemes and derives from them the --wa-* names the shipped components read and
 the --navy/--ink/… names the static pages read. Since the design trial (issue
-052) it also declares three DESIGNS: a design is a scheme that redefines shape
+052) it also declares four DESIGNS: a design is a scheme that redefines shape
 and type as well. That arrangement only holds if four things stay true, and none
 of them is self-enforcing:
 

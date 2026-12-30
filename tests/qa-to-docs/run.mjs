@@ -101,7 +101,7 @@ async function capture(page, shot, design = '') {
     const spec = shotsById[shot]
     if (!spec) throw new Error(`shot ${shot} not in journeys.json`)
     if (!(spec.designs || ['']).includes(design)) throw new Error(`shot ${shot} is not declared for "${design}"`)
-    const id = design ? `${shot}--${design}` : shot      // a shot in three designs is three pictures
+    const id = design ? `${shot}--${design}` : shot      // a shot in four designs is four pictures
     seen.add(id)
     await page.waitForTimeout(350)   // let the last DOM change settle
     const masks = (spec.masks || []).map(sel => page.locator(sel))
@@ -268,7 +268,7 @@ async function workbench() {
 }
 
 /* ── The same walk with the worked example (issue 052) ──────────────────────────
-   For the three designs on trial: the same product, driven the same way, on a
+   For the designs on trial: the same product, driven the same way, on a
    recording worth reading. */
 
 const recording = () => ({ name: EXAMPLE.name, mimeType: 'audio/ogg',
@@ -319,9 +319,9 @@ async function workbenchExample(design) {
    Where everybody starts, and the guide never showed it. */
 
 async function mainPage(design) {
-    // Three copies sets the tool in two columns when there is room, and a picture
-    // that wide is too small to read on a phone.
-    const page = await open({ example: EXAMPLE, design, scale: shotsById['m1-add'].scale, width: design === 'copies' ? 660 : undefined })
+    // Three copies sets the tool in two columns when there is room, and Boil it down
+    // gives a result the whole window. A picture that wide is too small to read on a phone.
+    const page = await open({ example: EXAMPLE, design, scale: shotsById['m1-add'].scale, width: ['copies', 'boil'].includes(design) ? 660 : undefined })
     const panel = page.locator('vd-workflow')
     const state = (want) => page.waitForFunction((w) => document.querySelector('vd-workflow').state === w, want, { timeout: 60000 })
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'domcontentloaded' })
@@ -346,8 +346,8 @@ async function mainPage(design) {
 
 try {
     await workbench()
-    // A tab of its own for each design, so the three can be walked at the same time.
-    for (const walk of [mainPage, workbenchExample]) await Promise.all(['markedup', 'copies', 'reply'].map(walk))
+    // A tab of its own for each design, so they can all be walked at the same time.
+    for (const walk of [mainPage, workbenchExample]) await Promise.all(['markedup', 'copies', 'reply', 'boil'].map(walk))
     const taken = manifest.shots.flatMap(s => (s.designs || ['']).map(d => d ? `${s.id}--${d}` : s.id))
     check('every declared picture was taken', taken.every(id => seen.has(id)), taken.filter(id => !seen.has(id)).join(' '))
 

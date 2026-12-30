@@ -1,13 +1,13 @@
 /* vd-theme.js — how the site looks, chosen and remembered (issue 060).
 
-   Five colour schemes and three trial designs ship in vd-tokens.css. This is the
+   Five colour schemes and four trial designs ship in vd-tokens.css. This is the
    few lines that let a person pick one.
 
    THE DESIGN TRIAL (issue 052, 29 Dec 2026). The header menu used to list the
-   five colours. While the trial runs it lists four designs instead: Signal,
-   which is today's page and stays the default, and the three candidates.
-   Four designs in five colours each would be twenty versions to keep working,
-   so the other four colours are off the menu for now. They are not gone:
+   five colours. While the trial runs it lists five designs instead: Signal,
+   which is today's page and stays the default, and the four candidates.
+   Five designs in five colours each would be twenty-five versions to keep
+   working, so the other four colours are off the menu for now. They are not gone:
    `offered` only decides what the menu shows, and anyone who had already chosen
    Night, Paper, Blueprint or Ember still gets it.
 
@@ -23,11 +23,11 @@
    value is checked against SCHEMES before it reaches the DOM; an unknown one
    falls back to Signal rather than setting an attribute nobody declared.
 
-   TWO SETS OF WORDS. The three candidates are full versions of the redesign
-   plan, so they say different things as well as looking different, and Signal
-   says exactly what it always has. A page holds both: its own words, marked
-   data-own, then a <template> with what the three show in their place, then
-   <vd-words>, which is the point where the browser has read both.
+   TWO SETS OF WORDS. The candidates are full versions of the redesign plan, so
+   they say different things as well as looking different, and Signal says exactly
+   what it always has. A page holds both: its own words, marked data-own, then a
+   <template> with what the candidates show in their place, then <vd-words>, which
+   is the point where the browser has read both.
 
      <div data-own> … </div>
      <template> … </template><vd-words hidden></vd-words>
@@ -46,10 +46,10 @@
    goes unreadable in Night, that page stays light and says so. The lock comes
    off one component at a time, as each is ported to --vd-*.
 
-   It does not hold back the three designs on trial: each of them has white cards
-   and white ink on its dark band, so both jobs land on the same colour, exactly
-   as they do in Signal. A design with a dark card would have to wait like Night.
-   tests/unit/designs.test.mjs checks that those two stay the same in all three. */
+   It does not hold back the designs on trial: each of them has white cards and
+   white ink on its dark band, so both jobs land on the same colour, exactly as
+   they do in Signal. A design with a dark card would have to wait like Night.
+   tests/unit/designs.test.mjs checks that those two stay the same in all of them. */
 
 (function () {
     var KEY = 'vd.theme'
@@ -64,16 +64,17 @@
         markedup:  { label: 'Marked up',    note: 'White, with highlighter',     offered: true, short: 'Marked' },
         copies:    { label: 'Three copies', note: 'Blue, with coloured sheets',  offered: true, short: 'Copies' },
         reply:     { label: 'The reply',    note: 'Orange, a message thread',    offered: true, short: 'Reply' },
+        boil:      { label: 'Boil it down', note: 'Red, big where it matters',   offered: true, short: 'Boil' },
         night:     { label: 'Night',        note: 'Dark, green',                 offered: false },
         paper:     { label: 'Paper',        note: 'Warm off-white, terracotta',  offered: false },
         blueprint: { label: 'Blueprint',    note: 'White, electric blue',        offered: false },
         ember:     { label: 'Ember',        note: 'Dark, amber',                 offered: false },
     }
 
-    // The three designs on trial, and the only list of them. Stylesheets, the
-    // header, the tool and the support chat ask for the attribute this puts on
-    // the page, and it decides which set of words the page shows.
-    var TRIAL = { markedup: true, copies: true, reply: true }
+    // The designs on trial, and the only list of them. Stylesheets, the header,
+    // the tool and the support chat ask for the attribute this puts on the page,
+    // and it decides which set of words the page shows.
+    var TRIAL = { markedup: true, copies: true, reply: true, boil: true }
 
     // What was chosen on this page. Only needed by a browser that refuses to
     // store it: without this the page changed and the menu went on naming the
@@ -161,7 +162,7 @@
     // Each design's font, asked for here instead of when the stylesheet has been
     // read and the first line laid out. Less time in the stand-in, and less of the
     // page moving under somebody who has started to read.
-    var FONT = { markedup: 'atkinson-hyperlegible-next', copies: 'archivo', reply: 'gabarito' }
+    var FONT = { markedup: 'atkinson-hyperlegible-next', copies: 'archivo', reply: 'gabarito', boil: 'anek-latin' }
 
     var font = FONT[apply(stored())]
     if (font) {

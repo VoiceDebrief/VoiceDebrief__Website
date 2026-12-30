@@ -102,7 +102,8 @@
       "designs": [
         "markedup",
         "copies",
-        "reply"
+        "reply",
+        "boil"
       ],
       "title": "Add a recording",
       "caption": "Choose a file, or drop one on the page. If you’d rather see a finished debrief first, watch the sample. It’s free, and needs no key.",
@@ -118,7 +119,8 @@
       "designs": [
         "markedup",
         "copies",
-        "reply"
+        "reply",
+        "boil"
       ],
       "title": "Read the price",
       "caption": "Say whether you want a translation or an infographic. The most this run can cost is written above the button, and nothing has been sent yet.",
@@ -134,7 +136,8 @@
       "designs": [
         "markedup",
         "copies",
-        "reply"
+        "reply",
+        "boil"
       ],
       "title": "Run it",
       "caption": "The first run asks for your OpenRouter key. The key is kept in this browser, so you only give it once.",
@@ -150,10 +153,11 @@
       "designs": [
         "markedup",
         "copies",
-        "reply"
+        "reply",
+        "boil"
       ],
       "title": "Read it, then keep it",
-      "caption": "The debrief comes first, and the transcript is behind the next tab. Copy it, save the files, or open everything in the workbench.",
+      "caption": "The short version comes first, and every word is one click away. Copy it, save the files, or open everything in the workbench.",
       "slot": "main-page/main-result",
       "masks": [],
       "clip": "vd-workflow",
@@ -166,7 +170,8 @@
       "designs": [
         "markedup",
         "copies",
-        "reply"
+        "reply",
+        "boil"
       ],
       "title": "Open the workbench",
       "caption": "Coming from a finished run, you find your result here. You can also start here: drop a recording, or try one of the test notes.",
@@ -181,7 +186,8 @@
       "designs": [
         "markedup",
         "copies",
-        "reply"
+        "reply",
+        "boil"
       ],
       "title": "Choose what you want back",
       "caption": "Pick a translation, an infographic and the models. The most it can cost is quoted before you press Transcribe.",
@@ -196,7 +202,8 @@
       "designs": [
         "markedup",
         "copies",
-        "reply"
+        "reply",
+        "boil"
       ],
       "title": "Give your key",
       "caption": "The workbench and the main page share it, so you’re only asked if you haven’t given it yet.",
@@ -211,7 +218,8 @@
       "designs": [
         "markedup",
         "copies",
-        "reply"
+        "reply",
+        "boil"
       ],
       "title": "Everything a run makes",
       "caption": "The transcript, the debrief and the infographic, each one ready to copy or download.",
@@ -226,7 +234,8 @@
       "designs": [
         "markedup",
         "copies",
-        "reply"
+        "reply",
+        "boil"
       ],
       "title": "See what it did, and what it cost",
       "caption": "The flow tab lists every step, the model it used, its spending limit and what it really cost.",
@@ -242,7 +251,8 @@
       "designs": [
         "markedup",
         "copies",
-        "reply"
+        "reply",
+        "boil"
       ],
       "title": "Open the chat",
       "caption": "Tick what the assistant may read. Only what you tick is sent with your question.",
@@ -258,7 +268,8 @@
       "designs": [
         "markedup",
         "copies",
-        "reply"
+        "reply",
+        "boil"
       ],
       "title": "Ask about the recording",
       "caption": "Ask in your own words. The assistant answers from what you ticked.",
@@ -274,7 +285,8 @@
       "designs": [
         "markedup",
         "copies",
-        "reply"
+        "reply",
+        "boil"
       ],
       "title": "Ask for a change",
       "caption": "The assistant can do the work too. Here it put the debrief into Portuguese, and the original is one click away.",

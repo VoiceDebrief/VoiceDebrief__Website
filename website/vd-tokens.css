@@ -153,7 +153,7 @@
 
 
 /* ── The design trial (issue 052, 29 Dec 2026) ───────────────────────────────
-   Three candidate designs, chosen from the header menu next to Signal, which
+   Four candidate designs, chosen from the header menu next to Signal, which
    stays the default. Each one is a scheme like the five above, so every page
    follows it in colour and type. The home page also gets a layout of its own,
    in /home-designs.css.
@@ -166,11 +166,12 @@
                         in Signal
      --vd-x1/-x2/-x3    the three colours of the worked example: highlighters in
                         Marked up, sheets of paper in Three copies, messages in
-                        The reply
+                        The reply, three strengths of one colour in Boil it down
 
    WHEN THE TRIAL ENDS: keep the winner's blocks, delete the others here, in
-   vd-theme.js, in app/themes/index.json and in home-designs.css, and delete the
-   fonts nobody uses. 404.html and engineering/eng.css name the designs too. */
+   vd-theme.js, in app/themes/index.json, in home-designs.css, page-designs.css and
+   app/app-designs.css, and the passages index.html keeps for them (data-in). Delete
+   the fonts nobody uses. */
 
 /* Self-hosted, because the CSP allows no other origin for a font. A browser
    fetches one only when a design that uses it is on screen, so Signal pays
@@ -182,6 +183,10 @@
   src:url("/fonts/archivo.woff2") format("woff2"); }
 @font-face { font-family:"Gabarito"; font-weight:400 900; font-display:swap;
   src:url("/fonts/gabarito.woff2") format("woff2"); }
+/* Drawn small for its size, so it is set a little larger: 16px here is as easy to
+   read as 16px anywhere else on this site. */
+@font-face { font-family:"Anek Latin"; font-weight:100 800; font-stretch:75% 125%; font-display:swap; size-adjust:106%;
+  src:url("/fonts/anek-latin.woff2") format("woff2"); }
 /* What is on screen until each of those arrives: the reader's own Arial, scaled
    to take up the same room. Without it every heading wrapped differently for a
    moment, and the page below it moved. */
@@ -197,6 +202,17 @@
   size-adjust:98.5%; ascent-override:95.4%; descent-override:26.4%; line-gap-override:0%; }
 @font-face { font-family:"Gabarito stand-in"; font-weight:601 900; src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");
   size-adjust:94.1%; ascent-override:99.9%; descent-override:27.6%; line-gap-override:0%; }
+@font-face { font-family:"Anek stand-in"; font-weight:200 600; font-stretch:75% 125%; src:local("Arial"),local("Liberation Sans"),local("Roboto");
+  size-adjust:99.3%; ascent-override:96.1%; descent-override:21.3%; line-gap-override:0%; }
+@font-face { font-family:"Anek stand-in"; font-weight:601 900; font-stretch:75% 105%; src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");
+  size-adjust:98.9%; ascent-override:96.5%; descent-override:21.4%; line-gap-override:0%; }
+/* Its headings are set wide, and Arial has no wide. */
+@font-face { font-family:"Anek stand-in"; font-weight:601 900; font-stretch:106% 114%; src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");
+  size-adjust:110%; ascent-override:86.8%; descent-override:19.2%; line-gap-override:0%; }
+@font-face { font-family:"Anek stand-in"; font-weight:601 900; font-stretch:115% 120%; src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");
+  size-adjust:116.1%; ascent-override:82.2%; descent-override:18.2%; line-gap-override:0%; }
+@font-face { font-family:"Anek stand-in"; font-weight:601 900; font-stretch:121% 125%; src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");
+  size-adjust:125.2%; ascent-override:76.2%; descent-override:16.9%; line-gap-override:0%; }
 
 /* Marked up: the words that matter in a voice note, highlighted. */
 [data-vd-theme="markedup"] {
@@ -262,6 +278,29 @@
   --vd-caps:none; --vd-track:0; --vd-lbl:1.36;
 
   --vd-desk:#FF7A1A; --vd-x1:#FFFFFF; --vd-x2:#3A0D12; --vd-x3:#FFD9B8;
+}
+
+/* Boil it down: size says what matters, and the colour gets stronger as the
+   words get fewer. */
+[data-vd-theme="boil"] {
+  --vd-p:#FFFFFF; --vd-b:#FFE9EC; --vd-c:#FFFFFF; --vd-l:#F3B9C1; --vd-L:#8C4A56;
+  --vd-i:#1A0006; --vd-t:#1A0006; --vd-m:#3D1A21; --vd-f:#3D1A21;
+  --vd-a:#1A0006; --vd-ai:#FFFFFF; --vd-at:#A00028;
+  --vd-tn:#FFE9EC; --vd-tl:#FF8D9C; --vd-ti:#1A0006;
+  --vd-wl:#8F6A00; --vd-wb:#FFF8DC; --vd-wi:#5E4600; --vd-ws:#3F2F00;
+  --vd-e:#B3261E; --vd-sh:rgba(26,0,6,.16); --vd-pz:#1A0006; --vd-ps:#FFE9EC;
+  --vd-off:#F7DDE1; --vd-offi:#3D1A21;
+  --vd-k:#1A0006; --vd-k2:#4A0013;
+  --vd-ki:#FFFFFF; --vd-km:#FFC4CB; --vd-kl:rgba(255,255,255,.18);
+  --vd-scrim:rgba(26,0,6,.62);
+  --vd-sw:linear-gradient(90deg,#FFC4CB,#FF4A63);
+
+  --vd-r-panel:0px; --vd-r-card:0px; --vd-r-ctl:27px; --vd-r-chip:999px;
+  --vd-font:"Anek Latin","Anek stand-in","Avenir Next",Verdana,system-ui,sans-serif;
+  --vd-font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --vd-font-btn:var(--vd-font);
+  --vd-caps:none; --vd-track:0; --vd-lbl:1.36;
+
+  --vd-desk:#FFFFFF; --vd-x1:#FF4A63; --vd-x2:#FF8D9C; --vd-x3:#FFC4CB;
 }
 
 /* What sits straight on a coloured desk: the header, the footer and the page

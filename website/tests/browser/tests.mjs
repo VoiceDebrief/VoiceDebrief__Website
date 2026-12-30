@@ -18,8 +18,9 @@ import { validateWorkflow, pathFor, pathUsd, maxUsd, runWorkflow } from '../../a
 import { ORIGIN, fmtGbp, USD_TO_GBP } from '../../app/config.js'
 import { sniffAudio, normaliseAudioFile } from '../../app/audio-normalise.js'
 import { debugStore } from '../../app/debug-store.js'
-import '../../components/wa-site-nav/v0/v0.1/v0.1.15/wa-site-nav.js'
+import '../../components/wa-site-nav/v0/v0.1/v0.1.16/wa-site-nav.js'
 import '../../components/wa-locale-picker/v0/v0.1/v0.1.5/wa-locale-picker.js'
+import '../../components/vd-boil/v0/v0.1/v0.1.0/vd-boil.js'
 import { newsScript, speak, wirePage, publishApi, bytesToBase64, VOICES } from '../../tools/text-to-speech/tts-tool.js'
 import { extract, publishApi as publishExtractApi } from '../../tools/extract-audio/extract-tool.js'
 import { stash, take, peek, clear, receive } from '../../shared/handoff.js'
@@ -219,8 +220,8 @@ QUnit.module('wa-site-nav — real custom-element upgrade', () => {
         const listed = () => [...sr.querySelectorAll('[data-scheme]')].map(b => b.dataset.scheme)
         const names = () => sr.querySelector('[data-scheme-toggle]').getAttribute('aria-label')
         window.__vdTheme.set('signal')
-        assert.deepEqual(listed(), ['signal', 'markedup', 'copies', 'reply'],
-            'today\'s design first, then the three on trial, and none of the other four colours')
+        assert.deepEqual(listed(), ['signal', 'markedup', 'copies', 'reply', 'boil'],
+            'today\'s design first, then the ones on trial, and none of the other four colours')
 
         // The nav re-renders on vd:theme-changed, so the header is read again each time.
         const bg = () => getComputedStyle(sr.querySelector('header')).backgroundColor
@@ -236,7 +237,7 @@ QUnit.module('wa-site-nav — real custom-element upgrade', () => {
         window.__vdTheme.set('night')
         assert.strictEqual(document.documentElement.getAttribute('data-vd-theme'), 'night')
         assert.strictEqual(names(), 'Design: Night')
-        assert.deepEqual(listed(), ['signal', 'markedup', 'copies', 'reply', 'night'],
+        assert.deepEqual(listed(), ['signal', 'markedup', 'copies', 'reply', 'boil', 'night'],
             'a colour chosen before the trial is still listed, for that person')
 
         // An unknown value must degrade to a readable page, never to an unstyled
@@ -304,7 +305,7 @@ QUnit.module('wa-site-nav — real custom-element upgrade', () => {
         }
     })
 
-    /* The header of the three designs on trial (issue 052). It leads with three
+    /* The header of the designs on trial (issue 052). It leads with three
        links and folds the rest away, which is only an improvement if nothing is
        lost on the way: every page today's menus reach must still be one press
        away, and on a phone as well as on a desk. */
@@ -321,7 +322,7 @@ QUnit.module('wa-site-nav — real custom-element upgrade', () => {
         window.__vdTheme.set('signal')
         const today = new Set(hrefs(sr, 'nav.main a'))
         assert.strictEqual(sr.querySelector('.lead, .more'), null, 'Signal keeps the header it had')
-        for (const design of ['markedup', 'copies', 'reply']) {
+        for (const design of ['markedup', 'copies', 'reply', 'boil']) {
             window.__vdTheme.set(design)
             assert.strictEqual(sr.querySelector('nav.main'), null, `${design}: one header, not two`)
             assert.deepEqual([...sr.querySelectorAll('.lead a')].map(a => a.textContent), ['How it works', 'What it costs', 'Workbench'])
@@ -523,6 +524,104 @@ QUnit.module('wa-site-nav — real custom-element upgrade', () => {
         const gap = wrap.getBoundingClientRect().right - cluster.getBoundingClientRect().right
         assert.true(Math.abs(gap - pad) < 2,
             `the cluster is flush right against the bar's ${pad}px padding (gap ${gap.toFixed(1)}px)`)
+    })
+})
+
+/* ── the note that boils down to its point (issue 052) ──────────────────────
+   The first screen of the design called Boil it down says "nothing in it is
+   rewritten". These hold it to that, and to its other two rules. */
+QUnit.module('vd-boil — a voice note, boiled down', () => {
+    const NOTE = `
+        <p data-spare="2">Hey hey, me again, sorry, I know you hate these.</p>
+        <p>So, <span data-keep="1">the dinner.</span> Okay, so I talked to Sam, and basically <span data-keep="1">everyone’s
+          got a thing on Friday,</span> it’s a whole saga, so <span data-keep="2">it’s</span> <span data-keep="3">Saturday, not
+          Friday.</span> <span data-keep="2">Same time, same place,</span> I think, unless he’s moved it again, he hasn’t, no.</p>
+        <p data-spare="3"><span data-keep="1">Could you</span> <span data-keep="3">bring the big pan,</span> you know the one,
+          <span data-keep="2">the orange one,</span> the heavy one, because last time we nearly lost the rice.</p>
+        <p data-spare="1">Okay. That’s it. I’ll stop. Love you, bye.</p>
+        <p slot="note">A scripted note.</p>`
+    const written = () => { const d = document.createElement('div'); d.innerHTML = NOTE; d.querySelector('[slot]').remove(); return d.textContent.replace(/\s+/g, ' ').trim() }
+    const list = (s) => s.toLowerCase().replace(/[.,!?]/g, ' ').split(/\s+/).filter(Boolean)
+    const wait = (ms) => new Promise(r => setTimeout(r, ms))
+    const letters = (el) => [...el.shadowRoot.querySelectorAll('.fit p:not([hidden]) span:not(.gone)')].map(s => parseFloat(getComputedStyle(s).fontSize))
+    const slider = (el) => el.shadowRoot.querySelector('input')
+
+    /* A pot of a given size, for somebody who has or has not asked for less motion. */
+    async function pot (width, height, calm) {
+        const { matchMedia } = window
+        window.matchMedia = (q) => (/reduced-motion/.test(q) ? { matches: calm } : matchMedia.call(window, q))
+        try {
+            const el = document.createElement('vd-boil')
+            el.style.cssText = `width:${width}px;--box:${height}px`
+            el.innerHTML = NOTE
+            document.getElementById('qunit-fixture').appendChild(el)
+            await wait(120)                                       // its typeface, and its first measurement
+            return el
+        } finally { window.matchMedia = matchMedia }
+    }
+
+    QUnit.test('nothing is rewritten: what is left is the note\'s own words, in the note\'s own order', async assert => {
+        const el = await pot(640, 420, true), all = list(written())
+        const out = []
+        let before = Infinity
+        for (let t = 0; t <= 100; t += 4) {
+            el.to(t / 100)
+            const left = list(el.words)
+            let i = 0
+            for (const w of all) if (w === left[i]) i++
+            if (i !== left.length) out.push(`${t}%: "${left[i]}" is not in the note there`)
+            if (left.length > before) out.push(`${t}%: ${left.length} words after ${before}`)
+            before = left.length
+        }
+        assert.deepEqual(out, [], 'at every place on the slider, and never more words than a moment ago')
+        el.to(0)
+        assert.strictEqual(el.words, written(), 'at one end it is the note as it was written')
+        el.to(1)
+        assert.strictEqual(el.words, 'Saturday, not Friday Bring the big pan', 'at the other, what matters: a capital, and no comma left hanging')
+    })
+
+    QUnit.test('every word can be read, and the count is of the words that are there', async assert => {
+        for (const [w, h] of [[640, 420], [330, 210], [300, 150]]) {
+            const el = await pot(w, h, true)
+            el.to(0)
+            const said = el.shadowRoot.querySelector('.left').textContent, size = Math.min(...letters(el))
+            const out = [...el.querySelectorAll(':scope > p:not([slot])')].filter((p, i) => el.shadowRoot.querySelectorAll('.fit p')[i].hidden).map(p => +p.dataset.spare).sort()
+            assert.true(size >= 15, `${w}×${h}: the smallest letters are ${size.toFixed(1)}px`)
+            assert.deepEqual(out, [1, 2, 3].slice(0, out.length), `${w}×${h}: whole subjects are left out, in the page's order (${out.length} of them)`)
+            assert.true(said.startsWith(`Every word, all ${el.words.split(' ').length}.`), said)
+            const box = el.shadowRoot.querySelector('.box'), fit = el.shadowRoot.querySelector('.fit')
+            for (const t of [0, .35, .67, 1]) {
+                el.to(t)
+                assert.true(el._tall() <= box.clientHeight + 1 && fit.scrollWidth <= box.clientWidth + 1, `${w}×${h}: at ${t} it is inside its box`)
+            }
+            el.remove()
+        }
+    })
+
+    QUnit.test('it moves by itself once, and not for somebody who took hold of it first', async assert => {
+        const [open, held] = await Promise.all([pot(640, 420, false), pot(640, 420, false)])
+        assert.strictEqual(open.strength, 0, 'it opens with every word there')
+        slider(held).value = 30
+        slider(held).dispatchEvent(new Event('input'))
+        assert.strictEqual(held.strength, .3)
+        await wait(1500)
+        assert.true(open.strength > 0, `it has begun by itself (${open.strength.toFixed(2)})`)
+        assert.strictEqual(held.strength, .3, 'and the one that was moved by hand is where it was put')
+        open.to(0)
+        await wait(1500)
+        assert.strictEqual(open.strength, 0, 'put back, it stays: it does this once')
+    })
+
+    QUnit.test('somebody who asked for less motion gets the point at once, and the stops still work', async assert => {
+        const el = await pot(640, 420, true), stops = [...el.shadowRoot.querySelectorAll('.stops button')]
+        assert.strictEqual(el.strength, 1)
+        assert.deepEqual(stops.map(b => b.textContent), ['Every word', 'The debrief', 'The point'])
+        for (const [i, at, name] of [[0, 0, 'Every word'], [1, .67, 'The debrief'], [2, 1, 'The point']]) {
+            stops[i].click()
+            assert.strictEqual(el.strength, at, `${name}: at once`)
+            assert.deepEqual(stops.map(b => b.getAttribute('aria-pressed')), [0, 1, 2].map(n => String(n === i)))
+            assert.true(slider(el).getAttribute('aria-valuetext').startsWith(name + ', '), slider(el).getAttribute('aria-valuetext'))
+        }
     })
 })
 

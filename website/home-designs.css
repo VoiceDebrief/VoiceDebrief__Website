@@ -1,8 +1,8 @@
-/* home-designs.css — the main page in the three designs on trial (issue 052).
+/* home-designs.css — the main page in the designs on trial (issue 052).
 
    Signal is today's page and the control, so nothing in this file may touch it:
-   every rule starts with [data-vd-trial], which only the three carry, or with the
-   design it belongs to. What the three say is in index.html, in <template>s that
+   every rule starts with [data-vd-trial], which only those carry, or with the
+   design it belongs to. What they say is in index.html, in <template>s that
    Signal never opens. How they look is here, and this file writes no words.
 
    Colour comes from vd-tokens.css, as everywhere else on this site: there is no
@@ -16,7 +16,7 @@
    both, in every design. */
 
 
-/* ── What the three share ─────────────────────────────────────────────────── */
+/* ── What they share ─────────────────────────────────────────────────── */
 
 /* A browser gives custom elements no height until their script has run. Holding
    their space open is what stops the page jumping as it loads. */
@@ -811,6 +811,223 @@
   [data-vd-theme="reply"] .gets-foot{margin-top:20px}
   [data-vd-theme="reply"] #sources .grid{grid-template-columns:minmax(0,1fr);gap:10px}
 }
+
+
+/* ── Boil it down ─────────────────────────────────────────────────────────── */
+
+/* The two rules of the pot on the first screen hold for the whole page. Size is
+   importance, and nothing else is used to stress anything: no boxes, no lines, no
+   highlighter. And the more a thing has been boiled down, the stronger its colour.
+   So the page starts on the strongest ground, in the largest letters, and both
+   fall away as it goes on. */
+[data-vd-theme="boil"]{--pad:clamp(48px,6.2vw,92px);--edge:max(32px,calc((100cqi - 1240px)/2))}
+[data-vd-theme="boil"] h2{font-stretch:125%;letter-spacing:-.034em;line-height:.96;text-wrap:balance}
+[data-vd-theme="boil"] h3{font-weight:800;letter-spacing:-.018em}
+[data-vd-theme="boil"] :is(.lede,section p){color:var(--vd-i)}
+[data-vd-theme="boil"] section a:not(.btn){color:inherit;text-decoration-thickness:1.5px}
+[data-vd-theme="boil"] .btn{min-height:50px;padding:9px 23px 7px;border-width:2px;font-size:1.08rem;font-weight:700;font-stretch:108%}
+[data-vd-theme="boil"] .btn-primary:hover{background:var(--vd-k2);border-color:var(--vd-k2)}
+[data-vd-theme="boil"] .btn-quiet{background:none;border-color:var(--vd-i);color:var(--vd-i)}
+[data-vd-theme="boil"] .btn-quiet:hover{background:var(--vd-i);border-color:var(--vd-i);color:var(--vd-ai)}
+[data-vd-theme="boil"] .note{font-size:1rem;color:var(--vd-i)}
+[data-vd-theme="boil"] section:not(.hero){padding-block:var(--pad)}
+
+/* The first screen: the pot, and the tool beside it. The pot's colour runs to the
+   edge of the window, so the edges are worked out from the width of the hero. */
+[data-vd-theme="boil"] .hero{container-type:inline-size;display:grid;grid-template-columns:minmax(0,57fr) minmax(0,43fr);gap:0;align-items:stretch;padding:0;overflow:clip;--first:min(900px,calc(100svh - 75px))}
+/* The pot is as tall as the first screen, whatever the tool grows to beside it. */
+[data-vd-theme="boil"] .pot{align-self:start;min-height:var(--first);--box:220px;--spill:200vh;padding:clamp(14px,2.2vh,28px) clamp(28px,3cqi,48px) clamp(18px,2.6vh,30px) var(--edge)}
+/* Before its script has run, the note as it was written, in the room it will have. */
+[data-vd-theme="boil"] .pot:not(:defined){display:flex;flex-direction:column;gap:10px;height:0;overflow:auto;line-height:1.4;background:var(--vd-p)}
+[data-vd-theme="boil"] .pot h1{font-size:clamp(1.7rem,2.7cqi,2.5rem);line-height:1.06;font-weight:600;letter-spacing:-.018em}
+[data-vd-theme="boil"] .pot .lede{max-width:none;margin-top:6px;font-size:1.12rem;line-height:1.35}
+[data-vd-theme="boil"] .hero vd-workflow{--pl:clamp(28px,3cqi,48px);--pr:var(--edge);--say:clamp(1.55rem,1.2rem + 2.2cqi,2.3rem)}
+
+/* The pot comes and goes, and the tool grows and shrinks. A browser keeps the page
+   still by holding on to something in it: that has to be the hero, not a part of it.
+   For the same reason it stays a grid all the way. */
+[data-vd-theme="boil"] .hero>*{overflow-anchor:none}
+
+/* A result has the whole width, on the ground its strength has earned. */
+[data-vd-theme="boil"] .hero:has(vd-workflow[state="results"]){grid-template-columns:minmax(0,1fr);min-height:0}
+[data-vd-theme="boil"] .hero:has(vd-workflow[state="results"]) .pot{display:none}
+[data-vd-theme="boil"] .hero:not(:has(vd-workflow[state="results"])) .pot-gone{display:none}
+[data-vd-theme="boil"] .pot-gone{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+[data-vd-theme="boil"] .hero vd-workflow[state="results"]{padding:0;--pl:var(--edge)}
+
+/* What comes back: three strengths side by side, from every word to what there is
+   to do. The words of a topic are found by their size, in all three. */
+[data-vd-theme="boil"] .gets{container-type:inline-size;display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,1.16fr) minmax(0,1fr);gap:0;padding-inline:0}
+[data-vd-theme="boil"] .gets>:is(h2,.topics){grid-column:1/-1;margin-inline:var(--edge)}
+[data-vd-theme="boil"] .gets h2{font-size:clamp(2.3rem,5.4vw,4.8rem)}
+[data-vd-theme="boil"] .topics{margin-block:22px 26px}
+[data-vd-theme="boil"] .topics span{border-radius:999px;padding:8px 20px 6px}
+[data-vd-theme="boil"] .topics input:checked+span{background:var(--vd-i);color:var(--vd-ai)}
+[data-vd-theme="boil"] :is(.gets-said,.gets-written,.gets-todo){grid-row:3;padding:30px clamp(24px,2.6vw,40px) 40px}
+[data-vd-theme="boil"] .gets-said{grid-column:1;padding-left:var(--edge);background:var(--vd-b)}
+[data-vd-theme="boil"] .gets-written{grid-column:2;background:var(--vd-x3)}
+[data-vd-theme="boil"] .gets-todo{grid-column:3;padding-right:var(--edge);background:var(--vd-x1)}
+[data-vd-theme="boil"] .gets h3{margin-bottom:10px;font-size:1.06rem}
+/* Of the sound, only how long it was: the pot is this page's recording. */
+[data-vd-theme="boil"] .gets-wave{grid-area:3/1;z-index:1;align-self:start;justify-self:end;padding:30px clamp(24px,2.6vw,40px) 0;font-weight:400;line-height:1.25}
+[data-vd-theme="boil"] .gets-said p{font-size:1.06rem;line-height:1.55}
+[data-vd-theme="boil"] mark{background:none;color:inherit;font-size:var(--mark,1.24em);font-weight:var(--heavy,800);line-height:1.1;letter-spacing:-.012em}
+[data-vd-theme="boil"] :is(mark,.gets-written li,.gets-todo li){transition:font-size .3s cubic-bezier(.3,.7,.2,1)}
+[data-vd-theme="boil"] :is(.gets-written,.gets-todo) ul{display:grid;gap:16px}
+[data-vd-theme="boil"] .gets-written li{font-size:var(--li,1.24rem);line-height:1.36}
+[data-vd-theme="boil"] .gets-todo li{font-size:var(--do,clamp(1.5rem,2.2vw,2rem));line-height:1.08;font-weight:800;letter-spacing:-.02em}
+[data-vd-theme="boil"] .gets:has([value="1"]:checked) .t1,
+[data-vd-theme="boil"] .gets:has([value="2"]:checked) .t2,
+[data-vd-theme="boil"] .gets:has([value="3"]:checked) .t3{--mark:1.6em;--li:1.6rem;--do:clamp(1.7rem,2.7vw,2.5rem)}
+[data-vd-theme="boil"] .gets:has([value="1"]:checked) :is(.t2,.t3),
+[data-vd-theme="boil"] .gets:has([value="2"]:checked) :is(.t1,.t3),
+[data-vd-theme="boil"] .gets:has([value="3"]:checked) :is(.t1,.t2){--mark:1em;--heavy:400;--li:1rem;--do:1.06rem;color:var(--vd-i)}
+[data-vd-theme="boil"] .gets-drawn{grid-area:4/1/5/3;padding:36px clamp(24px,2.6vw,40px) 0 var(--edge)}
+[data-vd-theme="boil"] .gets-drawn svg{--w:min(640px,108%);width:var(--w);margin-left:calc(var(--w)*-.0375);--ink:var(--vd-i);--on:var(--vd-i);--inv:var(--vd-p);--bg:var(--vd-p);--chip:var(--vd-p);--hl:var(--vd-x3)}
+[data-vd-theme="boil"] .gets-drawn .t3{--hl:var(--vd-x1)}
+[data-vd-theme="boil"] .gets-foot{grid-area:4/3;padding:36px var(--edge) 0 clamp(24px,2.6vw,40px)}
+[data-vd-theme="boil"] .gets-foot p{margin-bottom:18px;font-size:1.12rem;line-height:1.4}
+[data-vd-theme="boil"] .gets-foot .film{margin:20px 0 0}
+
+/* Three steps, on the strongest ground of the page. */
+[data-vd-theme="boil"] #how{background:var(--vd-x1)}
+[data-vd-theme="boil"] #how h2{font-size:clamp(2.2rem,5vw,4.4rem)}
+[data-vd-theme="boil"] .steps{gap:28px clamp(28px,4vw,56px);margin-top:40px}
+[data-vd-theme="boil"] .num{font-size:4.4rem;line-height:.8;font-stretch:75%;letter-spacing:-.03em}
+[data-vd-theme="boil"] .steps h3{margin-top:14px;font-size:clamp(1.5rem,2.3vw,2.05rem);line-height:1.04;letter-spacing:-.024em}
+[data-vd-theme="boil"] .steps p{margin-top:8px;font-size:1.12rem;line-height:1.4}
+[data-vd-theme="boil"] .steps .bit{display:none}
+[data-vd-theme="boil"] .how-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 48px;margin-top:44px}
+[data-vd-theme="boil"] .how-foot p{max-width:46ch;font-size:1.24rem;line-height:1.36}
+
+/* The five places a recording comes from, and the one line that covers them all. */
+[data-vd-theme="boil"] #sources{background:var(--vd-x2)}
+[data-vd-theme="boil"] #sources h2{font-size:clamp(1.9rem,3.9vw,3.4rem)}
+[data-vd-theme="boil"] #sources .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:30px clamp(20px,2.4vw,36px);margin:34px 0 26px}
+[data-vd-theme="boil"] .card{display:block;padding:0;border:0;border-radius:0;background:none}
+[data-vd-theme="boil"] .card h3{font-size:1.2rem;line-height:1.14}
+[data-vd-theme="boil"] .card .fmt{display:block;margin-top:3px;font-family:inherit;font-size:1rem;color:inherit}
+[data-vd-theme="boil"] .card p{margin-top:8px;font-size:1.04rem;line-height:1.4;color:var(--vd-i)}
+[data-vd-theme="boil"] .card:last-child{grid-column:1/-1;margin-top:14px}
+[data-vd-theme="boil"] .card:last-child p{margin-top:4px;font-size:clamp(1.9rem,4.5vw,3.9rem);line-height:.98;font-weight:800;font-stretch:112%;letter-spacing:-.034em;text-wrap:balance}
+[data-vd-theme="boil"] .card .more{display:block;margin-top:12px;font-size:1.04rem;line-height:1.4;font-weight:400;font-stretch:100%;letter-spacing:0;text-wrap:pretty}
+[data-vd-theme="boil"] #sources .btns{margin-top:24px}
+
+/* The most a run can cost is the largest thing on the page. The picture costs more,
+   but only somebody who asks for it pays for it, so it is said more quietly. */
+[data-vd-theme="boil"] #cost{background:var(--vd-x3)}
+[data-vd-theme="boil"] #cost h2{font-size:clamp(1.8rem,3.2vw,2.8rem)}
+[data-vd-theme="boil"] #cost .lede{max-width:62ch;margin-top:14px;font-size:1.12rem;line-height:1.45}
+[data-vd-theme="boil"] #cost .btns{margin-top:20px}
+[data-vd-theme="boil"] .prices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 clamp(36px,5vw,72px);margin-top:44px}
+[data-vd-theme="boil"] .prices>:is(h3:first-child,.most){grid-column:1/-1}
+[data-vd-theme="boil"] .prices h3{font-size:1.24rem}
+[data-vd-theme="boil"] .most{display:block;margin:8px 0 44px}
+[data-vd-theme="boil"] .most p{display:flex;align-items:last baseline;gap:0 clamp(20px,2.4vw,34px);padding:0;font-size:1.4rem;line-height:1.2}
+[data-vd-theme="boil"] .most b{flex:none;font-size:clamp(3.9rem,13.2vw,11.4rem);line-height:1;font-stretch:112%;letter-spacing:-.055em}
+[data-vd-theme="boil"] .most p+p{margin-top:12px;font-size:1.24rem}
+[data-vd-theme="boil"] .most p+p b{font-size:clamp(2.1rem,5.2vw,4.4rem);letter-spacing:-.04em}
+[data-vd-theme="boil"] .cost-rows{grid-column:1;margin-top:8px}
+[data-vd-theme="boil"] .cost-row{padding:7px 0;font-size:1.12rem;line-height:1.3}
+[data-vd-theme="boil"] .cost-row span:last-child{font-size:1.24rem;font-weight:800}
+[data-vd-theme="boil"] .prices .note{grid-area:3/2/5/3;max-width:52ch;line-height:1.5}
+
+/* Where it goes. The one line to leave with is the large one. */
+[data-vd-theme="boil"] #privacy{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:0 64px;background:var(--vd-b)}
+[data-vd-theme="boil"] #privacy>:is(h2,.route){grid-column:1/-1}
+[data-vd-theme="boil"] #privacy h2{font-size:clamp(1.6rem,2.7vw,2.3rem)}
+[data-vd-theme="boil"] .route{margin:30px 0 28px;gap:64px}
+[data-vd-theme="boil"] .route li{padding:0;border:0;border-radius:0;font-size:1.12rem}
+[data-vd-theme="boil"] .route b{font-size:clamp(1.4rem,2vw,1.75rem);font-weight:800;line-height:1.1;letter-spacing:-.02em}
+[data-vd-theme="boil"] .route li+li::before{right:calc(100% + 12px);width:40px;top:.62em;margin-top:0;font-size:1.5rem}
+[data-vd-theme="boil"] .route li+li::after{right:calc(100% + 14px);top:.62em;margin-top:-4px;font-size:1.5rem}
+[data-vd-theme="boil"] #privacy>p{grid-area:3/1/5/2;max-width:64ch;font-size:1.12rem;line-height:1.45}
+[data-vd-theme="boil"] #privacy>p+p{grid-area:3/2}
+[data-vd-theme="boil"] #privacy .point{display:block;max-width:24em;margin:12px 0 0;font-size:clamp(1.8rem,3.7vw,3.2rem);line-height:1;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
+[data-vd-theme="boil"] #privacy .btns{grid-area:4/2;margin-top:18px}
+
+/* From here the page is as quiet as it gets. */
+[data-vd-theme="boil"] #workbench{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px clamp(36px,6vw,88px);align-items:start}
+[data-vd-theme="boil"] #workbench h2{grid-column:1/-1;font-size:clamp(1.5rem,2.3vw,1.95rem)}
+[data-vd-theme="boil"] .ask-q{font-size:clamp(1.7rem,3vw,2.6rem);line-height:1.02;font-weight:800;letter-spacing:-.028em}
+[data-vd-theme="boil"] .ask-a{margin-top:12px;font-size:clamp(1.2rem,1.7vw,1.5rem);line-height:1.3}
+[data-vd-theme="boil"] .ask .note{margin-top:12px}
+[data-vd-theme="boil"] .also{font-size:1.12rem;line-height:1.45}
+[data-vd-theme="boil"] section .also ul{margin:6px 0 20px;padding-left:1.1em;list-style:disc}
+[data-vd-theme="boil"] #open{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px clamp(36px,6vw,88px);align-items:center;padding-top:0}
+[data-vd-theme="boil"] #open h2{font-size:clamp(1.35rem,1.8vw,1.6rem);line-height:1.1}
+[data-vd-theme="boil"] #open .btns{grid-area:1/2/3/3}
+
+/* Narrower than two columns: the pot takes what the tool leaves of the window, and
+   goes when there is a recording, because then the tool is what somebody came for. */
+/* The chat's button again: the three other designs need less room than this one. */
+@media (min-width:621px) and (max-width:1000px){[data-vd-theme="boil"][data-vd-trial] vd-workflow::part(routing){padding-right:84px}}
+@media (max-width:1000px){
+  [data-vd-theme="boil"] vd-workflow:not(:defined){min-height:440px}
+  [data-vd-theme="boil"] .hero{display:flex;flex-direction:column;min-height:calc(100svh - 75px)}
+  [data-vd-theme="boil"] .pot:not(:defined){height:auto;flex-basis:0}
+  [data-vd-theme="boil"] .pot{flex:1 1 auto;align-self:auto;min-height:0;--box:200px;--spill:0;padding-inline:var(--edge)}
+  [data-vd-theme="boil"] .hero:has(vd-workflow[in-use]) .pot{display:none}
+  [data-vd-theme="boil"] .hero:has(vd-workflow[in-use]) .pot-gone.pot-gone{display:block}
+  [data-vd-theme="boil"] .hero vd-workflow{flex:none;padding-top:26px;--pl:var(--edge)}
+  [data-vd-theme="boil"] .gets{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  [data-vd-theme="boil"] .gets-said{grid-column:1/-1;padding-right:var(--edge)}
+  [data-vd-theme="boil"] .gets-wave{grid-column:1/-1;padding-right:var(--edge)}
+  [data-vd-theme="boil"] .gets-written{grid-area:4/1;padding-left:var(--edge)}
+  [data-vd-theme="boil"] .gets-todo{grid-area:4/2}
+  [data-vd-theme="boil"] .gets-drawn{grid-area:5/1}
+  [data-vd-theme="boil"] .gets-foot{grid-area:5/2}
+  [data-vd-theme="boil"] #sources .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 32px}
+  [data-vd-theme="boil"] #open{grid-template-columns:minmax(0,1fr)}
+  [data-vd-theme="boil"] #open .btns{grid-area:auto;margin-top:12px}
+}
+@media (max-width:760px){
+  [data-vd-theme="boil"] :is(.gets,.prices,#privacy,#workbench){display:block}
+  [data-vd-theme="boil"] #privacy>p+p{margin-top:24px}
+  [data-vd-theme="boil"] .gets{position:relative}
+  [data-vd-theme="boil"] :is(.gets-said,.gets-written,.gets-todo){padding:24px var(--edge) 30px}
+  [data-vd-theme="boil"] .gets-wave{position:absolute;right:0;padding:24px var(--edge) 0}
+  [data-vd-theme="boil"] :is(.gets-drawn,.gets-foot){padding:26px var(--edge) 0}
+  [data-vd-theme="boil"] .steps li{display:grid;grid-template-columns:44px minmax(0,1fr)}
+  [data-vd-theme="boil"] .steps li>*{grid-column:2}
+  [data-vd-theme="boil"] .steps .num{grid-area:1/1/4/2;font-size:3.4rem}
+  [data-vd-theme="boil"] .steps h3{margin-top:0}
+  [data-vd-theme="boil"] .steps p{margin-top:3px}
+  [data-vd-theme="boil"] .most p{display:block}
+  [data-vd-theme="boil"] .most span{display:block}
+  [data-vd-theme="boil"] .most p+p{margin-top:18px}
+  [data-vd-theme="boil"] .prices .note{margin-top:18px}
+  [data-vd-theme="boil"] .route{gap:44px}
+  [data-vd-theme="boil"] .route li+li::before{right:auto;left:8px;top:auto;bottom:calc(100% + 7px);width:0;height:28px}
+  [data-vd-theme="boil"] .route li+li::after{right:auto;left:4px;top:auto;bottom:calc(100% + 9px)}
+  [data-vd-theme="boil"] .ask{margin:18px 0 30px}
+}
+@media (max-width:620px){
+  [data-vd-theme="boil"]{--edge:20px}
+  [data-vd-theme="boil"] vd-workflow:not(:defined){min-height:281px}
+  /* What can wait until after the statement may run past the window. */
+  [data-vd-theme="boil"] .hero{min-height:calc(100svh - 60px + 84px)}
+  /* When the tool itself did not load there is more to say, and the pot stays put. */
+  [data-vd-theme="boil"] .hero:has(vd-workflow[state="error"]:not([in-use])){min-height:calc(100svh - 60px + 84px + 154px)}
+  [data-vd-theme="boil"] .pot{--box:96px;padding-block:10px 12px}
+  [data-vd-theme="boil"] .hero vd-workflow{padding-top:0}
+  [data-vd-theme="boil"] .pot h1{font-size:min(1.62rem,6.7vw)}
+  [data-vd-theme="boil"] .pot .lede{margin-top:3px;font-size:1rem}
+  [data-vd-theme="boil"] .pot .extra{display:none}
+  [data-vd-theme="boil"] .topics span{padding:8px 10px 6px;font-size:.95rem}
+  [data-vd-theme="boil"] #sources .grid{grid-template-columns:minmax(0,1fr);gap:18px}
+  [data-vd-theme="boil"] .card:not(:last-child){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:16px}
+  [data-vd-theme="boil"] .card .fmt{margin:0}
+  [data-vd-theme="boil"] .card:not(:last-child) p{grid-column:1/-1;margin-top:3px}
+}
+@media (max-width:460px){[data-vd-theme="boil"] vd-workflow:not(:defined){min-height:312px}}
+@media (max-width:385px){[data-vd-theme="boil"] vd-workflow:not(:defined){min-height:343px}}
+/* On the shortest phones the line under the heading makes room for the words. */
+@media (max-width:620px) and (max-height:660px){
+  [data-vd-theme="boil"] .pot{--box:140px}
+  [data-vd-theme="boil"] .pot .lede{display:none}
+}
+@media (prefers-reduced-motion:reduce){[data-vd-theme="boil"] :is(mark,.gets-written li,.gets-todo li){transition:none}}
 
 
 /* ── Clear of the chat button ─────────────────────────────────────────────── */

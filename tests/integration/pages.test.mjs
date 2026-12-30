@@ -31,7 +31,7 @@ import path from 'node:path'
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const SITE_DIR = process.env.SITE_DIR || path.join(repo, 'website')
-const DESIGNS = ['signal', 'markedup', 'copies', 'reply']
+const DESIGNS = ['signal', 'markedup', 'copies', 'reply', 'boil']
 
 let failures = 0
 const check = (name, ok, extra = '') => {

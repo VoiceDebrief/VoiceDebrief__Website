@@ -14,8 +14,8 @@
    elsewhere, so the fix was to keep the ids alive on the sections that now do
    the job — which is only a fix if something checks it stays true.
 
-   The home page is four pages in one file since the design trial (issue 052):
-   the three candidates have sections of their own under the same addresses. So
+   The home page is several pages in one file since the design trial (issue 052):
+   the candidates have sections of their own under the same addresses. So
    it is read as each design shows it (page-versions.mjs), and an address has to
    work in all of them. A link shared from one design is opened in another. */
 
@@ -47,7 +47,7 @@ test('the home page keeps every address it has published, once, in every design'
 
 const footer = sharedFooter(read('website/components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js'))
 
-test('the footer the three designs share leads somewhere, and to each place once', () => {
+test('the footer the designs on trial share leads somewhere, and to each place once', () => {
     const at = footer.links.map(l => l[0])
     assert.equal(at.length, 16)
     assert.equal(new Set(at).size, at.length, 'two links go to the same place')

@@ -12,11 +12,11 @@ import { debugStore } from './debug-store.js'
 
 // Components (ours; the SgComponent base loads from the tools origin inside each).
 import '../components/wa-locale-picker/v0/v0.1/v0.1.5/wa-locale-picker.js'
-import '../components/wa-facts-card/v0/v0.1/v0.1.0/wa-facts-card.js'
-import '../components/wa-key-panel/v0/v0.1/v0.1.5/wa-key-panel.js'
+import '../components/wa-facts-card/v0/v0.1/v0.1.1/wa-facts-card.js'
+import '../components/wa-key-panel/v0/v0.1/v0.1.6/wa-key-panel.js'
 import '../components/wa-drop-zone/v0/v0.1/v0.1.3/wa-drop-zone.js'
 import '../components/wa-progress-rail/v0/v0.1/v0.1.5/wa-progress-rail.js'
-import '../components/wa-result-card/v0/v0.1/v0.1.3/wa-result-card.js'
+import '../components/wa-result-card/v0/v0.1/v0.1.4/wa-result-card.js'
 import '../components/wa-cost-line/v0/v0.1/v0.1.1/wa-cost-line.js'
 import '../components/wa-debug-panel/v0/v0.1/v0.1.4/wa-debug-panel.js'
 import '../components/wa-chat-panel/v0/v0.1/v0.1.3/wa-chat-panel.js'
@@ -42,7 +42,7 @@ const $ = (s) => document.querySelector(s)
 const sections = ['#file-section', '#work-section', '#results-section', '#error-section']
 const show = (...ids) => {
     sections.forEach(s => { $(s).hidden = !ids.includes(s) })
-    document.body.classList.toggle('in-use', ids.length > 0)     // the three designs make room for it
+    document.body.classList.toggle('in-use', ids.length > 0)     // the designs on trial make room for it
 }
 
 const ERROR_COPY = {
