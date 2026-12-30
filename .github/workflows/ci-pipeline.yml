@@ -59,9 +59,11 @@ jobs:
       - name: Validate the per-locale app URLs (issue 056)
         run: python3 scripts/build_locale_pages.py --check
 
+      # One file at a time: some of these tests break the real site files on
+      # purpose for a moment, and others read the whole site.
       - name: Unit tests
         shell: bash
-        run: node --test tests/unit/*.test.mjs 2>&1 | tee unit.log
+        run: node --test --test-concurrency=1 tests/unit/*.test.mjs 2>&1 | tee unit.log
 
       - name: Install Playwright Chromium
         run: |

@@ -120,7 +120,9 @@ one component, `vd-footer` v0.1.0. `wa-site-nav` v0.1.15, `vd-workflow` v0.1.4,
 `wa-chat-panel` and `wa-drop-zone` v0.1.3, `wa-flow-panel` v0.1.2. A page can
 hold two sets of words, today's and the three designs' (`<vd-words>` in
 `vd-theme.js`); the prices, the size limit and the quotations in the second are
-checked against the workflow, the tool and the scripted demo.
+checked against the workflow, the tool and the scripted demo. The unit tests run one
+file at a time, because some change the site's files for a moment while others read
+them.
 
 ## [v0.1.34](https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/compare/v0.1.33...v0.1.34) — 29 Dec 2026
 

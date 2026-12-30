@@ -9,11 +9,17 @@ Genuine WhatsApp voice notes (Opus in Ogg, mono, 48 kHz), recorded by Dinis on
 5 Aug 2026 — the "laptop download" and Android-export cases. Also served to users as
 the app's clickable samples (`website/app/samples/`).
 
-## Unit (`unit/`) — `node --test tests/unit/*.test.mjs`
+## Unit (`unit/`) — `node --test --test-concurrency=1 tests/unit/*.test.mjs`
 Pure-module tests, no browser, no network: `audio-normalise` (the issue-025 sniffing
 matrix against real fixture bytes), `config` (GBP formatting, `?origin=` override),
 `debug-store` (exchange capture, pending→done folding, prompt overrides, the
 transport-level transcription-prompt override). Node 20+ (File/Blob globals).
+
+One file at a time, because `i18n` and `baseline-changes` break the real site files on
+purpose, to see a check fail, and put them back; `models`, `designs`, `csp` and
+`home-anchors` read the whole site. Side by side, one of them now and then met a folder
+that was gone a moment later (the QA run for 20ba9a0). For the same reason, don't edit
+the site while these run.
 
 While the design trial runs, a page holds two sets of words in one file: today's,
 and the three designs' in `<template>`s. A test that reads a page asks
