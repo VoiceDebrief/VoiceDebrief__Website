@@ -18,6 +18,10 @@ the Updates page is the story. One entry per tag, newest first, grounded in
 
 ## Unreleased
 
+Nothing yet.
+
+## [v0.1.35](https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/compare/v0.1.34...v0.1.35) — 30 Dec 2026
+
 **Repairs, in every design including Signal** (issue 052). In Signal the home page
 looks as it did, with one line more at the end of a run: what it cost.
 
@@ -29,7 +33,8 @@ looks as it did, with one line more at the end of a run: what it cost.
   to be written from every recording of the visit, so one person's conversation
   could turn up in another's debrief.
 - **Stop stops.** A run stopped while its debrief was being written went on to
-  draw the infographic, and to charge for it.
+  draw the infographic, and to charge for it. One stopped right after Run was not
+  stopped at all.
 - **A run says what it cost, all of it.** The workbench counted the transcription
   alone, and the home page showed no cost at all.
 - After OpenRouter refuses a key, "Try again" asks for the key. It used to send
@@ -56,6 +61,14 @@ looks as it did, with one line more at the end of a run: what it cost.
   the page says so.
 - The updates and the version list no longer show stray asterisks where a bold
   sentence had a word in italics.
+- Starting another recording in the workbench, or its sample, clears what the last
+  one left there.
+- If part of the tool did not load, it says so whenever a button needs it. It could
+  wait for ever.
+- In Safari: a result, or the sound taken out of a video, reaches the workbench from
+  a private window too, and the three tabs at the side are no longer upside down.
+- A result that the browser had no room to keep is no longer reported as carried
+  over to the workbench.
 - Text to speech shows its player once there is something to play.
 - A wide table can be scrolled with the keyboard.
 

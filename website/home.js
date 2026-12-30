@@ -141,7 +141,10 @@ function main() {
         engine.api.activate()
         panel.setKeySaved(engine.hasKey())
     })()
-    boot.catch(e => {
+    /* Said when it happens, and again to anybody who presses something afterwards:
+       "Start another" clears the message, and what came next used to wait for
+       ever for an engine that was never coming. */
+    const notLoaded = (e) => {
         console.warn('[voicedebrief] the workflow could not start:', e)
         panel.showError({
             title: onTrial() ? 'The tool didn’t load' : 'The workflow could not start on this page.',
@@ -149,7 +152,8 @@ function main() {
             detail: String(e?.message || e).slice(0, 160),
             actions: [{ label: 'Reload the page', event: 'reload', primary: true }],
         })
-    })
+    }
+    boot.catch(notLoaded)
     panel.addEventListener('vd:reload', () => location.reload())
 
     /* ── what it can cost ──────────────────────────────────────────────── */
@@ -230,7 +234,7 @@ function main() {
         leave()
         const mine = live = { demo, stopped: false, ended: false, got: {} }
         panel.startRun(steps(o, demo), { infographic: o.infographic, demo })
-        try { await boot } catch { return }                       // said by the catch above
+        try { await boot } catch (e) { mine.ended = true; return live === mine ? notLoaded(e) : undefined }
         if (live !== mine || mine.stopped) return
         try {
             await window.__tool.runPass(demo ? { ...o, demo: true } : { ...o, file })
@@ -247,7 +251,7 @@ function main() {
 
     panel.addEventListener('vd:run', async () => {
         if (!file) return
-        try { await boot } catch { return }
+        try { await boot } catch (e) { return notLoaded(e) }
         // The key is asked for HERE and nowhere earlier.
         if (!engine.hasKey()) { runAfterKey = true; return panel.askForKey() }
         start(options())
@@ -333,7 +337,7 @@ function main() {
 
     panel.addEventListener('vd:key-save', async (e) => {
         const { apiKey, kind } = e.detail
-        try { await boot } catch { return }
+        try { await boot } catch (e) { return notLoaded(e) }
         /* Asked before the recording goes anywhere, and before the key is saved:
            a refused one is corrected where it was typed. If OpenRouter cannot be
            asked, the run itself will find out. */
@@ -357,7 +361,7 @@ function main() {
     })
     panel.addEventListener('vd:key-change', () => { runAfterKey = false; panel.askForKey('', { kind: 'change', key: engine?.getKey() || '' }) })
     panel.addEventListener('vd:key-clear', async () => {
-        try { await boot } catch { return }
+        try { await boot } catch (e) { return notLoaded(e) }
         await window.__tool.setApiKey({ apiKey: '' })
         panel.setKeySaved(false)
     })
@@ -375,7 +379,7 @@ function main() {
        on every transition; that is the only thing worth rendering. */
     on('wa:workflow:started', (d) => {
         // A run nobody pressed a button for: an agent called runPass itself.
-        if (!live || live.ended) live = { demo: false, stopped: false, ended: false, got: {} }
+        if (!live || live.ended) live = { demo: !!d.trace?.demo, stopped: false, ended: false, got: {} }
         panel.setTrace(d.trace)
     })
     on('wa:workflow:step',    (d) => { if (live) panel.setTrace(d.trace) })
@@ -396,6 +400,8 @@ function main() {
         else panel.picture('failed')
     })
     on('wa:infographic:error', async (d) => {
+        // Left by this page itself, for another run: that one's drawing has not failed.
+        if (d.code === 'cancelled') return
         const mine = live
         if (mine) { const why = PICTURE_WHY[await reason(d)]; if (live === mine) panel.picture('failed', why) }
     })

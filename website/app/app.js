@@ -196,15 +196,31 @@ async function main() {
     }
     const clearDemoBanner = () => $('#results-section').querySelector('.demo-banner')?.remove()
 
+    /* Whatever starts, a recording or the demo, starts on an empty page. Each part
+       of a result comes back when there is a new one to show; a part left standing
+       is somebody else's words under this recording's name (issue 052). Returns the
+       number of this run: when another has begun, this one's ending is not news. */
+    function begin(infographic, translate) {
+        for (const el of [tCard, xCard, sCard, fCard, cost]) el.hidden = true
+        for (const id of ['summary-missing', 'model-caveat', 'transcript-edit-note', 'summary-edit-note',
+            'infographic-card', 'infographic-note', 'save-svg']) $('#' + id).hidden = true
+        stopDrawTimer()
+        $('#redraw-infographic').disabled = false
+        $('#infographic-mount').replaceChildren()
+        show('#work-section', '#results-section')
+        rail.reset(infographic, translate); rail.start('ingest')
+        passActive = true               // so that leaving stops it, however soon
+        return ++passNo
+    }
+
     /* The keyless demo (issue 063). It runs the REAL declared workflow with
        scripted model answers, so what a visitor sees is the product's actual
        path, trace and cards — not a mock-up that can drift from it. No key is
        read, no request is made, and every artefact is stamped DEMO. */
     $('#try-demo')?.addEventListener('click', async () => {
-        showDemoBanner()
-        show('#work-section', '#results-section')
         const infog = $('#want-infographic').checked, trans = $('#want-translate').checked
-        rail.reset(infog, trans); rail.start('ingest')
+        begin(infog, trans)
+        showDemoBanner()
         try { await window.__tool.runPass({ demo: true, infographic: infog, translate: trans }) }
         catch (err) { console.warn('[demo]', err) }
     })
@@ -251,6 +267,7 @@ async function main() {
     let passActive = false, passNo = 0
     const resetToStart = () => {
         if (passActive) pipeline.cancel()
+        passActive = false
         passNo++                // its ending is no longer news about this page
         pendingFile = null
         show()
@@ -293,15 +310,10 @@ async function main() {
     // --- go ---
     async function startPass() {
         if (!pendingFile) return
-        const mine = ++passNo
         const wantInfographic = $('#want-infographic').checked
         $('.working-name').textContent = pendingFile.name
-        tCard.hidden = xCard.hidden = sCard.hidden = cost.hidden = $('#summary-missing').hidden = true
-        $('#infographic-card').hidden = true; $('#save-svg').hidden = true
-        $('#infographic-note').hidden = true
         clearDemoBanner()   // a real run must never inherit the demo's stamp
-        show('#work-section', '#results-section')
-        rail.reset(wantInfographic, wantTranslate.checked); rail.start('ingest')
+        const mine = begin(wantInfographic, wantTranslate.checked)
         try {
             await window.__tool.runPass({ ...passOptions(), file: pendingFile,
                 infographic: wantInfographic, infographicModel: modelSel.value })
@@ -434,8 +446,10 @@ async function main() {
     })
     window.addEventListener('wa:infographic:error', (e) => {
         stopDrawTimer()
+        $('#redraw-infographic').disabled = false
+        if (e.detail.code === 'cancelled') return       // left by this page itself: nothing went wrong
         rail.finish('infographic', false)
-        $('#redraw-infographic').disabled = false; $('#redraw-infographic').hidden = false
+        $('#redraw-infographic').hidden = false
         const [title, body] = ERROR_COPY[e.detail.code] || ['The infographic could not be drawn.', 'Your transcript and summary above are unaffected — try a redraw.']
         infographicNote(`${title} ${body}`, true)
     })

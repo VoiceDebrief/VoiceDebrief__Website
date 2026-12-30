@@ -87,7 +87,7 @@
 @media (max-width:760px){
   [data-vd-trial]{--edge:var(--gut)}
   [data-vd-trial] body{padding-bottom:56px}
-  [data-vd-trial] :is(wa-flow-panel,wa-chat-panel,wa-debug-panel)::part(tab){top:auto;bottom:0;right:auto;left:0;width:33.34%;height:56px;padding:0 8px;transform:none;writing-mode:horizontal-tb;font-size:1.02rem;font-weight:700;color:var(--vd-i);background:var(--vd-c);border:0;border-top:2px solid var(--vd-i);border-radius:0}
+  [data-vd-trial] :is(wa-flow-panel,wa-chat-panel,wa-debug-panel)::part(tab){top:auto;bottom:0;right:auto;left:0;width:33.34%;height:56px;padding:0 8px;transform:none;writing-mode:horizontal-tb;--tab-words:horizontal-tb;font-size:1.02rem;font-weight:700;color:var(--vd-i);background:var(--vd-c);border:0;border-top:2px solid var(--vd-i);border-radius:0}
   [data-vd-trial] wa-chat-panel::part(tab){left:33.33%;box-shadow:inset 1px 0 var(--vd-l),inset -1px 0 var(--vd-l)}
   [data-vd-trial] wa-debug-panel::part(tab){left:66.66%}
   [data-vd-trial] :is(wa-flow-panel,wa-chat-panel,wa-debug-panel)::part(pane){bottom:56px;width:100%!important;max-width:none;border-left:0}

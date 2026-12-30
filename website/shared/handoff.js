@@ -42,17 +42,25 @@ const tx = async (mode, fn) => {
         return await new Promise((resolve, reject) => {
             const t = db.transaction(STORE, mode)
             const req = fn(t.objectStore(STORE))
-            req.onsuccess = () => resolve(req.result)
-            req.onerror = () => reject(req.error)
+            /* Done when it is KEPT. A request can succeed and the whole be taken
+               back a moment later, when there is no room left on the device: the
+               next page then opened empty, and the result was gone (issue 052). */
+            t.oncomplete = () => resolve(req.result)
+            t.onabort = t.onerror = () => reject(t.error || req.error)
         })
     } finally { db.close() }
 }
 
+/* A file goes in as its bytes and comes out as a file again. Safari refuses to
+   store a File in a private window ("Error preparing Blob/File data"), and there
+   the hand-over failed every time; the bytes it keeps like anything else. */
+const packed = async (file) => ({ file: await file.arrayBuffer(), name: file.name || 'audio.m4a', type: file.type || '' })
+const unpacked = (rec) => new File([rec.file], rec.name, { type: rec.type || 'audio/mp4' })
+
 /** Put a file where the next page can find it. `from` names the sender, for the UI. */
 export async function stash (file, { from = 'a tool', note = '' } = {}) {
     if (!(file instanceof Blob)) throw Object.assign(new Error('stash: expected a File or Blob'), { code: 'no-file' })
-    const record = { file, name: file.name || 'audio.m4a', type: file.type || '', size: file.size,
-                     from, note, at: Date.now() }
+    const record = { ...await packed(file), size: file.size, from, note, at: Date.now() }
     await tx('readwrite', (s) => s.put(record, SLOT))
     return { name: record.name, size: record.size, from }
 }
@@ -64,12 +72,9 @@ export async function take () {
     if (!rec) return null
     try { await tx('readwrite', (s) => s.delete(SLOT)) } catch (_) { /* best effort */ }
     if (Date.now() - rec.at > MAX_AGE_MS) return null
-    // Rebuild a real File so the receiving page cannot tell the difference
-    // between this and something the user dropped on it.
-    const file = rec.file instanceof File
-        ? rec.file
-        : new File([rec.file], rec.name, { type: rec.type || 'audio/mp4' })
-    return { file, from: rec.from, note: rec.note, at: rec.at }
+    // A real File, so the receiving page cannot tell the difference between this
+    // and something the user dropped on it.
+    return { file: unpacked(rec), from: rec.from, note: rec.note, at: rec.at }
 }
 
 /** Is something waiting? Non-destructive — for a page that wants to ask first. */
@@ -100,7 +105,8 @@ export async function clear () {
 export async function stashResult ({ results, options, trace, exchanges, extraUsd = 0, demo = false, file = null } = {}, { from = 'another page' } = {}) {
     if (!results?.transcript) throw Object.assign(new Error('stashResult: there is no transcript to carry'), { code: 'no-results' })
     const data = JSON.parse(JSON.stringify({ results, options: options || {}, trace: trace || null, exchanges: exchanges || [], extraUsd, demo: !!demo }))
-    await tx('readwrite', (s) => s.put({ ...data, file: file instanceof Blob ? file : null, from, at: Date.now() }, RESULT))
+    const recording = file instanceof Blob ? await packed(file) : null
+    await tx('readwrite', (s) => s.put({ ...data, recording, from, at: Date.now() }, RESULT))
     return { ok: true, from }
 }
 
@@ -110,7 +116,8 @@ export async function takeResult () {
     try { rec = await tx('readonly', (s) => s.get(RESULT)) } catch (_) { return null }
     if (!rec) return null
     try { await tx('readwrite', (s) => s.delete(RESULT)) } catch (_) { /* best effort */ }
-    return Date.now() - rec.at > MAX_AGE_MS || !rec.results?.transcript ? null : rec
+    if (Date.now() - rec.at > MAX_AGE_MS || !rec.results?.transcript) return null
+    return { ...rec, file: rec.recording && unpacked(rec.recording) }
 }
 
 /* The receiving half, here rather than in the page that uses it — so the

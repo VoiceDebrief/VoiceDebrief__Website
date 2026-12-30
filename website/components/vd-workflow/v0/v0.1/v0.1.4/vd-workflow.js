@@ -559,6 +559,7 @@ class VdWorkflow extends HTMLElement {
     cost(text) { if (this._results) { this._results.costText = text; this.render() } }
 
     showResults(r) {
+        this._problem = null            // it was about the run, and the run is over
         this._results = { ...(this._partial || {}), ...r }
         this._demo = !!this._results.demo
         if (this._results.infographicHtml) this._pic = 'ready'
@@ -566,7 +567,7 @@ class VdWorkflow extends HTMLElement {
         this._stopTick(); this._go('results')
     }
     showError(e) {
-        this._error = e
+        this._error = e; this._problem = null
         if (this._pic === 'waiting') this._pic = 'stopped'
         if (this._pic === 'drawing') this._pic = 'late'
         this._stopTick(); this._go('error')

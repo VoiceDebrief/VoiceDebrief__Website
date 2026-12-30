@@ -13,6 +13,9 @@
   padding:12px 6px; border:1px solid var(--wa-ring-green-2); border-right:0; border-radius:0 8px 8px 0;
   background:var(--green); color:var(--wa-green-ink); cursor:pointer;
 }
+/* Safari leaves a button's own words level, whatever it is told, and the turn
+   above then stands them on their heads. A span inside it does as it is told. */
+.wa-chat__toggle span{display:block;min-width:1.55em;writing-mode:var(--tab-words,vertical-rl)}
 .wa-chat__toggle:hover{background:var(--wa-green-hi)}
 .wa-chat__toggle.open{background:var(--blue);border-color:var(--blue);color:var(--wa-fg)}
 

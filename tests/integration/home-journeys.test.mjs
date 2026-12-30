@@ -61,7 +61,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 /* ── a visitor ─────────────────────────────────────────────────────────── */
 
 const W = 'vd-workflow'
-async function visit (design, { say, key = '', phone = false } = {}) {
+async function visit (design, { say, key = '', phone = false, at = '', engine = true } = {}) {
     const context = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 900 },
         reducedMotion: 'reduce', acceptDownloads: true })
     const page = await context.newPage()
@@ -70,7 +70,8 @@ async function visit (design, { say, key = '', phone = false } = {}) {
     page.on('pageerror', e => page.errs.push(String(e).slice(0, 180)))
     page.on('request', r => { if (new URL(r.url()).hostname === CHAT) page.chat.push(r.url()) })
     await context.route(`https://${CHAT}/**`, r => r.abort())
-    if (MIRROR_DIR) await context.route(TOOLS_ORIGIN + '/**', r => {
+    if (!engine) await context.route(TOOLS_ORIGIN + '/**', r => r.abort())
+    else if (MIRROR_DIR) await context.route(TOOLS_ORIGIN + '/**', r => {
         const f = path.join(MIRROR_DIR, new URL(r.request().url()).pathname)
         return existsSync(f) ? r.fulfill({ body: readFileSync(f), contentType: TYPES[path.extname(f).slice(1)] || 'text/plain',
             headers: { 'access-control-allow-origin': '*' } }) : r.fulfill({ status: 404, body: '' })
@@ -83,8 +84,8 @@ async function visit (design, { say, key = '', phone = false } = {}) {
         if (k) localStorage.setItem('sg-openrouter-mgmt-key', k)
     }, [design, key])
     page.log = await scriptedOpenRouter(page, say)
-    await page.goto(HOME, { waitUntil: 'load' })
-    await page.waitForFunction(() => !!window.__tool, null, { timeout: 45000 })
+    await page.goto(HOME + at, { waitUntil: 'load' })
+    if (engine) await page.waitForFunction(() => !!window.__tool, null, { timeout: 45000 })
     return page
 }
 const button = (p, name) => p.locator(W).getByRole('button', { name })
@@ -258,6 +259,88 @@ journey(TRIAL, 'the support chat, and a phone’s menu', async (p, ok) => {
     ok('then it is', p.chat.length > 0)
     ok('and if it cannot be, that is said', /didn’t load/.test(await p.locator('.vd-chat-note').innerText().catch(() => '')))
 }, { phone: true })
+
+/* ── found by the review before the trial went live ────────────────────── */
+
+/* Between Run and the first request there is a moment, and on a slow connection a
+   long one. Stop has to work there too. */
+journey(['signal', ...TRIAL], 'stopped before anything had been sent', async (p, ok) => {
+    await load(p)
+    await p.route('**/app/workflows/standard.json', async r => { await new Promise(go => setTimeout(go, 700)); await r.continue().catch(() => {}) })
+    await button(p, /^Run/).click()
+    await button(p, 'Stop').click()
+    ok('it says that it stopped', await says(p, /Stopped/))
+    await p.waitForTimeout(1500)
+    ok('and the recording was never sent', sent(p, 'transcribe').length === 0, p.log.map(x => x.step))
+    ok('and nothing takes the place of that', await says(p, /Stopped/, 100))
+}, { key: KEY })
+
+journey(['signal', 'markedup'], 'the sample, carried to the workbench before it ends', async (p, ok) => {
+    await p.locator(`${W} [data-act=demo]`).click()
+    await tab(p, 'Transcript').waitFor()
+    await p.locator('wa-site-nav a[href="/app/"]:visible').first().click()
+    await p.waitForURL('**/app/')
+    ok('it is still stamped as the sample', await p.locator('.demo-banner').waitFor({ timeout: 15000 }).then(() => true, () => false))
+}, { key: KEY })
+
+journey(['signal', ...TRIAL], 'the engine never came', async (p, ok) => {
+    const sorry = /did(n’t| not) (load|answer)/
+    ok('it says so', await says(p, sorry))
+    await button(p, 'Start another').click({ timeout: 2000 }).catch(() => p.locator(W).evaluate(e => e.reset()))   // Signal has no such button here
+    await until(p, 'empty')
+    await p.locator(`${W} [data-act=demo]`).click()
+    ok('and again when somebody presses something, instead of running for ever', await says(p, sorry))
+    await p.locator(W).evaluate(e => e.reset())
+    await load(p); await button(p, /^Run/).click()
+    ok('and when they have a recording of their own', await says(p, sorry))
+}, { engine: false })
+
+journey(TRIAL, 'a drawing left behind', async (p, ok, say) => {
+    await load(p, { picture: true }); await button(p, 'Run').click()
+    await p.locator(`${W} .steps li[data-status=running]`).filter({ hasText: 'infographic' }).waitFor()
+    await p.waitForTimeout(150)
+    await button(p, 'Stop').click(); await until(p, 'error')
+    say.wait = { picture: 100, transcribe: 900 }
+    await button(p, 'Run it again').click(); await until(p, 'running')
+    await p.waitForTimeout(500)
+    const picture = await p.locator(`${W} [data-r=drawing]`).textContent()
+    ok('the next run’s has not failed because of it', !/could not|couldn/.test(picture), picture)
+    await add(p, 'Friday.opus', OTHER)
+    ok('a second recording is told to wait', await says(p, /already being worked on/))
+    await until(p, 'results')
+    ok('and not once the first is done', !(await says(p, /already being worked on/, 60) === ''))
+    ok('and the picture is there', await p.locator('#infographic-mount img').count() === 1)
+}, { key: KEY, say: { wait: { picture: 2500 } } })
+
+/* The workbench keeps everything on one page, so what the last run left has to go
+   before the next one starts. */
+journey(['signal', 'copies'], 'one run after another in the workbench', async (p, ok, say) => {
+    const take = async (name, body, picture) => {
+        await p.locator('wa-drop-zone input[type=file]').setInputFiles({ name, mimeType: 'audio/ogg', buffer: body })
+        await p.locator('#want-infographic').setChecked(picture)
+        await p.locator('#go').click()
+    }
+    const done = () => p.waitForFunction(() => document.querySelector('#work-section').hidden && !document.querySelector('#summary-card').hidden)
+    await take('Thursday call.opus', NOTE, true); await done()
+    ok('the first has its picture', await p.locator('#infographic-mount img').count() === 1)
+    say.wait = { picture: 6000, transcribe: 900 }
+    await p.locator('#redraw-infographic').click()                 // and is being drawn again when it is left
+    await take('Friday.opus', OTHER, false)
+    const left = await p.evaluate(() => ['#transcript-card', '#summary-card', '#facts-card', '#infographic-card', '#model-caveat']
+        .filter(s => !document.querySelector(s).hidden))
+    ok('nothing of it is on the page of the second', !left.length, left.join())
+    await done()
+    ok('nor its picture at the end', await p.locator('#infographic-mount img').count() === 0)
+    ok('nor a counter for a drawing nobody is waiting for', !/drawing with/.test(await p.locator('#infographic-note').innerText()))
+    ok('and another can be asked for', await p.locator('#redraw-infographic').isEnabled())
+
+    await take('Thursday call.opus', NOTE, false)
+    await p.waitForFunction(() => document.querySelector('#work-section').hidden === false)
+    await p.locator('#try-demo').evaluate(b => b.click())
+    await p.waitForTimeout(1300)
+    ok('the demo is not covered by the run it replaced', await p.locator('#error-section').isHidden())
+    ok('and is stamped', await p.locator('.demo-banner').isVisible())
+}, { key: KEY, at: 'app/' })
 
 /* A few at a time. All of them at once starves the slower ones, and a test that
    fails because the machine was busy teaches people to ignore it. */

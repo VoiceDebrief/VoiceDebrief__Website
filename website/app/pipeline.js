@@ -74,7 +74,6 @@ export function createPipeline({ api, emit, getKey, infographicMount }) {
         const chosen = demo ? DEMO_FILE : params.file
         if (!chosen) throw Object.assign(new Error('runPass requires { file }'), { code: 'no-file' })
 
-        const def = await loadWorkflow(WORKFLOW_URL)
         /* The declaration's `when` clauses read this object, so anything that
            selects a branch has to be here — a caller-supplied field that never
            reaches it silently skips its step (which is exactly what happened
@@ -97,11 +96,18 @@ export function createPipeline({ api, emit, getKey, infographicMount }) {
            wrong language is the same bug as a summary in the wrong language. */
         current.stopped = true          // one run spends at a time
         const pass = current = { itemId: null, results, trace: null, options, stopped: false, extraUsd: 0 }
+        /* Only now is anything waited for. While this came first there was no pass
+           to stop yet: somebody who pressed Stop straight after Run stopped the
+           one before it, and the recording was sent all the same (issue 052). */
+        const def = await loadWorkflow(WORKFLOW_URL)
+        if (pass.stopped) throw Object.assign(new Error('Stopped'), { code: 'cancelled' })
         /* A stopped run can still be waiting for an answer it has paid for. When
            that arrives after another run has begun, it is not news about the run
            on screen, so only the current pass is heard. */
         const tell = (name, detail) => {
-            if (name === 'wa:workflow:started') pass.trace = detail.trace
+            // Stamped from the first moment: a demo can be left, or carried to the
+            // workbench, before it ends, and must never arrive there as a real run.
+            if (name === 'wa:workflow:started') { pass.trace = detail.trace; pass.trace.demo = demo }
             if (current === pass) emit(name, detail)
         }
 
@@ -277,7 +283,6 @@ export function createPipeline({ api, emit, getKey, infographicMount }) {
             ? demoExecutors({ results, emit: tell, options, infographicMount, normalise, needsTranslation })
             : executors
         const trace = await runWorkflow(def, { options, executors: chosenExecutors, emit: tell, stopped: () => pass.stopped })
-        trace.demo = demo
         pass.trace = trace
         results.trace = trace
         tell('wa:pass:complete', { results })

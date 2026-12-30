@@ -972,6 +972,40 @@ QUnit.module('tools/extract-audio — copy, fall back, and hand over', hooks => 
         assert.strictEqual(await receive({ mount }), null, 'a second arrival finds nothing')
     })
 
+    /* What Safari does in a private window: a File anywhere in the record, and the
+       whole of it is refused. */
+    QUnit.test('it works where a browser will not store a file', async assert => {
+        const put = IDBObjectStore.prototype.put
+        const holds = (v) => v instanceof Blob || (v && typeof v === 'object' && !(v instanceof ArrayBuffer) && Object.values(v).some(holds))
+        IDBObjectStore.prototype.put = function (v, k) {
+            if (holds(v)) throw new DOMException('Error preparing Blob/File data to be stored in object store', 'UnknownError')
+            return put.call(this, v, k)
+        }
+        try {
+            const { stashResult, takeResult } = await import('../../shared/handoff.js')
+            const file = new File(['abc'], 'Friday.opus', { type: 'audio/ogg' })
+            await stash(file)
+            const sent = (await take()).file
+            await stashResult({ results: { transcript: 'words' }, file })
+            const again = (await takeResult()).file
+            for (const f of [sent, again]) assert.deepEqual([f.name, f.type, await f.text()], ['Friday.opus', 'audio/ogg', 'abc'], 'the same file at the other end')
+        } finally { IDBObjectStore.prototype.put = put }
+    })
+
+    /* The device runs out of room after the request and before the commit. The page
+       that sent it must hear, because it is about to be left. */
+    QUnit.test('what could not be kept is not reported as handed over', async assert => {
+        const put = IDBObjectStore.prototype.put
+        IDBObjectStore.prototype.put = function (...a) {
+            const req = put.apply(this, a)
+            req.addEventListener('success', () => this.transaction.abort())
+            return req
+        }
+        try { await assert.rejects(stash(new File(['x'], 'a.m4a', { type: 'audio/mp4' }))) }
+        finally { IDBObjectStore.prototype.put = put }
+        assert.strictEqual(await peek(), null, 'and nothing is waiting')
+    })
+
     QUnit.test('receiving nothing is the normal case and does nothing at all', async assert => {
         const mount = document.createElement('div')
         document.getElementById('qunit-fixture').appendChild(mount)

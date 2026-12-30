@@ -170,7 +170,9 @@ await Promise.all(Array.from({ length: 5 }, async () => { for (let w; (w = work.
     const [guide] = await Promise.all([context.waitForEvent('page'), tool.evaluate(() =>
         document.body.appendChild(Object.assign(document.createElement('a'), { href: '/openrouter-key/', target: '_blank', rel: 'noopener' })).click())])
     await guide.waitForLoadState()
-    await Promise.all([guide.waitForEvent('close', { timeout: 3000 }).catch(() => {}), guide.locator('[data-back]').click()])
+    await Promise.all([guide.waitForEvent('close', { timeout: 3000 }).catch(() => {}), 
+        // The tab can be gone before the click has reported back, which is the point of it.
+        guide.locator('[data-back]').click().catch(e => { if (!guide.isClosed()) throw e })])
     check('the key guide\'s way back closes the tab the tool opened, and the tool is still there', guide.isClosed() && new URL(tool.url()).pathname === '/')
     const alone = await context.newPage()
     await alone.goto(origin + '/openrouter-key/')

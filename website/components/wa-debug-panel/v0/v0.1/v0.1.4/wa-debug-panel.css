@@ -13,6 +13,9 @@
   padding:12px 6px; border:1px solid var(--line); border-right:0; border-radius:0 8px 8px 0;
   background:var(--navy); color:var(--wa-link-on-dark); cursor:pointer;
 }
+/* Safari leaves a button's own words level, whatever it is told, and the turn
+   above then stands them on their heads. A span inside it does as it is told. */
+.wa-dbg__toggle span{display:block;min-width:1.55em;writing-mode:var(--tab-words,vertical-rl)}
 .wa-dbg__toggle:hover{color:var(--wa-fg)}
 .wa-dbg__toggle.open{background:var(--blue);color:var(--wa-fg)}
 
