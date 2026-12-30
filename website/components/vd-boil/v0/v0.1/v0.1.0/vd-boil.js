@@ -66,11 +66,12 @@ const CSS = `
 .gone{display:none}
 input{appearance:none;-webkit-appearance:none;display:block;width:100%;height:46px;margin:0;background:none;cursor:grab}
 input:active{cursor:grabbing}
-input::-webkit-slider-runnable-track{height:14px;border-radius:9px;border:2px solid var(--vd-i,#1A0006);
+/* A shadow for an outline: the knob stops at the inside of a border, and left its end sticking out. */
+input::-webkit-slider-runnable-track{height:14px;border-radius:9px;box-shadow:inset 0 0 0 2px var(--vd-i,#1A0006);
   background:linear-gradient(90deg,var(--vd-p,#FFFFFF),var(--vd-x3,#FFC4CB) 50%,var(--vd-x1,#FF4A63))}
 input::-moz-range-track{height:10px;border-radius:9px;border:2px solid var(--vd-i,#1A0006);
   background:linear-gradient(90deg,var(--vd-p,#FFFFFF),var(--vd-x3,#FFC4CB) 50%,var(--vd-x1,#FF4A63))}
-input::-webkit-slider-thumb{-webkit-appearance:none;width:42px;height:42px;margin-top:-16px;border-radius:50%;
+input::-webkit-slider-thumb{-webkit-appearance:none;width:42px;height:42px;margin-top:-14px;border-radius:50%;
   background:var(--vd-p,#FFFFFF);border:9px solid var(--vd-i,#1A0006)}
 input::-moz-range-thumb{box-sizing:border-box;width:42px;height:42px;border-radius:50%;
   background:var(--vd-p,#FFFFFF);border:9px solid var(--vd-i,#1A0006)}

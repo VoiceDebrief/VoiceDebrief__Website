@@ -432,6 +432,9 @@
 
 [data-vd-theme="boil"] :is(.guide-group,.vid-group) h2{font-size:clamp(2rem,4vw,3.4rem);line-height:1;letter-spacing:-.032em}
 [data-vd-theme="boil"] .shot h3{font-size:1.35rem}
+/* Nothing here has a card, so a picture of one part ends where its words do: a white mat keeps them off the frame. */
+[data-vd-theme="boil"] .shot{--mat:clamp(10px,1.8vw,24px)}
+[data-vd-theme="boil"] .shot :is(img,.shot__pending){width:min(100%,calc(var(--w) + 2*var(--mat) + 2px));padding:var(--mat);background:var(--vd-p)}
 [data-vd-theme="boil"] .vid__body h2{font-size:1.55rem}
 
 /* The tools: a form lies straight on the page, so it starts where everything else does. */
