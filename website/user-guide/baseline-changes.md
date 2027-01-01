@@ -16,6 +16,19 @@ Newest first.
 
 ---
 
+## 2027-01-01 22:47 UTC — run [#103](https://github.com/VoiceDebrief/VoiceDebrief__Website/actions/runs/53211177388) · commit [`4fb8eff`](https://github.com/VoiceDebrief/VoiceDebrief__Website/commit/4fb8eff556f5829b8d2cd156edf35417752557ba) · base v0.1.36
+
+**Armed for the first time:** `m1-add--machine`, `m1-add--scale`, `m1-add--talk`, `m2-price--machine`, `m2-price--scale`, `m2-price--talk`, `m3-key--machine`, `m3-key--scale`, `m3-key--talk`, `m4-result--machine`, `m4-result--scale`, `m4-result--talk`, `w1-start--machine`, `w1-start--scale`, `w1-start--talk`, `w2-options--machine`, `w2-options--scale`, `w2-options--talk`, `w3-key--machine`, `w3-key--scale`, `w3-key--talk`, `w4-results--machine`, `w4-results--scale`, `w4-results--talk`, `w5-steps--machine`, `w5-steps--scale`, `w5-steps--talk`, `w6-chat--machine`, `w6-chat--scale`, `w6-chat--talk`, `w7-ask--machine`, `w7-ask--scale`, `w7-ask--talk`, `w8-changed--machine`, `w8-changed--scale`, `w8-changed--talk`
+
+| Shot | Taught at | What moved |
+|---|---|---|
+| `m3-key--markedup` | main-page/main-key | 0.103% of pixels (threshold 0.1%) |
+| `m3-key--reply` | main-page/main-key | 0.116% of pixels (threshold 0.1%) |
+
+*Review question: does that movement match what this commit set out to change?*
+
+---
+
 ## 2026-12-30 23:07 UTC — run [#100](https://github.com/VoiceDebrief/VoiceDebrief__Website/actions/runs/52858585784) · commit [`715de86`](https://github.com/VoiceDebrief/VoiceDebrief__Website/commit/715de8648fca79abdaef168d0241757ce7d19bf0) · base v0.1.35
 
 **Armed for the first time:** `m1-add--boil`, `m2-price--boil`, `m3-key--boil`, `m4-result--boil`, `w1-start--boil`, `w2-options--boil`, `w3-key--boil`, `w4-results--boil`, `w5-steps--boil`, `w6-chat--boil`, `w7-ask--boil`, `w8-changed--boil`
