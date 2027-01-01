@@ -16,6 +16,18 @@ Newest first.
 
 ---
 
+## 2027-01-01 22:54 UTC — run [#104](https://github.com/VoiceDebrief/VoiceDebrief__Website/actions/runs/53211949208) · commit [`ab035ae`](https://github.com/VoiceDebrief/VoiceDebrief__Website/commit/ab035ae9f2f31da05aeab7e0a8d19f045d6d8845) · base v0.1.36
+
+| Shot | Taught at | What moved |
+|---|---|---|
+| `m2-price--talk` | main-page/main-price | 0.1% of pixels (threshold 0.1%) |
+| `m4-result--scale` | main-page/main-result | 2.019% of pixels (threshold 0.1%) |
+| `m4-result--talk` | main-page/main-result | resized 1248x2751 → 1248x2829 |
+
+*Review question: does that movement match what this commit set out to change?*
+
+---
+
 ## 2027-01-01 22:47 UTC — run [#103](https://github.com/VoiceDebrief/VoiceDebrief__Website/actions/runs/53211177388) · commit [`4fb8eff`](https://github.com/VoiceDebrief/VoiceDebrief__Website/commit/4fb8eff556f5829b8d2cd156edf35417752557ba) · base v0.1.36
 
 **Armed for the first time:** `m1-add--machine`, `m1-add--scale`, `m1-add--talk`, `m2-price--machine`, `m2-price--scale`, `m2-price--talk`, `m3-key--machine`, `m3-key--scale`, `m3-key--talk`, `m4-result--machine`, `m4-result--scale`, `m4-result--talk`, `w1-start--machine`, `w1-start--scale`, `w1-start--talk`, `w2-options--machine`, `w2-options--scale`, `w2-options--talk`, `w3-key--machine`, `w3-key--scale`, `w3-key--talk`, `w4-results--machine`, `w4-results--scale`, `w4-results--talk`, `w5-steps--machine`, `w5-steps--scale`, `w5-steps--talk`, `w6-chat--machine`, `w6-chat--scale`, `w6-chat--talk`, `w7-ask--machine`, `w7-ask--scale`, `w7-ask--talk`, `w8-changed--machine`, `w8-changed--scale`, `w8-changed--talk`

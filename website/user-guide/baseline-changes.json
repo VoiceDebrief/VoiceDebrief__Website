@@ -2,6 +2,45 @@
   "note": "Written by scripts/record_baseline_changes.py on each qa push whose screenshots moved. A change is a record, not a failure \u2014 the review question is whether the movement matches the work the commit set out to do.",
   "entries": [
     {
+      "date": "2027-01-01 22:54 UTC",
+      "commit": "ab035ae9f2f31da05aeab7e0a8d19f045d6d8845",
+      "commit_url": "https://github.com/VoiceDebrief/VoiceDebrief__Website/commit/ab035ae9f2f31da05aeab7e0a8d19f045d6d8845",
+      "run": "104",
+      "run_url": "https://github.com/VoiceDebrief/VoiceDebrief__Website/actions/runs/53211949208",
+      "base_version": "v0.1.36",
+      "armed": [],
+      "changes": [
+        {
+          "id": "m2-price--talk",
+          "kind": "changed",
+          "pixels": 1451,
+          "area": 1450176,
+          "percent": 0.1,
+          "threshold": 0.1,
+          "caption": "Say whether you want a translation or an infographic. The most this run can cost is written above the button, and nothing has been sent yet.",
+          "slot": "main-page/main-price"
+        },
+        {
+          "id": "m4-result--scale",
+          "kind": "changed",
+          "pixels": 73581,
+          "area": 3645136,
+          "percent": 2.019,
+          "threshold": 0.1,
+          "caption": "The short version comes first, and every word is one click away. Copy it, save the files, or open everything in the workbench.",
+          "slot": "main-page/main-result"
+        },
+        {
+          "id": "m4-result--talk",
+          "kind": "resized",
+          "from": "1248x2751",
+          "to": "1248x2829",
+          "caption": "The short version comes first, and every word is one click away. Copy it, save the files, or open everything in the workbench.",
+          "slot": "main-page/main-result"
+        }
+      ]
+    },
+    {
       "date": "2027-01-01 22:47 UTC",
       "commit": "4fb8eff556f5829b8d2cd156edf35417752557ba",
       "commit_url": "https://github.com/VoiceDebrief/VoiceDebrief__Website/commit/4fb8eff556f5829b8d2cd156edf35417752557ba",
