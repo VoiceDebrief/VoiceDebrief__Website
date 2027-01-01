@@ -65,7 +65,9 @@ const origin = `http://127.0.0.1:${site.address().port}`
 
 /* Runs in the page: every piece of text that can be seen, against what it lies on.
    Returns the ones that are too faint. What lies on a picture, or on a layer
-   painted by a ::before, is left out: there is no asking what is behind it. */
+   painted by a ::before, is left out: there is no asking what is behind it. A drawing
+   that fills its component (a mouth with words in it, a cassette's label) can be asked:
+   each of its shapes knows its colour, and whether a point is in it. */
 const reading = (least) => {
     const dot = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })
     const known = {}
@@ -84,24 +86,43 @@ const reading = (least) => {
     const layered = (n) => { if (!seen.has(n)) seen.set(n, ['::before', '::after'].some(p => {
         const s = getComputedStyle(n, p); return s.content !== 'none' && s.display !== 'inline' && rgba(s.backgroundColor)[3] > 0 }))
         return seen.get(n) }
+    // The colours of a component's drawing under five points of some text. `null` where it draws nothing there.
+    const drawn = (n, box) => {
+        const svg = [...n.shadowRoot?.querySelectorAll('svg') || []].map(s => [s, s.getBoundingClientRect()])
+            .find(([, b]) => b.left <= box.left + 1 && b.right >= box.right - 1 && b.top <= box.top + 1 && b.bottom >= box.bottom - 1)?.[0]
+        if (!svg) return []
+        const shapes = [...svg.querySelectorAll('path,rect,circle,ellipse,polygon')].filter(s => !s.closest('clipPath'))
+            .map(s => [s, rgba(getComputedStyle(s).fill), s.getScreenCTM().inverse()]).filter(([, c]) => c[3] === 1)
+        return [[.08, .5], [.5, .5], [.92, .5], [.5, .3], [.5, .72]].map(([x, y]) => {
+            const at = new DOMPoint(box.left + x * box.width, box.top + y * box.height)
+            return shapes.findLast(([s, , back]) => s.isPointInFill(at.matrixTransform(back)))?.[1].slice(0, 3) ?? null
+        })
+    }
     const faint = []
     for (const e of all(document.body)) {
-        if (![...e.childNodes].some(n => n.nodeType === 3 && /\w/.test(n.data)) || e.closest('svg,script,style,[disabled]')) continue
-        const box = e.getBoundingClientRect(), css = getComputedStyle(e)
+        const text = [...e.childNodes].find(n => n.nodeType === 3 && /\w/.test(n.data))
+        if (!text || e.closest('svg,script,style,[disabled]')) continue
+        // Words handed to a component lie where it puts them, in the colour it gives them.
+        const home = text.assignedSlot || e, css = getComputedStyle(home), words = document.createRange()
+        words.selectNodeContents(text)
+        const box = (home === e ? e : words).getBoundingClientRect()
         if (box.width < 3 || box.height < 3 || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
         const under = []
-        let n = e, last = null
+        let n = home, last = null, shapes = []
         for (; n; n = up(n)) {
+            if (!shapes.length) shapes = drawn(n, box)
+            if (shapes.length && !shapes.includes(null)) break
             const s = getComputedStyle(n)
             if (s.backgroundImage !== 'none' || layered(n)) break
             const c = rgba(s.backgroundColor)
             if (c[3] === 1) { last = c.slice(0, 3); break }
             if (c[3]) under.push(c)
         }
-        if (n && !last) continue
+        if (n && !last && !shapes.length) continue
         last ??= [255, 255, 255]
-        const on = under.reduceRight((b, c) => over(c, b), last), ink = over(rgba(css.color), on)
-        const [a, b] = [light(ink), light(on)], ratio = Math.max(a, b) / Math.min(a, b), px = parseFloat(css.fontSize)
+        const contrast = (on) => { const [a, b] = [light(over(rgba(css.color), on)), light(on)]; return Math.max(a, b) / Math.min(a, b) }
+        const plain = under.reduceRight((b, c) => over(c, b), last)
+        const ratio = Math.min(...(shapes.length ? shapes : [null]).map(c => contrast(c ?? plain))), px = parseFloat(css.fontSize)
         if (ratio < (least || (px >= 24 || (px >= 18.6 && +css.fontWeight >= 700) ? 3 : 4.5)))
             faint.push(`${ratio.toFixed(1)}:1 <${e.localName} class="${typeof e.className === 'string' ? e.className : ''}"> ${e.textContent.trim().replace(/\s+/g, ' ').slice(0, 50)}`)
     }
