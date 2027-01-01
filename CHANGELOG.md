@@ -47,6 +47,10 @@ live site.
   of the tool that belong to one of the three are fetched when it is picked.
 - When a debrief could not be written, the page said to run it again and had no button
   to do it with. Now it has one, in the four earlier trial designs as well.
+- On a phone, whatever comes after typing a key started above the top of the window. Now
+  each step starts with its first line. And somebody who reads the rest of the page while
+  their recording is worked on keeps their place in it, in Safari too, where it used to
+  move. Both are for all seven on trial.
 - The checks know all eight, and the contrast check now reads the colour a drawing has
   under words that lie on it. Each design has promises of its own to keep: a bar is as
   long as it says, a mouth is shut with a button, and no button that isn't red sends
@@ -57,7 +61,7 @@ from a module beside it (`scale.js`, `talk.js`, `machine.js`). `vd-mouth`, `vd-t
 and `vd-digits` v0.1.0 are the drawings, `wa-site-nav` v0.1.17 and `vd-footer` v0.1.1
 the header and the footer. The five designs that are live were compared with v0.1.36
 picture by picture, 22 pages and 15 states of the tool and the workbench at two sizes:
-but for that one button they have not changed.
+but for that one button they look the same.
 
 ---
 

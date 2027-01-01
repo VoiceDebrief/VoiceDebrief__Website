@@ -286,6 +286,26 @@ journey(TRIAL, 'on a phone, the first line of a result is there to be read', asy
     await seen('of their own, from the button that started it')
 }, { key: KEY, phone: true })
 
+/* The same for a first run, with the key typed. The button that saves a key is most of a
+   phone's window below the top of the tool, and what comes next starts with its first
+   line all the same. Except for somebody who has gone on to read the page meanwhile. */
+journey(TRIAL, 'on a phone, every step of a first run starts with its first line', async (p, ok) => {
+    const { run, saveKey } = named(p), top = (what) => p.locator(what).evaluate(e => Math.round(e.getBoundingClientRect().top))
+    const seen = async (what) => { const y = await top(W); ok(what, y >= -1 && y < 300, `the tool starts at ${y}px`) }
+    await p.setViewportSize({ width: 390, height: 664 })         // what the browser's own bars leave of it
+    await load(p); await button(p, run).click(); await until(p, 'key')
+    await keyField(p).fill(KEY); await button(p, saveKey).click()
+    await until(p, 'running'); await seen('what it is doing')
+    await until(p, 'results'); await seen('what came back')
+
+    await button(p, 'Start another').click(); await until(p, 'empty')
+    await load(p); await button(p, run).click(); await until(p, 'running')
+    await p.evaluate(() => document.querySelector('#cost').scrollIntoView({ behavior: 'instant' }))
+    const before = await top('#cost'); await until(p, 'results'); await p.waitForTimeout(200)
+    const after = await top('#cost')
+    ok('and somebody who has read on is left where they are', Math.abs(after - before) < 40, `from ${before}px to ${after}px`)
+}, { phone: true, say: { wait: { summary: 900 } } })
+
 /* Signal's page says the last result is already there. So does this one's. */
 journey(['signal', ...TRIAL], 'to the workbench through the menu', async (p, ok) => {
     await load(p); await button(p, named(p).run).click(); await until(p, 'results')

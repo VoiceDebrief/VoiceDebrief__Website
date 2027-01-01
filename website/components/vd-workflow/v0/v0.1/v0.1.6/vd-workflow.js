@@ -19,6 +19,10 @@
    The page may also say how long a recording is (`setLength`), once the browser has
    worked it out. Nothing is guessed when it cannot.
 
+   In all seven on trial a run now leaves the reader where there is something to read:
+   each step starts with its first line in the window, and somebody who has gone on to
+   read the rest of the page is not moved by what happens in here (`_inView`, `_hold`).
+
    v0.1.5 is for the fourth design on trial, Boil it down (issue 052). Signal and the
    other three are drawn by the same lines as before, to the letter. In this one:
 
@@ -742,23 +746,41 @@ class VdWorkflow extends HTMLElement {
         if (!STATES.includes(state)) throw new Error(`vd-workflow: unknown state ${state}`)
         this._state = state
         this._entered = true
-        this._inView(() => {
+        this._hold(() => this._inView(() => {
             this.render(data)
             this.setAttribute('state', state)
             this.toggleAttribute('in-use', !!(this._file || this._steps))
-        })
+        }))
         this.dispatchEvent(new CustomEvent('vd:state', { detail: { state }, bubbles: true, composed: true }))
     }
 
-    /* A design with a look of its own can give a result the headline's room. Then the
-       tool moves up, and somebody who has scrolled to it would be left in the middle of
-       it: its first line stays in the window. */
+    /* What a step puts in the tool is read from its first line, and somebody can be
+       further down than that. On a phone the button that saves a key is most of a window
+       below the top. And a design with a look of its own can give a result the headline's
+       room: then the tool moves up under them. Not for the key, whose field is where the
+       reader is taken, and not for somebody who has gone on to read the rest of the page:
+       see below. */
     _inView(change) {
-        const was = this._look && this.getBoundingClientRect()
+        const was = this._trial && this.getBoundingClientRect()
         change()
         if (!was || was.bottom <= 0 || was.top >= innerHeight) return
         const { top } = this.getBoundingClientRect()
-        if (top < 0 && top < was.top) scrollBy({ top: top - Math.max(0, was.top), behavior: 'instant' })
+        const reading = !['empty', 'key'].includes(this._state) && was.bottom > innerHeight / 3
+        if (top < 0 && (reading || top < was.top)) scrollBy({ top: top - Math.max(0, was.top), behavior: 'instant' })
+    }
+
+    /* While their recording is being worked on, somebody can read the rest of the page, and
+       it stays where it is however much longer or shorter the tool gets above them. Most
+       browsers see to that themselves. Safari does not, and none of them does when the
+       headline leaves the page's flow, as in All talk. Not for the sample: the links that
+       start it from further down bring somebody here, and this would stop them on the way.
+       Signal does what it always did, here and above. */
+    _hold(change) {
+        const part = this._trial && this._steps && !this._demo && (this.closest('section') || this)
+        const end = () => part.getBoundingClientRect().bottom, was = part ? end() : 1
+        change()
+        const moved = was > 0 ? 0 : end() - was
+        if (Math.abs(moved) >= 1) scrollBy({ top: moved, behavior: 'instant' })
     }
 
     /* Whatever the last run left goes with it, the demo's stamp above all. */
@@ -879,7 +901,7 @@ class VdWorkflow extends HTMLElement {
 
     /* ── rendering ─────────────────────────────────────────────────────── */
 
-    render() { return this._trial ? this._renderTrial() : this._renderSignal() }
+    render() { return this._trial ? this._hold(() => this._renderTrial()) : this._renderSignal() }
 
     _renderSignal() {
         const sr = this.shadowRoot

@@ -146,6 +146,16 @@ bars, the teeth and the paper is the debrief as it comes.
 **One repair in all seven on trial.** When the debrief could not be written and the rest
 could, the page said "Run it again to have another go" and had no such button. Now it has.
 
+**Where a run leaves the reader.** The button that saves a key is most of a phone's window
+below the top of the tool, and the next step started above the window: 105 pixels in Marked
+up, 350 in The machine. Now every step starts with its first line. Somebody who has gone on
+to read the rest of the page is left where they are while the tool above them gets longer
+or shorter. Chrome and Firefox saw to that, except in All talk. Safari never did, and moved
+the page by up to 380 pixels when a result came. Both are for the seven on trial. Signal
+was left as it is: in Safari it moves somebody who has read on, by 150 pixels at the
+transcript and 230 at the result. Measured in Chrome, Firefox and Safari's engine, with a
+journey in Chrome to keep it so.
+
 **On a big monitor.** To scale used to hang on the left of a window wider than 1,620
 pixels. Now its marks grow longer there, and the words start and end where the header
 does. In all eight designs a check measures where the words of the first screen start and
