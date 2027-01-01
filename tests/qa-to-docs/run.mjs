@@ -92,6 +92,8 @@ async function open({ example = null, design = '', scale = 1, width = manifest.v
         style.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}html{scroll-behavior:auto!important}'
         document.addEventListener('DOMContentLoaded', () => document.head.appendChild(style))
     }, design)
+    if (example) await page.addInitScript((seconds) =>
+        Object.defineProperty(HTMLMediaElement.prototype, 'duration', { get: () => seconds }), example.seconds)
     return page
 }
 
@@ -345,6 +347,10 @@ async function mainPage(design) {
     await state('ready')
     await panel.locator('.quote, [data-el=most]').filter({ hasText: /£|p\b/ }).first().waitFor()     // the machine shows it on a display
     check(`main page, ${design}: a price before anything is sent`, true)
+    if (['scale', 'talk', 'machine'].includes(design)) {
+        await panel.getByText(/\b1:37\b/).first().waitFor()
+        check(`main page, ${design}: and how long the recording is`, true)
+    }
     await capture(page, 'm2-price', design)
     await panel.locator('[data-act=run]').click()
     await state('key')

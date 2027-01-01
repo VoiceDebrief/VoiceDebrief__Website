@@ -46,6 +46,10 @@ export const QUESTION = 'What do I need to do before Friday?'
 export const TRANSLATE = 'Put the debrief into Portuguese.'
 
 export const EXAMPLE = {
+    /* As long as the home page says the call is. The file that stands in for it is twelve
+       seconds long, and a page that says how long a thing takes to hear would say that
+       every word of it takes longer to read. */
+    seconds: 97,
     name: 'Thursday call.opus',
     // Dollars, and about what a real run of this length costs (demo.js has the same).
     costs: { transcript: 0.0032, summary: 0.0058, svg: 0.0140 },
