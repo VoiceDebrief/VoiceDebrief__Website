@@ -45,7 +45,8 @@ before Run, the statement and the caveat where they belong, a labelled demo that
 nothing. It then measures every design at ten window sizes, laptops and phones with
 their browser's own bars included. The designs on trial are measured twice, the second
 time in slightly wider letters, because another system draws the same words wider and a
-first screen that fits to the pixel on one is cut off on the next.
+first screen that fits to the pixel on one is cut off on the next. On two big monitors
+the words of the first screen have to stand in the middle, as the header does.
 
 `integration/home-journeys.test.mjs` walks the home page's tool from arrival to a
 saved file, in Signal and in the designs on trial, on the days when something goes

@@ -146,6 +146,11 @@ bars, the teeth and the paper is the debrief as it comes.
 **One repair in all seven on trial.** When the debrief could not be written and the rest
 could, the page said "Run it again to have another go" and had no such button. Now it has.
 
+**On a big monitor.** To scale used to hang on the left of a window wider than 1,620
+pixels. Now its marks grow longer there, and the words start and end where the header
+does. In all eight designs a check measures where the words of the first screen start and
+end, at 1,920 and at 2,560 pixels.
+
 Still open:
 
 - Put them in front of people, pick one, make it the default and delete the others.

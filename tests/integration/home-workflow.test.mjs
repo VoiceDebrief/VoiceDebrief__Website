@@ -377,6 +377,8 @@ async function theDesigns () {
     // Two of these are what a laptop leaves a page under its tabs and toolbar, and
     // 390x664 is a phone with the browser's own bars showing.
     const SIZES = [[1440, 900], [1366, 768], [1280, 720], [1100, 1000], [1010, 900], [900, 1000], [768, 1024], [390, 844], [390, 664], [360, 740]]
+    const BIG = [1920, 2560]
+    const EXAMPLES = ['example', 'short', 'pot', 'pts', 'mum', 'paper']        // what each design has beside its tool
     const openIn = async (design, w, h, page = '/') => {
         const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' })
         await ctx.addInitScript(d => { if (!sessionStorage.getItem('seeded')) {
@@ -442,6 +444,26 @@ async function theDesigns () {
                 return px.length ? Math.min(...px) : 0
             })
         }
+        // And on a big monitor: from where to where the words of the first screen go. A
+        // band of colour may well run on to the edge of the window.
+        for (const w of BIG) {
+            await p.setViewportSize({ width: w, height: 1100 })
+            await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
+            at[`${design} ${w}`] = await p.evaluate((examples) => {
+                const boxes = []
+                for (const from of [...['h1', '.lede', ...examples].map(sel => document.querySelector(sel)), document.querySelector('vd-workflow').shadowRoot.querySelector('.panel')]) {
+                    if (!from) continue
+                    const walk = document.createTreeWalker(from, NodeFilter.SHOW_TEXT)
+                    for (let n; (n = walk.nextNode());) {
+                        const r = document.createRange(); r.selectNodeContents(n)
+                        const b = r.getBoundingClientRect()
+                        // Words for a screen reader alone are in a box of one pixel.
+                        if (/\w/.test(n.data) && b.width > 2 && n.parentElement.getBoundingClientRect().width > 2 && getComputedStyle(n.parentElement).visibility === 'visible') boxes.push(b)
+                    }
+                }
+                return [Math.min(...boxes.map(b => b.left)), Math.max(...boxes.map(b => b.right))].map(Math.round)
+            }, EXAMPLES.map(c => '.' + c))
+        }
         // The same words come out a little wider on another system, and take a line
         // more: a first screen that fits to the pixel here is cut off there. So the
         // designs are measured again with every letter a fifth of a pixel wider.
@@ -469,6 +491,8 @@ async function theDesigns () {
         check(`${design}: the statement is word for word the same, inside the panel, at body size`,
             !not(m => m.text === says && m.inside && m.px >= 14), not(m => m.text === says && m.inside && m.px >= 14))
         check(`${design}: nothing makes the page scroll sideways`, !not(m => m.wide <= 0), not(m => m.wide <= 0))
+        const aside = BIG.filter(w => Math.abs(at[`${design} ${w}`][0] + at[`${design} ${w}`][1] - w) > 80)
+        check(`${design}: on a big monitor the page stands in the middle, as its header does`, !aside.length, aside.map(w => `${w}: ${at[`${design} ${w}`].join(' to ')}`).join(' | '))
         if (design === 'signal') {
             for (const s of ['1440x900', '1100x1000'])
                 check(`signal: the whole statement is on the first screen at ${s}`, at[`signal ${s}`].whole, `ends at ${at[`signal ${s}`].bottom}px`)

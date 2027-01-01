@@ -15,9 +15,13 @@
      the sections lie on the blade, in the order every design has them
 
    --t on a mark or a line is its second. Everything is placed as a share of the
-   blade's height, never in pixels, so the scale holds even before the script has run. */
+   blade's height, never in pixels, so the scale holds even before the script has run.
 
-html[data-vd-theme="scale"]{--edge:clamp(46px,11.5vw,158px);--far:calc(var(--edge)*.42);--in:clamp(16px,2.2vw,32px);
+   --edge is how far a long mark runs in from the left. The words hang off it, and they
+   start and end where the header does: once the window is wide enough to leave room on
+   both sides of a header of 1240px, the marks grow longer and not the words. */
+
+html[data-vd-theme="scale"]{--edge:max(clamp(46px,11.5vw,158px),calc(50% - 652px));--far:calc(var(--edge)*.42);--in:clamp(16px,2.2vw,32px);
   --talk:clamp(210px,25vw,340px);--curl:color-mix(in srgb,var(--vd-i) 13%,transparent);
   --second:calc(100%/121)}
 html[data-vd-theme="scale"] body{background:var(--vd-desk)}
@@ -68,7 +72,7 @@ html[data-vd-theme="scale"] .said .key:target+li{visibility:hidden}
 
 html[data-vd-theme="scale"] .hero{--second:calc(100%/11);grid-area:1/1;position:relative;display:grid;align-items:start;align-content:start;
   grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:0 clamp(24px,3.4vw,52px);
-  min-height:calc(var(--s)*11px);padding:clamp(12px,1.8vh,26px) max(calc(var(--far) + var(--in)),calc(100% - var(--edge) - 1480px)) 22px calc(var(--edge) + var(--in))}
+  min-height:calc(var(--s)*11px);padding:clamp(12px,1.8vh,26px) max(calc(var(--far) + var(--in)),calc(50% - 620px)) 22px calc(var(--edge) + var(--in))}
 /* Zero is the steel hook, so here the marks start with a long one. */
 html[data-vd-theme="scale"] .hero::before{background:
   repeating-linear-gradient(var(--vd-i) 0 3px,transparent 3px calc(var(--second)*10)),
@@ -90,10 +94,10 @@ html[data-vd-theme="scale"] .pts li span{flex:1;text-wrap:pretty}
 html[data-vd-theme="scale"] .pts a{flex:none;padding:7px 0 5px;font-size:1rem;font-weight:700}
 html[data-vd-theme="scale"] .pts-note{margin:8px 0 0;font-size:1rem;line-height:1.4}
 /* The bar belongs to the second it starts on, so it takes no room from the eleven. */
-html[data-vd-theme="scale"] .stop{position:absolute;z-index:2;inset:100% 0 auto;margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 0;padding:11px 16px 8px 8px;background:var(--vd-i);color:var(--vd-x1);font-size:clamp(1.1rem,1.7vw,1.5rem);line-height:1.25;font-weight:600}
+html[data-vd-theme="scale"] .stop{position:absolute;z-index:2;inset:100% 0 auto;margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 0;padding:11px 0 8px;background:var(--vd-i);color:var(--vd-x1);font-size:clamp(1.1rem,1.7vw,1.5rem);line-height:1.25;font-weight:600}
 html[data-vd-theme="scale"] section.hero .stop{color:var(--vd-x1)}
-html[data-vd-theme="scale"] .stop b{width:calc(var(--edge) - 8px);font:900 clamp(29px,6.6vw,76px)/.86 var(--vd-font-head);letter-spacing:-.02em}
-html[data-vd-theme="scale"] .stop span{flex:1 1 10em;padding-left:var(--in)}
+html[data-vd-theme="scale"] .stop b{width:var(--edge);padding-left:8px;font:900 clamp(29px,6.6vw,76px)/.86 var(--vd-font-head);letter-spacing:-.02em}
+html[data-vd-theme="scale"] .stop span{flex:1 1 10em;padding:0 16px 0 var(--in)}
 html[data-vd-theme="scale"] .hero vd-workflow{grid-area:2/2/4/3;position:relative;z-index:1}
 
 /* With a recording in it the tool grows, and the eleven seconds are over. */
@@ -108,7 +112,7 @@ html[data-vd-theme="scale"] .hero:has(vd-workflow[state="results"]) :is(h1,.lede
 /* ── What lies on the blade ────────────────────────────────────────────── */
 
 html[data-vd-theme="scale"] section:not(.hero){grid-column:1;position:relative;z-index:1;align-self:center;padding:56px 0;
-  margin:0 calc(var(--far) + var(--in)) 0 calc(var(--edge) + var(--in) + var(--talk) + clamp(32px,8.4vw,136px));max-width:clamp(680px,43vw,820px)}
+  margin:0 calc(var(--far) + var(--in)) 0 calc(var(--edge) + var(--in) + var(--talk) + clamp(32px,8.4vw,136px));max-width:clamp(680px,43vw,764px)}
 html[data-vd-theme="scale"] #example{grid-row:2;padding-top:clamp(90px,10vw,150px)}
 html[data-vd-theme="scale"] #how{grid-row:3}
 html[data-vd-theme="scale"] #sources{grid-row:4}
@@ -277,7 +281,7 @@ html[data-vd-theme="scale"] .rewind:focus-visible{outline:3px solid var(--vd-x1)
   html[data-vd-theme="scale"] .said .key:target q{padding:0;background:none}
   html[data-vd-theme="scale"] .said .key:target a{margin-top:2px;padding:12px 0}
   html[data-vd-theme="scale"] .said .key:target+li{visibility:visible}
-  html[data-vd-theme="scale"] .stop{padding-right:14px}
+  html[data-vd-theme="scale"] .stop span{padding-right:14px}
   html[data-vd-theme="scale"] #sources .grid,html[data-vd-theme="scale"] .route{grid-template-columns:minmax(0,1fr)}
   html[data-vd-theme="scale"] .route li:not(:last-child){border-right:3px solid var(--vd-i);border-bottom:0}
   html[data-vd-theme="scale"] section:not(.hero) .most p{padding-inline:9px}
