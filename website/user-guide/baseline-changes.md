@@ -16,6 +16,19 @@ Newest first.
 
 ---
 
+## 2027-01-01 23:01 UTC — run [#105](https://github.com/VoiceDebrief/VoiceDebrief__Website/actions/runs/53212747555) · commit [`1cbf416`](https://github.com/VoiceDebrief/VoiceDebrief__Website/commit/1cbf41634f9df6a6714d5628b0043b5551925e65) · base v0.1.36
+
+| Shot | Taught at | What moved |
+|---|---|---|
+| `m3-key--copies` | main-page/main-key | 0.098% of pixels (threshold 0.002%) |
+| `m2-price--scale` | main-page/main-price | 0.088% of pixels (threshold 0.002%) |
+| `m2-price--machine` | main-page/main-price | 0.015% of pixels (threshold 0.002%) |
+| `m4-result--machine` | main-page/main-result | 0.009% of pixels (threshold 0.002%) |
+
+*Review question: does that movement match what this commit set out to change?*
+
+---
+
 ## 2027-01-01 22:54 UTC — run [#104](https://github.com/VoiceDebrief/VoiceDebrief__Website/actions/runs/53211949208) · commit [`ab035ae`](https://github.com/VoiceDebrief/VoiceDebrief__Website/commit/ab035ae9f2f31da05aeab7e0a8d19f045d6d8845) · base v0.1.36
 
 | Shot | Taught at | What moved |
