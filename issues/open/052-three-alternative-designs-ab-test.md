@@ -114,6 +114,35 @@ Seen and left alone, because Signal was not to change: in Signal's workbench on 
 phone, the menu of drawing models runs about 20px past its card, and its arrow is cut
 off. It still opens. The four on trial do not have it.
 
+## 1 January 2027 — the other three visions too: To scale, All talk and The machine
+
+The owner had seen four visions as working pages and asked for all of them in the
+menu. So there are eight designs to choose from: Signal and seven on trial. **The three
+new ones are on the QA estate only.** The live site has the five it had.
+
+- **To scale** (`scale`) bets on the time it saves. The page is a tape measure as long
+  as one voice note, two minutes and twelve seconds, and the debrief is its first eleven
+  seconds. A visitor's own result is drawn to scale as well: a bar for the recording, as
+  long as it takes to hear, and one for each part of the result, as long as it takes to
+  read. The lengths are worked out from what is on screen. Where a browser cannot say how
+  long a recording is, the recording has no bar.
+- **All talk** (`talk`) bets on recognising somebody. A mouth goes on and on until you
+  shut it, and then what mattered is printed on its teeth.
+- **The machine** (`machine`) bets on an object everybody has used. The tool is an
+  answering machine: a cassette with the recording's name on it, switches, the most a run
+  can cost as a red number, and one red button, which is the only one that sends anything.
+
+Each is a whole site, as the four before them are, and each keeps the three rules of the
+tool: the statement about where a recording goes stands inside it, word for word, on the
+first screen; no key is asked for before Run; the caveat stays with the transcript. They
+give them another look, not other words.
+
+**What their numbers rest on.** To scale and All talk say how long a result takes to read.
+That is its words at 238 a minute, the average for silent reading in English (Brysbaert,
+2019). They say how long the recording is when the browser can. Neither is measured on a
+person. None of the three needs a run to return more than it does today: what is on the
+bars, the teeth and the paper is the debrief as it comes.
+
 Still open:
 
 - Put them in front of people, pick one, make it the default and delete the others.

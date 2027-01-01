@@ -26,7 +26,8 @@ and in `<template>`s those of the designs on trial. A test that reads a page ask
 `unit/page-versions.mjs` for it as each design shows it, and for the footer they
 share. `designs` checks what they say against the workflow, the tool and the scripted
 demo, that no rule of theirs can reach Signal, and that no design gives one of the
-pages' own names (`--line`, `--ink`) a value that is not a colour; `home-anchors` that
+pages' own names (`--line`, `--ink`) a value that is not a colour; what a page counts
+or measures out loud it also counts (seconds, people, things said). `home-anchors` that
 every published address is there in each; `user-guide` that each design shows one
 whole guide, with its own pictures.
 
@@ -48,13 +49,16 @@ first screen that fits to the pixel on one is cut off on the next.
 
 `integration/home-journeys.test.mjs` walks the home page's tool from arrival to a
 saved file, in Signal and in the designs on trial, on the days when something goes
-wrong. `integration/scripted-openrouter.mjs` answers, misbehaves on request, and
-keeps a list of everything it was sent. One journey at a time:
-`node tests/integration/home-journeys.test.mjs "copies: stopped"`.
+wrong. Every button is pressed by the name it has in that design, and a design that
+promises something of its own has a journey for it: To scale's bars, All talk's mouths,
+the one red button of The machine. `integration/scripted-openrouter.mjs` answers,
+misbehaves on request, and keeps a list of everything it was sent. One journey at a
+time: `node tests/integration/home-journeys.test.mjs "copies: stopped"`.
 
 `integration/pages.test.mjs` opens every page it finds, in every design: it has to
 fit a phone, raise no error and let a keyboard past the header. It reads the contrast
-of every line of text against what is painted behind it. It holds scripts and
+of every line of text against what is painted behind it, a component's own drawing
+included. It holds scripts and
 typefaces back for a moment, as a network does, and measures whether anything already
 on screen moves. With `SITE_DIR` set to a full build it covers the pages a build
 writes as well. One page at a time: `node tests/integration/pages.test.mjs /about/`.

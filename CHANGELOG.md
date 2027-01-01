@@ -18,9 +18,44 @@ the Updates page is the story. One entry per tag, newest first, grounded in
 
 ## Unreleased
 
-**Three more designs, on their way into the menu: To scale, All talk and The machine**
-(issue 052). In progress on the work branch. All three have their main page, their
-tool, the workbench and every other page; the tests and the user guide are next.
+**Three more designs to choose from: To scale, All talk and The machine** (issue 052).
+The header's menu now lists eight: Signal, which is still the design the site opens on
+and looks as it did, and seven on trial. The three are on the QA estate and not on the
+live site.
+
+- **To scale.** The main page is a tape measure as long as one voice note, 2 minutes
+  12 seconds, with everything the builder said printed at the second he says it. His
+  debrief is the first eleven of them. A red line goes down the page in real time, to
+  show where you would be if you had pressed play instead. It can be paused, and it
+  waits to be started for anyone who has asked for less movement. Your own result is a
+  list of bars: the recording, as long as it takes to hear, and under it each part, as
+  long as it takes to read.
+- **All talk.** One big mouth, and somebody's mother in it. It talks until you shut it,
+  and then the four things she had to say are printed on its teeth. So with the people
+  further down. While your recording is written up the mouth in the tool is talking,
+  and every finished step shuts it a little. What comes back is on its teeth: each
+  tab is one.
+- **The machine.** The tool is an answering machine. What it has to say comes out of
+  its top on paper, and everything there is to press is a button on its front. Your
+  recording is the cassette, the options are switches, the red number is the most a run
+  can cost, and the red button is the only one that sends anything.
+- All three are whole sites, like the four before them: their own headline, worked
+  example, tool, workbench, key guide and footer, and twelve pictures of their own in
+  the user guide. What a run does, what it costs, where a recording goes and every
+  address are the same in all of them.
+- Nobody carries what they have not chosen. The stylesheet, script, typefaces and part
+  of the tool that belong to one of the three are fetched when it is picked.
+- The checks know all eight, and the contrast check now reads the colour a drawing has
+  under words that lie on it. Each design has promises of its own to keep: a bar is as
+  long as it says, a mouth is shut with a button, and no button but the red one sends
+  anything.
+
+For developers: `vd-workflow` v0.1.6 takes a design's own way of setting the tool out
+from a module beside it (`scale.js`, `talk.js`, `machine.js`). `vd-mouth`, `vd-tape`
+and `vd-digits` v0.1.0 are the drawings, `wa-site-nav` v0.1.17 and `vd-footer` v0.1.1
+the header and the footer. The five designs that are live were compared with v0.1.36
+picture by picture, 22 pages and 15 states of the tool and the workbench at two sizes:
+they have not changed.
 
 ---
 
