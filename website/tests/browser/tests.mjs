@@ -21,11 +21,16 @@ import { debugStore } from '../../app/debug-store.js'
 import '../../components/wa-site-nav/v0/v0.1/v0.1.17/wa-site-nav.js'
 import '../../components/wa-locale-picker/v0/v0.1/v0.1.5/wa-locale-picker.js'
 import '../../components/vd-boil/v0/v0.1/v0.1.0/vd-boil.js'
+import { edges } from '../../components/vd-mouth/v0/v0.1/v0.1.0/vd-mouth.js'
+import '../../components/vd-tape/v0/v0.1/v0.1.0/vd-tape.js'
+import '../../components/vd-digits/v0/v0.1/v0.1.0/vd-digits.js'
 import { newsScript, speak, wirePage, publishApi, bytesToBase64, VOICES } from '../../tools/text-to-speech/tts-tool.js'
 import { extract, publishApi as publishExtractApi } from '../../tools/extract-audio/extract-tool.js'
 import { stash, take, peek, clear, receive } from '../../shared/handoff.js'
 
 const standard = await (await fetch('../../app/workflows/standard.json')).json()
+/* The designs on trial, in the order the menu has them (issue 052). */
+const TRIAL = ['markedup', 'copies', 'reply', 'boil', 'scale', 'talk', 'machine']
 
 /* ── the declared workflow (issue 042) ──────────────────────────────────── */
 QUnit.module('workflow — the declared state machine', () => {
@@ -220,7 +225,7 @@ QUnit.module('wa-site-nav — real custom-element upgrade', () => {
         const listed = () => [...sr.querySelectorAll('[data-scheme]')].map(b => b.dataset.scheme)
         const names = () => sr.querySelector('[data-scheme-toggle]').getAttribute('aria-label')
         window.__vdTheme.set('signal')
-        assert.deepEqual(listed(), ['signal', 'markedup', 'copies', 'reply', 'boil'],
+        assert.deepEqual(listed(), ['signal', ...TRIAL],
             'today\'s design first, then the ones on trial, and none of the other four colours')
 
         // The nav re-renders on vd:theme-changed, so the header is read again each time.
@@ -237,7 +242,7 @@ QUnit.module('wa-site-nav — real custom-element upgrade', () => {
         window.__vdTheme.set('night')
         assert.strictEqual(document.documentElement.getAttribute('data-vd-theme'), 'night')
         assert.strictEqual(names(), 'Design: Night')
-        assert.deepEqual(listed(), ['signal', 'markedup', 'copies', 'reply', 'boil', 'night'],
+        assert.deepEqual(listed(), ['signal', ...TRIAL, 'night'],
             'a colour chosen before the trial is still listed, for that person')
 
         // An unknown value must degrade to a readable page, never to an unstyled
@@ -322,7 +327,7 @@ QUnit.module('wa-site-nav — real custom-element upgrade', () => {
         window.__vdTheme.set('signal')
         const today = new Set(hrefs(sr, 'nav.main a'))
         assert.strictEqual(sr.querySelector('.lead, .more'), null, 'Signal keeps the header it had')
-        for (const design of ['markedup', 'copies', 'reply', 'boil']) {
+        for (const design of TRIAL) {
             window.__vdTheme.set(design)
             assert.strictEqual(sr.querySelector('nav.main'), null, `${design}: one header, not two`)
             assert.deepEqual([...sr.querySelectorAll('.lead a')].map(a => a.textContent), ['How it works', 'What it costs', 'Workbench'])
@@ -634,6 +639,94 @@ QUnit.module('vd-boil — a voice note, boiled down', () => {
             assert.strictEqual(el.strength, at, `${name}: at once`)
             assert.deepEqual(stops.map(b => b.getAttribute('aria-pressed')), [0, 1, 2].map(n => String(n === i)))
             assert.true(slider(el).getAttribute('aria-valuetext').startsWith(name + ', '), slider(el).getAttribute('aria-valuetext'))
+        }
+    })
+})
+
+/* ── the drawings of All talk and The machine (issue 052) ────────────────────
+   Each of them stands for something: how far a run has got, how much of a tape has
+   gone over, what it can cost. So what is drawn has to be what was said. */
+QUnit.module('vd-mouth, vd-tape and vd-digits — drawings that mean something', () => {
+    const wait = (ms) => new Promise(r => setTimeout(r, ms))
+    const put = (html, where = document.getElementById('qunit-fixture')) => {
+        const box = document.createElement('div')
+        box.innerHTML = html
+        where.appendChild(box)
+        return box.firstElementChild
+    }
+
+    QUnit.test('a mouth is as open as it is told to be, and shut leaves no room for a word', async assert => {
+        const el = put('<vd-mouth style="width:400px;height:240px"><p>Something somebody said</p></vd-mouth>')
+        const gap = () => el.at.iB - el.at.iT, teeth = () => el.shadowRoot.querySelectorAll('.teeth').length
+        await el.go('open', 0)
+        const wide = gap()
+        assert.true(wide > .6 && teeth() >= 5, `open, there are teeth and a tongue (${wide.toFixed(2)})`)
+        await el.go('shut', 0)
+        assert.true(gap() < .05 && teeth() === 0, `shut, there is nothing to see (${gap().toFixed(2)})`)
+        let before = -1
+        for (const share of [0, .25, .5, .75, 1]) {
+            el.setAttribute('gap', share)
+            await wait(500)
+            assert.true(gap() > before, `${share} is more than the one before (${gap().toFixed(2)})`)
+            before = gap()
+        }
+        await el.go('smile', 0)
+        assert.strictEqual(teeth(), (el.teeth.across.length - 1) * (el.teeth.down.length - 1), 'a smile is all teeth, as many as the page asked for')
+        assert.strictEqual(el.textContent, 'Something somebody said', 'and the words in it are the page\'s own')
+        const { top, low } = edges()
+        assert.true(top.length === low.length && top.slice(1, -1).every(([, y], i) => y < low[i + 1][1]), 'the edges a page fits its words between never cross')
+    })
+
+    QUnit.test('it talks only where somebody can see it, and stops at the shape it had', async assert => {
+        const box = document.createElement('div')
+        box.style.cssText = 'position:fixed;left:0;top:0;z-index:9;opacity:.01;pointer-events:none'
+        document.body.appendChild(box)
+        try {
+            const seen = put('<vd-mouth style="width:300px;height:180px"></vd-mouth>', box), away = put('<vd-mouth style="width:300px;height:180px;margin-top:300vh"></vd-mouth>', box)
+            await wait(150)
+            const home = JSON.stringify(seen.at), drawn = { seen: 0, away: 0 }
+            seen.addEventListener('vd:drawn', () => drawn.seen++)
+            away.addEventListener('vd:drawn', () => drawn.away++)
+            for (const el of [seen, away]) el.setAttribute('talking', '')
+            await wait(500)
+            const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+            assert.true(calm ? drawn.seen === 0 : drawn.seen > 3, `on screen it was drawn ${drawn.seen} times in half a second`)
+            assert.strictEqual(drawn.away, 0, 'out of sight, not once')
+            seen.removeAttribute('talking')
+            await wait(400)
+            assert.strictEqual(JSON.stringify(seen.at), home, 'and then it is as it was')
+        } finally { box.remove() }
+    })
+
+    QUnit.test('tape goes from one reel to the other, and none is lost on the way', assert => {
+        const el = put('<vd-tape style="width:300px">Thursday call</vd-tape>')
+        const reels = () => ['left', 'right'].map(side => +el.shadowRoot.querySelector(`[data-reel=${side}]`).getAttribute('r'))
+        const [full, core] = reels(), all = full ** 2 + core ** 2
+        assert.true(full > core, 'at the start it is all on the left')
+        let before = core
+        for (const wound of ['0.2', '0.5', '0.8', '1']) {
+            el.setAttribute('wound', wound)
+            const [left, right] = reels()
+            assert.true(right > before && Math.abs(left ** 2 + right ** 2 - all) < all * .01, `${wound}: ${left} and ${right}`)
+            before = right
+        }
+        assert.deepEqual(reels(), [core, full], 'at the end it is all on the right')
+        for (const odd of ['7', '-1', 'later']) { el.setAttribute('wound', odd); assert.true(reels().every(r => r >= core && r <= full), `"${odd}" stays on the reels`) }
+        assert.strictEqual(el.textContent, 'Thursday call', 'its label is the page\'s own words')
+    })
+
+    QUnit.test('the number in lights is the number', assert => {
+        const el = put('<vd-digits></vd-digits>')
+        const FIGURES = { abcdef: 0, bc: 1, abdeg: 2, abcdg: 3, bcfg: 4, acdfg: 5, acdefg: 6, abc: 7, abcdefg: 8, abcdfg: 9, '': '' }
+        const shown = () => [...el.shadowRoot.querySelectorAll('svg > g > g')].map(place => {
+            const lit = [...place.querySelectorAll('polygon')].map((p, i) => p.matches('.on') ? 'abcdefg'[i] : '').join('')
+            return `${FIGURES[lit] ?? '?'}${place.querySelector('circle').matches('.on') ? '.' : ''}`
+        })
+        assert.deepEqual(shown(), ['', '', ''], 'nothing is known: every light is off')
+        for (const [value, want] of [['8.7', '8.7'], ['24', '24'], ['0', '0'], ['0.6', '0.6'], ['£1.20', '1.20'], ['13.95', '13.95'], ['6.2p at most', '6.2']]) {
+            el.setAttribute('value', value)
+            assert.strictEqual(shown().join(''), want, `"${value}"`)
+            assert.true(shown().length >= 3, 'with the places it does not need, unlit')
         }
     })
 })

@@ -33,8 +33,10 @@ const home = versions(read('index.html'))
 const rulesOf = (css) => [...css.replace(/@keyframes [\w-]+\{(?:[^{}]*\{[^{}]*\})*\}/g, '')
     .replace(/@media[^{]*\{/g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
     .map(([, sel, body]) => [sel.replace(/\s+/g, ' ').trim(), body])
-/* The main page's sheet, every other page's, and the workbench's. */
-const SHEETS = { 'home-designs.css': 150, 'page-designs.css': 120, 'app/app-designs.css': 50 }
+/* The main page's sheet, every other page's, and the workbench's; then the three that
+   the main page switches on for one design each. With the least each should hold. */
+const SHEETS = { 'home-designs.css': 150, 'page-designs.css': 120, 'app/app-designs.css': 50,
+    'home-scale.css': 120, 'home-talk.css': 120, 'home-machine.css': 120 }
 
 const splitList = (sel) => {            // top-level commas only: :is(a,b) is one selector
     const out = ['']
@@ -53,14 +55,16 @@ for (const [file, least] of Object.entries(SHEETS)) {
 
     test(`no rule in ${file} can reach today's design`, () => {
         assert.ok(rules.length > least, `the stylesheet was parsed (${rules.length} rules)`)
-        const design = /^\[data-vd-(trial|theme="(markedup|copies|reply|boil)")\]/
+        const one = /^home-(scale|talk|machine)/.exec(file)?.[1]
+        const design = one ? `\\[data-vd-theme="${one}"\\]` : `\\[data-vd-(?:trial|theme="(?:${TRIAL.join('|')})")\\]`
+        const scoped = new RegExp(`^(?:html)?(?:${design}|:is\\(${design}(?:,${design})*\\))`)
         for (const [list] of rules) for (const sel of splitList(list))
-            assert.ok(design.test(sel), `"${sel}" is not scoped to a design on trial`)
+            assert.ok(scoped.test(sel), `"${sel}" is not scoped to ${one ? `"${one}"` : 'a design on trial'}`)
     })
 
     test(`${file} changes how the page looks and adds no words to it`, () => {
         for (const [sel, body] of rules) for (const [, v] of body.matchAll(/(?:^|;)\s*content\s*:\s*([^;]+)/g))
-            assert.equal(v.trim(), '""', `${sel} writes text from the stylesheet`)
+            assert.match(v.trim(), /^(""|none)$/, `${sel} writes text from the stylesheet`)
     })
 }
 
@@ -73,7 +77,7 @@ test('a name the pages use for a colour is a colour in every design', () => {
     assert.ok(taken.has('--line') && taken.has('--ink'), [...taken].join(' '))
     for (const file of Object.keys(SHEETS)) for (const [sel, body] of rulesOf(sheet(file)))
         for (const [, name, value] of body.matchAll(/(?:^|;)\s*(--[\w-]+)\s*:\s*([^;]+)/g))
-            if (taken.has(name)) assert.match(value, /^(var\(--vd-|transparent$)/, `${file}: ${sel} makes ${name} something else`)
+            if (taken.has(name)) assert.match(value, /^(var\(--vd-|color-mix\(in srgb,var\(--vd-|transparent$)/, `${file}: ${sel} makes ${name} something else`)
 })
 
 test('only vd-theme.js says which designs are on trial, and only for those', () => {
@@ -87,7 +91,7 @@ test('only vd-theme.js says which designs are on trial, and only for those', () 
 })
 
 test('Signal\'s page holds nothing of the designs on trial', () => {
-    for (const theirs of ['class="example"', '<vd-boil', 'class="short"', 'id="example"', 'data-tool=', 'data-in=', '<template'])
+    for (const theirs of ['class="example"', '<vd-boil', '<vd-mouth', '<vd-tape', '<vd-digits', 'class="short"', 'id="example"', 'data-tool=', 'data-in=', '<template'])
         assert.ok(!home.signal.includes(theirs), `${theirs} is in the page Signal shows`)
 })
 
@@ -107,25 +111,33 @@ const quotes = (text, original, least) => {
     for (const p of pieces) assert.ok(original.includes(p), `the demo never says "${p}"`)
 }
 
-/* On the first screen three of them show a finished debrief, and Boil it down shows
-   a friend's note that the reader boils down. Further down all four show the demo. */
+/* On the first screen the first three show a finished debrief of the demo. The others
+   have an example of their own there, and it says what it is as well: a friend's note
+   that the reader boils down, the builder's on a tape, Mum's, and the café's order.
+   Further down all of them show the demo. */
+const OWN = {
+    boil: ['pot-note', /^This is a scripted note from a friend, not a real recording\. Nothing in it is rewritten\.$/],
+    scale: ['pts-note', /^This is a scripted example, not a real recording\.$/],
+    talk: ['mum-note', /^She's a scripted example, not a real recording\.$/],
+    machine: ['paper-note', /^1 min 22 s\. A scripted example\.$/],
+}
 for (const design of TRIAL) {
-    const page = home[design], pot = design === 'boil'
+    const page = home[design], own = OWN[design]
 
     test(`${design}: the example says what it is, wherever it stands`, () => {
-        if (pot) assert.match(words(part(page, 'pot-note')), /^This is a scripted note from a friend, not a real recording\. Nothing in it is rewritten\.$/)
+        if (own) assert.match(words(part(page, own[0])), own[1])
         else {
             assert.match(words(part(page, 'ex-note')), /^This is a scripted example, not a real recording\. The picture is an illustration\.$/)
             assert.match(words(page), /Scripted example/)                   // the short one, on a phone
         }
-        assert.match(words(part(page, 'gets-foot')), pot ? /^This is a scripted example\. We made some words larger/ : /^This is a scripted example\. We added the highlights/)
+        assert.match(words(part(page, 'gets-foot')), design === 'boil' ? /^This is a scripted example\. We made some words larger/ : /^This is a scripted example\. We added the highlights/)
         assert.match(words(part(page, 'gets-drawn')), /Illustration only$/)
         assert.match(words(part(page, 'ask')), /To agree the wording/)
         assert.match(words(page), /Illustration, based on the scripted demo/)
     })
 
     test(`${design}: the example quotes the scripted demo, cutting only where it shows a cut`, () => {
-        if (!pot) quotes(words(/<div class="ex-said">[\s\S]*?<p>([\s\S]*?)<\/p>/.exec(page)[1]), demo, 6)
+        if (!own) quotes(words(/<div class="ex-said">[\s\S]*?<p>([\s\S]*?)<\/p>/.exec(page)[1]), demo, 6)
         quotes(words(/<div class="gets-said">[\s\S]*?<p>([\s\S]*?)<\/p>/.exec(page)[1]), demo, 4)
         for (const [, li] of (part(page, 'gets-written') + part(page, 'gets-todo')).matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g))
             quotes(words(li), debrief, 1)
@@ -133,7 +145,7 @@ for (const design of TRIAL) {
 
     test(`${design}: the picture is one picture, wherever it is shown`, () => {
         const drawn = [...page.matchAll(/<svg viewBox="0 0 480 330"[\s\S]*?<\/svg>/g)].map(m => m[0].replace(/\s+/g, ' '))
-        assert.equal(drawn.length, pot ? 1 : 2)
+        assert.equal(drawn.length, own ? 1 : 2)
         assert.equal(new Set(drawn).size, 1)
     })
 }
@@ -149,6 +161,49 @@ test('boil: at its end the note says four things, and a small screen never loses
     const spare = subjects.map(s => s.spare).filter(Boolean)
     assert.deepEqual([...spare].sort(), spare.map((_, i) => i + 1), 'two subjects would be left out at the same time')
     assert.ok(subjects.filter(s => !s.spare).length >= 2 && subjects.every(s => s.spare || s.point), 'what is never left out has a point')
+})
+
+/* On that page a length is a length of time, and every one of them can be checked. The
+   note is two minutes and twelve seconds long and each of its lines stands at the second
+   it is said, the debrief takes eleven to read, and the bars further down are what the
+   demo takes to hear and to read. The reading speed is the tool's own. */
+test('scale: every length on the page is the length it says', () => {
+    const page = home.scale, count = (text) => text.split(/\s+/).filter(Boolean).length
+    const [, speed] = /const reading = .*\.length \/ (\d+) \* 60/.exec(read('components/vd-workflow/v0/v0.1/v0.1.6/vd-workflow.js')) || []
+    const reading = (text) => count(text) / speed * 60, script = read('home-scale.js')
+    const [, LONG, READ] = /const LONG = (\d+), READ = (\d+)/.exec(script)
+    assert.equal(+LONG, 2 * 60 + 12)
+    assert.match(words(page), /^.*Two minutes of talking, read in eleven seconds.*to scale: 2 minutes 12 seconds\./)
+    const debrief = words(/<h2 id="pts-name">([\s\S]*?)<\/ul>/.exec(page)[1].replace(/<a\b[\s\S]*?<\/a>/g, '').replace(/<\/(h2|li)>/g, ' '))
+    assert.equal(Math.round(reading(debrief)), +READ, debrief)
+
+    const lines = [...page.matchAll(/<li(?: class="key" id="([^"]+)" tabindex="-1")? style="--t:([\d.]+)">([\s\S]*?)<\/li>/g)]
+        .map(([, id, t, html]) => ({ id, t: +t, n: count(words(html.replace(/<a\b[\s\S]*?<\/a>/, ''))) }))
+    assert.ok(lines.length > 40, `${lines.length} lines`)
+    const pace = (lines.at(-1).t - lines[0].t) / lines.slice(0, -1).reduce((n, l) => n + l.n, 0)
+    lines.forEach((l, i) => { if (lines[i + 1]) assert.ok(Math.abs(lines[i + 1].t - l.t - l.n * pace) < .1, `the line at ${l.t}`) })
+    assert.ok(Math.abs(lines.at(-1).t + lines.at(-1).n * pace - LONG) < .5, 'the last word is the end of it')
+    const said = Object.fromEntries(lines.filter(l => l.id).map(l => [l.id, l.t]))
+    const links = [...page.matchAll(/<a href="#(s\d-\d\d)">(?:said at )?(\d):(\d\d)<\/a>/g)]
+    assert.equal(links.length, 5)
+    for (const [, id, m, s] of links) {
+        assert.equal(id, `s${m}-${s}`)
+        assert.equal(Math.floor(said[id]), m * 60 + +s, `"${id}" is where the link says it is`)
+    }
+
+    const heard = 97, bars = [...page.matchAll(/<p class="len"[^>]*><i style="--w:([\d.]+)"><\/i> <span>(\d+) s to read/g)]
+    assert.match(words(part(page, 'gets-wave')), /^1 min 37 s to hear/)
+    assert.deepEqual(bars.map(([, w, s]) => [+w, +s]), [DEMO_TRANSCRIPT, DEMO_SUMMARY.replace(/[#*]/g, '')].map(text =>
+        [+(reading(text) / heard * 100).toFixed(1), Math.round(reading(text))]))
+})
+
+test('talk: what is counted is as many as it says', () => {
+    const four = /<ul class="mum-four" hidden>([\s\S]*?)<\/ul>/.exec(home.talk)[1]
+    assert.equal(four.match(/<li>/g).length, 4)
+    assert.match(words(part(home.talk, 'mum-who').replace('<b hidden>', ' ')), /^Mum, 6 min 12 s\. Four things from 6 min 12 s\./)
+    const rest = /<section class="rest"[\s\S]*?<\/section>/.exec(home.talk)[0]
+    assert.match(words(rest), /They're all scripted\./)
+    for (const [li] of rest.matchAll(/<li>[\s\S]*?<\/li>/g)) assert.match(li, /aria-pressed="false"[\s\S]*<p class="point" hidden>/)
 })
 
 test('the short example quotes the demo too', () => {
@@ -171,6 +226,8 @@ test('the prices on the page are the limits the workflow declares', () => {
         const [, a, b] = /\.most\{display:grid;grid-template-columns:minmax\(0,([\d.]+)fr\) minmax\(0,([\d.]+)fr\)/.exec(css)
         assert.ok(Math.abs(a / (+a + +b) - pence({ infographic: false }) / pence({ infographic: true })) < .01, 'the bar is to scale')
     }
+    // The display in the machine's second step shows a number of pence, and no "p".
+    assert.equal(/<vd-digits value="([\d.]+)">/.exec(home.machine)[1] + 'p', alone)
     // Agents are told the same two amounts.
     assert.ok(words(read('llms.txt')).includes(`shown before each run: ${alone}, or ${drawn} with an infographic`), 'llms.txt')
 })

@@ -162,7 +162,10 @@ function mum(on, signal) {
         speak()
     })
     // Shut for the tool's sake, not by the person: no need to read it out as well.
-    return () => { if (!shut) { before.parentElement.setAttribute('aria-live', 'off'); turn() } }
+    return async () => {
+        while (moving) await wait(60)
+        if (!shut && !signal.aborted) { before.parentElement.setAttribute('aria-live', 'off'); turn() }
+    }
 }
 
 const follow = () => {

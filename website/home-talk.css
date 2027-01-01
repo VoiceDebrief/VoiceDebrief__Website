@@ -225,7 +225,6 @@ html[data-vd-theme="talk"] .hush{width:min(1040px,86%);height:clamp(96px,17vw,24
   html[data-vd-theme="talk"] #cost{grid-template-columns:minmax(0,1fr)}
   html[data-vd-theme="talk"] .prices{grid-area:auto;margin-top:34px}
 }
-@media (min-width:621px) and (max-width:1000px){html[data-vd-theme="talk"] .hero vd-workflow{padding-right:22px}}
 @media (max-width:760px){
   html[data-vd-theme="talk"] .gets{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding-inline:10px}
   html[data-vd-theme="talk"] :is(.gets-said,.gets-written,.gets-todo,.gets-drawn,.gets-foot){grid-area:auto}

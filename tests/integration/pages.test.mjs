@@ -28,10 +28,11 @@ import { createServer } from 'node:http'
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
+import { TRIAL } from '../unit/page-versions.mjs'
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const SITE_DIR = process.env.SITE_DIR || path.join(repo, 'website')
-const DESIGNS = ['signal', 'markedup', 'copies', 'reply', 'boil']
+const DESIGNS = ['signal', ...TRIAL]
 
 let failures = 0
 const check = (name, ok, extra = '') => {

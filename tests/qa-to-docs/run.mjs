@@ -97,12 +97,19 @@ async function open({ example = null, design = '', scale = 1, width = manifest.v
 
 const shotsById = Object.fromEntries(manifest.shots.map(s => [s.id, s]))
 
+/* In two designs the tool has no straight edge: a card with round corners on a green
+   page, and a machine on a shelf. Cut at its box the first brings bits of the page in
+   its corners, and the words of the second touch the frame. So they bring a little of
+   what is around them: so many pixels at the top, the sides and the bottom. */
+const ROOM = { talk: [14, 14, 14], machine: [20, 20, 0] }
+
 async function capture(page, shot, design = '') {
     const spec = shotsById[shot]
     if (!spec) throw new Error(`shot ${shot} not in journeys.json`)
     if (!(spec.designs || ['']).includes(design)) throw new Error(`shot ${shot} is not declared for "${design}"`)
-    const id = design ? `${shot}--${design}` : shot      // a shot in four designs is four pictures
+    const id = design ? `${shot}--${design}` : shot      // a shot in seven designs is seven pictures
     seen.add(id)
+    if (design) await page.mouse.move(0, 0)      // whatever the last click left it on is shown as if it were next
     await page.waitForTimeout(350)   // let the last DOM change settle
     const masks = (spec.masks || []).map(sel => page.locator(sel))
     /* Framing (manifest "clip"): absent = the whole page, "viewport" = the first
@@ -111,9 +118,14 @@ async function capture(page, shot, design = '') {
        the hero; framing on the relevant region also shrinks the diff surface, so
        the gate stops reacting to changes elsewhere on the page. */
     const shotOpts = { mask: masks, maskColor: '#0b1f3a', animations: 'disabled' }
-    const png = spec.clip && spec.clip !== 'viewport'
-        ? await page.locator(spec.clip).screenshot(shotOpts)
-        : await page.screenshot({ ...shotOpts, fullPage: spec.clip !== 'viewport' })
+    const room = spec.clip === 'vd-workflow' && ROOM[design]
+    const around = room && await page.locator(spec.clip).evaluate((el, [above, beside, below]) => {
+        const { left, top, width, height } = el.getBoundingClientRect()
+        return { x: left + scrollX - beside, y: top + scrollY - above, width: width + 2 * beside, height: height + above + below }
+    }, room)
+    const png = around ? await page.screenshot({ ...shotOpts, fullPage: true, clip: around })
+        : spec.clip && spec.clip !== 'viewport' ? await page.locator(spec.clip).screenshot(shotOpts)
+            : await page.screenshot({ ...shotOpts, fullPage: spec.clip !== 'viewport' })
     const baseline = path.join(BASELINE_DIR, `${id}.png`)
 
     if (UPDATE) {
@@ -319,9 +331,9 @@ async function workbenchExample(design) {
    Where everybody starts, and the guide never showed it. */
 
 async function mainPage(design) {
-    // Three copies sets the tool in two columns when there is room, and Boil it down
-    // gives a result the whole window. A picture that wide is too small to read on a phone.
-    const page = await open({ example: EXAMPLE, design, scale: shotsById['m1-add'].scale, width: ['copies', 'boil'].includes(design) ? 660 : undefined })
+    // Three copies sets the tool in two columns when there is room, and the newer ones
+    // give a result the whole window. A picture that wide is too small to read on a phone.
+    const page = await open({ example: EXAMPLE, design, scale: shotsById['m1-add'].scale, width: ['markedup', 'reply'].includes(design) ? undefined : 660 })
     const panel = page.locator('vd-workflow')
     const state = (want) => page.waitForFunction((w) => document.querySelector('vd-workflow').state === w, want, { timeout: 60000 })
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'domcontentloaded' })
@@ -331,7 +343,7 @@ async function mainPage(design) {
     await capture(page, 'm1-add', design)
     await panel.locator('input[type=file]').setInputFiles(recording())
     await state('ready')
-    await panel.locator('.quote').filter({ hasText: /£|p\b/ }).first().waitFor()
+    await panel.locator('.quote, [data-el=most]').filter({ hasText: /£|p\b/ }).first().waitFor()     // the machine shows it on a display
     check(`main page, ${design}: a price before anything is sent`, true)
     await capture(page, 'm2-price', design)
     await panel.locator('[data-act=run]').click()
@@ -346,8 +358,11 @@ async function mainPage(design) {
 
 try {
     await workbench()
-    // A tab of its own for each design, so they can all be walked at the same time.
-    for (const walk of [mainPage, workbenchExample]) await Promise.all(['markedup', 'copies', 'reply', 'boil'].map(walk))
+    // A tab of its own for each design, so they can be walked at the same time: a few,
+    // because a machine that is busy with all of them is slow to answer any.
+    const designs = [...new Set(manifest.shots.flatMap(s => s.designs || []))]
+    const walks = [mainPage, workbenchExample].flatMap(walk => designs.map(d => () => walk(d)))
+    await Promise.all(Array.from({ length: 4 }, async () => { for (let w; (w = walks.shift());) await w() }))
     const taken = manifest.shots.flatMap(s => (s.designs || ['']).map(d => d ? `${s.id}--${d}` : s.id))
     check('every declared picture was taken', taken.every(id => seen.has(id)), taken.filter(id => !seen.has(id)).join(' '))
 

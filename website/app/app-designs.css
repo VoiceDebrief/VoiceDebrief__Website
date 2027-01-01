@@ -320,7 +320,7 @@
    back is on paper. The button that sends is the red one. */
 [data-vd-theme="machine"] .bench{padding:22px 22px 46px;background:var(--vd-x1);border-radius:20px;box-shadow:inset 0 -14px 0 var(--vd-x3)}
 [data-vd-theme="machine"] .bench>.goes{align-self:start;border-radius:3px;background:var(--vd-c)}
-[data-vd-theme="machine"] wa-drop-zone{--wa-fg:var(--vd-ki);--wa-muted-on-dark:var(--vd-ki);--wa-line:color-mix(in srgb,var(--vd-ki) 62%,transparent);--wa-on-dark-04:var(--plastic);--wa-green:var(--vd-ki);--wa-tint-green:var(--vd-k2)}
+[data-vd-theme="machine"] wa-drop-zone{--wa-fg:var(--vd-ki);--wa-muted-on-dark:var(--vd-ki);--wa-line:color-mix(in srgb,var(--vd-ki) 62%,transparent);--wa-on-dark-04:color-mix(in srgb,var(--vd-i) 91%,var(--vd-c));--wa-green:var(--vd-ki);--wa-tint-green:var(--vd-k2)}
 [data-vd-theme="machine"] wa-drop-zone::part(zone){border-radius:12px}
 [data-vd-theme="machine"] .sample-chip{min-height:50px;padding:6px 16px 13px;border:0;border-radius:6px 6px 10px 10px;background:var(--vd-c);box-shadow:inset 0 -7px 0 var(--vd-x3);font-weight:600}
 [data-vd-theme="machine"] .sample-chip:hover{background:var(--vd-b)}

@@ -7,7 +7,9 @@
    a test that read it as it stands would find an address, or a promise, that is
    only there in some other design. */
 
-export const TRIAL = ['markedup', 'copies', 'reply', 'boil']
+/* The designs on trial, for every test that walks through them. That it is the list
+   the site itself goes by is tested in designs.test.mjs. */
+export const TRIAL = ['markedup', 'copies', 'reply', 'boil', 'scale', 'talk', 'machine']
 
 /** Take out every element whose opening tag is one that `unwanted` accepts. */
 function without (html, unwanted) {
@@ -28,7 +30,7 @@ function without (html, unwanted) {
     return html
 }
 
-/** { signal, markedup, copies, reply, boil }: the page's HTML in each. */
+/** { signal, markedup, copies … }: the page's HTML in each. */
 export function versions (html) {
     html = html.replace(/<!--[\s\S]*?-->/g, '')
     const all = { signal: html.replace(/<template>[\s\S]*?<\/template>/g, '') }

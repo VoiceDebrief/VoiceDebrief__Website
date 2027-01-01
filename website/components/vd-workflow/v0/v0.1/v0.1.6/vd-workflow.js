@@ -741,10 +741,23 @@ class VdWorkflow extends HTMLElement {
         if (!STATES.includes(state)) throw new Error(`vd-workflow: unknown state ${state}`)
         this._state = state
         this._entered = true
-        this.render(data)
-        this.setAttribute('state', state)
-        this.toggleAttribute('in-use', !!(this._file || this._steps))
+        this._inView(() => {
+            this.render(data)
+            this.setAttribute('state', state)
+            this.toggleAttribute('in-use', !!(this._file || this._steps))
+        })
         this.dispatchEvent(new CustomEvent('vd:state', { detail: { state }, bubbles: true, composed: true }))
+    }
+
+    /* A design with a look of its own can give a result the headline's room. Then the
+       tool moves up, and somebody who has scrolled to it would be left in the middle of
+       it: its first line stays in the window. */
+    _inView(change) {
+        const was = this._look && this.getBoundingClientRect()
+        change()
+        if (!was || was.bottom <= 0 || was.top >= innerHeight) return
+        const { top } = this.getBoundingClientRect()
+        if (top < 0 && top < was.top) scrollBy({ top: top - Math.max(0, was.top), behavior: 'instant' })
     }
 
     /* Whatever the last run left goes with it, the demo's stamp above all. */

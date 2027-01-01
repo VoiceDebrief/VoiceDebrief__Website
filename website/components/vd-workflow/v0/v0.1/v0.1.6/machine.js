@@ -112,6 +112,7 @@ const CSS = `
 .machine[data-paper=sheet] [data-r=problem]:not(:empty){padding-top:16px;padding-bottom:4px}
 
 .machine .key{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px 44px;align-items:center;margin:0}
+.machine .key h3{text-wrap:balance}
 .machine .key.no h3{color:var(--vd-e)}
 .machine .key p{margin:9px 0 0;font-size:1.06rem;line-height:1.42;color:var(--vd-i)}
 .machine .key label.kl{margin:0;font-size:1.06rem;font-weight:800;color:var(--vd-i)}
@@ -183,6 +184,10 @@ const CSS = `
 @media (min-width:1001px){
   .machine[data-is=error] :is(.err,.record)>*{max-width:72ch}
 }
+/* At the foot of the window the round chat button lies over this corner: it has the end
+   of the black strip to itself, like one key more. */
+@media (min-width:1001px) and (max-width:1365px){.machine:has(>.caveat) .keys{padding-right:60px}}
+@media (min-width:621px) and (max-width:1000px){.machine[data-is=running]:has(>.caveat) .keys{padding-right:60px}}
 @media (max-width:1000px){
   .machine{--side:0px;--in:40px}
   .machine .face{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
@@ -196,6 +201,14 @@ const CSS = `
   .machine[data-is=running]:has(>.caveat) :is(.bay,.led){display:none}
   .machine[data-is=running]:has(>.caveat) .also{grid-area:1/1/2/-1}
   .machine[data-is=running]:has(>.caveat) .keys{grid-area:2/1/3/-1;flex-wrap:nowrap;margin-top:8px}
+}
+/* In half a laptop's window two columns are two narrow ones: what is beside something
+   in a wide window goes under it. */
+@media (max-width:880px){
+  .machine .key{grid-template-columns:minmax(0,1fr);gap:16px}
+  .machine .steps{grid-template:none;grid-auto-flow:row}
+  .machine:has(>.caveat) .also{grid-area:2/1/3/-1;padding-top:12px}
+  .machine:has(>.caveat) .keys{grid-area:3/1/4/-1}
 }
 /* With nothing beside the headline, the slip has a place of its own over the machine. */
 @media (max-width:760px){
@@ -223,8 +236,6 @@ const CSS = `
   .machine .also,.machine.empty .also{order:0;grid-row:10;margin:0;padding:2px 0 24px}
   .machine .also b{font-size:1.1rem}
   .machine::before{grid-row:9/11}
-  .machine .key{grid-template-columns:minmax(0,1fr);gap:16px}
-  .machine .steps{grid-template:none;grid-auto-flow:row}
   .machine .tabs{gap:0 20px}
   .machine .tabs button{font-size:1.12rem}
   .machine:has(>.caveat) .box{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;--tall:86px;--key:52px;padding:12px 14px 0;border-radius:16px 16px 12px 12px}

@@ -76,7 +76,13 @@ test('each design shows one guide, whole, with every address the guide has had',
         assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), [], `${design}: an address is on two things`)
         assert.deepEqual(today.filter(id => id !== 'site-version' && !ids.includes(id)), [], `${design}: a link to one of these is broken`)
         assert.equal((page.match(/<figure /g) || []).length, own.length, `${design}: a step is missing, or there twice`)
-        for (const s of own) assert.ok(page.includes(s.caption.replace(/&/g, '&amp;')), `${design}: ${s.id}`)
+        for (const s of own) {
+            // A design whose tool has other buttons says so in words of its own (`in`).
+            const { title, caption } = { ...s, ...s.in?.[design] }
+            for (const words of [title, caption].filter(Boolean)) assert.ok(page.includes(words.replace(/&/g, '&amp;')), `${design}: ${s.id} does not say "${words}"`)
+            for (const [other, theirs] of Object.entries(s.in || {})) if (other !== design)
+                for (const words of Object.values(theirs)) assert.ok(!page.includes(words), `${design}: ${s.id} says what only ${other} should: "${words}"`)
+        }
     }
 })
 

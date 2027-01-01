@@ -1,5 +1,5 @@
 {
-  "note": "QA-to-docs manifest (issue 038). One entry per named screenshot: which journey takes it, the caption the user guide will use, the user-guide slot it fills, the \"clip\" that frames it (absent = whole page, \"viewport\" = first screen, otherwise a CSS selector for the element the shot is about), CSS selectors masked before capture (legitimately dynamic regions), and an optional per-shot diff threshold overriding the global default (fraction of pixels after masks, default 0.001). Baselines live in website/user-guide/screenshots/ and are only ever produced by CI — never on a laptop. \"guide\" says which version of the page shows it (issue 052): absent = today's page, \"trial\" = the three designs on trial, which also show a \"title\". \"designs\" takes the shot once in each design it names, as <id>--<design>.png. \"scale\" is how many picture dots go to one on the page (absent = 1). The trial shots hide nothing behind masks: what they cost is part of what they show, and a scripted model always costs the same. Only the seconds a step took can differ, so the shots that show them have a higher threshold.",
+  "note": "QA-to-docs manifest (issue 038). One entry per named screenshot: which journey takes it, the caption the user guide will use, the user-guide slot it fills, the \"clip\" that frames it (absent = whole page, \"viewport\" = first screen, otherwise a CSS selector for the element the shot is about), CSS selectors masked before capture (legitimately dynamic regions), and an optional per-shot diff threshold overriding the global default (fraction of pixels after masks, default 0.001). Baselines live in website/user-guide/screenshots/ and are only ever produced by CI — never on a laptop. \"guide\" says which version of the page shows it (issue 052): absent = today's page, \"trial\" = the designs on trial, which also show a \"title\". \"designs\" takes the shot once in each design it names, as <id>--<design>.png. \"in\" gives one of them a title or a caption of its own, where a button has another name. \"scale\" is how many picture dots go to one on the page (absent = 1). The trial shots hide nothing behind masks: what they cost is part of what they show, and a scripted model always costs the same. Only the seconds a step took can differ, so the shots that show them have a higher threshold.",
   "viewport": {
     "width": 1280,
     "height": 800
@@ -103,10 +103,18 @@
         "markedup",
         "copies",
         "reply",
-        "boil"
+        "boil",
+        "scale",
+        "talk",
+        "machine"
       ],
       "title": "Add a recording",
       "caption": "Choose a file, or drop one on the page. If you’d rather see a finished debrief first, watch the sample. It’s free, and needs no key.",
+      "in": {
+        "machine": {
+          "caption": "Choose a file, or drop one on the machine. If you’d rather see a finished debrief first, play the sample. It’s free, and needs no key."
+        }
+      },
       "slot": "main-page/main-add",
       "masks": [],
       "clip": "vd-workflow",
@@ -120,7 +128,10 @@
         "markedup",
         "copies",
         "reply",
-        "boil"
+        "boil",
+        "scale",
+        "talk",
+        "machine"
       ],
       "title": "Read the price",
       "caption": "Say whether you want a translation or an infographic. The most this run can cost is written above the button, and nothing has been sent yet.",
@@ -137,10 +148,19 @@
         "markedup",
         "copies",
         "reply",
-        "boil"
+        "boil",
+        "scale",
+        "talk",
+        "machine"
       ],
       "title": "Run it",
       "caption": "The first run asks for your OpenRouter key. The key is kept in this browser, so you only give it once.",
+      "in": {
+        "machine": {
+          "title": "Have it written down",
+          "caption": "The first time, the machine asks for your OpenRouter key. The key is kept in this browser, so you only give it once."
+        }
+      },
       "slot": "main-page/main-key",
       "masks": [],
       "clip": "vd-workflow",
@@ -154,7 +174,10 @@
         "markedup",
         "copies",
         "reply",
-        "boil"
+        "boil",
+        "scale",
+        "talk",
+        "machine"
       ],
       "title": "Read it, then keep it",
       "caption": "The short version comes first, and every word is one click away. Copy it, save the files, or open everything in the workbench.",
@@ -171,7 +194,10 @@
         "markedup",
         "copies",
         "reply",
-        "boil"
+        "boil",
+        "scale",
+        "talk",
+        "machine"
       ],
       "title": "Open the workbench",
       "caption": "Coming from a finished run, you find your result here. You can also start here: drop a recording, or try one of the test notes.",
@@ -187,7 +213,10 @@
         "markedup",
         "copies",
         "reply",
-        "boil"
+        "boil",
+        "scale",
+        "talk",
+        "machine"
       ],
       "title": "Choose what you want back",
       "caption": "Pick a translation, an infographic and the models. The most it can cost is quoted before you press Transcribe.",
@@ -203,7 +232,10 @@
         "markedup",
         "copies",
         "reply",
-        "boil"
+        "boil",
+        "scale",
+        "talk",
+        "machine"
       ],
       "title": "Give your key",
       "caption": "The workbench and the main page share it, so you’re only asked if you haven’t given it yet.",
@@ -219,7 +251,10 @@
         "markedup",
         "copies",
         "reply",
-        "boil"
+        "boil",
+        "scale",
+        "talk",
+        "machine"
       ],
       "title": "Everything a run makes",
       "caption": "The transcript, the debrief and the infographic, each one ready to copy or download.",
@@ -235,7 +270,10 @@
         "markedup",
         "copies",
         "reply",
-        "boil"
+        "boil",
+        "scale",
+        "talk",
+        "machine"
       ],
       "title": "See what it did, and what it cost",
       "caption": "The flow tab lists every step, the model it used, its spending limit and what it really cost.",
@@ -252,7 +290,10 @@
         "markedup",
         "copies",
         "reply",
-        "boil"
+        "boil",
+        "scale",
+        "talk",
+        "machine"
       ],
       "title": "Open the chat",
       "caption": "Tick what the assistant may read. Only what you tick is sent with your question.",
@@ -269,7 +310,10 @@
         "markedup",
         "copies",
         "reply",
-        "boil"
+        "boil",
+        "scale",
+        "talk",
+        "machine"
       ],
       "title": "Ask about the recording",
       "caption": "Ask in your own words. The assistant answers from what you ticked.",
@@ -286,7 +330,10 @@
         "markedup",
         "copies",
         "reply",
-        "boil"
+        "boil",
+        "scale",
+        "talk",
+        "machine"
       ],
       "title": "Ask for a change",
       "caption": "The assistant can do the work too. Here it put the debrief into Portuguese, and the original is one click away.",

@@ -59,7 +59,7 @@ TRIAL_SECTIONS = [
      'Once there is a result, ask about it in your own words, or ask for it to be changed.'),
 ]
 GUIDES = {'': SECTIONS, 'trial': TRIAL_SECTIONS}
-DESIGNS = ('markedup', 'copies', 'reply', 'boil')
+DESIGNS = ('markedup', 'copies', 'reply', 'boil', 'scale', 'talk', 'machine')
 
 
 def load_manifest(problems):
@@ -97,10 +97,14 @@ def load_manifest(problems):
         designs = s.get('designs', [])
         if designs and (not guide or set(designs) != set(DESIGNS)):
             problems.append(f'{where}: "designs" must name every design on trial, or be left out')
+        theirs = s.get('in', {})       # a title or a caption of one design's own
+        if any(d not in designs or not words or set(words) - {'title', 'caption'} for d, words in theirs.items()):
+            problems.append(f'{where}: "in" gives a design the shot is taken in a "title" or a "caption"')
         out.append({'id': s['id'], 'caption': s.get('caption', ''), 'section': section,
                     'anchor': anchor, 'journey': s.get('journey', ''),
                     **({'guide': guide, 'title': s.get('title', '')} if guide else {}),
                     **({'designs': designs} if designs else {}),
+                    **({'in': theirs} if theirs else {}),
                     **({'scale': s['scale']} if s.get('scale', 1) != 1 else {})})
     return out
 
@@ -115,10 +119,10 @@ def png_size(path):
 
 def render(shots, shot_dir, guide=''):
     """One <section> per guide section, one figure per shot, in manifest order. A
-    shot taken in four designs is four figures, and the page keeps the one for the
-    design it is shown in (data-in, see website/vd-theme.js)."""
+    shot taken in several designs is as many figures, and the page keeps the one for
+    the design it is shown in (data-in, see website/vd-theme.js)."""
     blocks, captured, missing = [], 0, 0
-    pictures = [dict(s, file=f'{s["id"]}--{d}' if d else s['id'], design=d)
+    pictures = [dict(s, **s.get('in', {}).get(d, {}), file=f'{s["id"]}--{d}' if d else s['id'], design=d)
                 for s in shots if s.get('guide', '') == guide for d in s.get('designs', [''])]
     for key, label, blurb in GUIDES[guide]:
         group = [s for s in pictures if s['section'] == key]
