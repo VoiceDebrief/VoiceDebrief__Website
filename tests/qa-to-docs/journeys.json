@@ -1,5 +1,5 @@
 {
-  "note": "QA-to-docs manifest (issue 038). One entry per named screenshot: which journey takes it, the caption the user guide will use, the user-guide slot it fills, the \"clip\" that frames it (absent = whole page, \"viewport\" = first screen, otherwise a CSS selector for the element the shot is about), CSS selectors masked before capture (legitimately dynamic regions), and an optional per-shot diff threshold overriding the global default (fraction of pixels after masks, default 0.001). Baselines live in website/user-guide/screenshots/ and are only ever produced by CI — never on a laptop. \"guide\" says which version of the page shows it (issue 052): absent = today's page, \"trial\" = the designs on trial, which also show a \"title\". \"designs\" takes the shot once in each design it names, as <id>--<design>.png. \"in\" gives one of them a title or a caption of its own, where a button has another name. \"scale\" is how many picture dots go to one on the page (absent = 1). The trial shots hide nothing behind masks: what they cost is part of what they show, and a scripted model always costs the same. Only the seconds a step took can differ, so the shots that show them have a higher threshold.",
+  "note": "QA-to-docs manifest (issue 038). One entry per named screenshot: which journey takes it, the caption the user guide will use, the user-guide slot it fills, the \"clip\" that frames it (absent = whole page, \"viewport\" = first screen, otherwise a CSS selector for the element the shot is about), CSS selectors masked before capture (legitimately dynamic regions), and an optional per-shot diff threshold overriding the global default (fraction of pixels after masks, default 0.001). Baselines live in website/user-guide/screenshots/ and are only ever produced by CI — never on a laptop. \"guide\" says which version of the page shows it (issue 052): absent = today's page, \"trial\" = the designs on trial, which also show a \"title\". \"designs\" takes the shot once in each design it names, as <id>--<design>.png. \"in\" gives one of them a title or a caption of its own, where a button has another name. \"scale\" is how many picture dots go to one on the page (absent = 1). The trial shots hide nothing behind masks: what they cost is part of what they show, and a scripted model always costs the same. Only the seconds a step took can differ, so the shots that show them have a higher threshold. The main page's four show none and come out the same to the dot, so theirs is a few dozen dots: a recording that is 1:37 long and not 0:12 is a change, however small it looks.",
   "viewport": {
     "width": 1280,
     "height": 800
@@ -118,7 +118,8 @@
       "slot": "main-page/main-add",
       "masks": [],
       "clip": "vd-workflow",
-      "scale": 2
+      "scale": 2,
+      "threshold": 0.00002
     },
     {
       "id": "m2-price",
@@ -138,7 +139,8 @@
       "slot": "main-page/main-price",
       "masks": [],
       "clip": "vd-workflow",
-      "scale": 2
+      "scale": 2,
+      "threshold": 0.00002
     },
     {
       "id": "m3-key",
@@ -164,7 +166,8 @@
       "slot": "main-page/main-key",
       "masks": [],
       "clip": "vd-workflow",
-      "scale": 2
+      "scale": 2,
+      "threshold": 0.00002
     },
     {
       "id": "m4-result",
@@ -184,7 +187,8 @@
       "slot": "main-page/main-result",
       "masks": [],
       "clip": "vd-workflow",
-      "scale": 2
+      "scale": 2,
+      "threshold": 0.00002
     },
     {
       "id": "w1-start",
