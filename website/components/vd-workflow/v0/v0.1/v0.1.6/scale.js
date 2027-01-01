@@ -123,6 +123,7 @@ const CSS = `
   .scale .tabs{grid-column:1;grid-row:4}
   .scale .pane{grid-column:2;grid-row:3/span 3;padding-top:0;font-size:1.24rem}
   .scale [part=after]{grid-column:1;grid-row:5}
+  .scale[data-is=results] .acts{padding-top:0;border:0}          /* right under the bars, which end in a line */
   .scale .caveat{padding-inline:32px}
 }
 @media (max-width:620px){
