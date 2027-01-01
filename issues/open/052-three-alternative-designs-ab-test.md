@@ -87,8 +87,9 @@ as in Signal. The Tools page still says it, in every design.
 
 The three were reviewed once more, side by side, and four new directions were built
 as working pages to look at. The owner chose one to go into the menu beside them:
-**Boil it down** (`boil`). It is on the QA estate only. The live site keeps the three
-until the owner says otherwise.
+**Boil it down** (`boil`). It went onto the QA estate on 30 December, and onto the live
+site with v0.1.36 on 1 January 2027, each time on the owner's word. Signal is still
+the design the site opens on.
 
 - **The bet:** the page does what the product does. A friend's rambling voice note
   boils down on the first screen to the few words that matter, and a slider brings
@@ -106,8 +107,8 @@ until the owner says otherwise.
 
 Found on the way, in the three that are live: Marked up, Three copies and The reply
 had lost every outline drawn in the pages' line colour, because `page-designs.css`
-used the name `--line` for a width. It is repaired here, with a test. **On the live
-site it is still so until this is released.**
+used the name `--line` for a width. It is repaired here, with a test, and live with
+v0.1.36.
 
 Seen and left alone, because Signal was not to change: in Signal's workbench on a
 phone, the menu of drawing models runs about 20px past its card, and its arrow is cut

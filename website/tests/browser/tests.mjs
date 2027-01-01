@@ -612,6 +612,19 @@ QUnit.module('vd-boil — a voice note, boiled down', () => {
         assert.strictEqual(open.strength, 0, 'put back, it stays: it does this once')
     })
 
+    QUnit.test('moved and put back before its typeface has come, it is left alone too', async assert => {
+        let come
+        const slow = new Promise(r => { come = r })
+        document.fonts.load = () => slow                          // a slow connection, for as long as this test wants
+        try {
+            const el = await pot(640, 420, false)
+            for (const at of [30, 0]) { slider(el).value = at; slider(el).dispatchEvent(new Event('input')) }
+            come()
+            await wait(1500)
+            assert.strictEqual(el.strength, 0, 'it stays where it was put')
+        } finally { delete document.fonts.load }
+    })
+
     QUnit.test('somebody who asked for less motion gets the point at once, and the stops still work', async assert => {
         const el = await pot(640, 420, true), stops = [...el.shadowRoot.querySelectorAll('.stops button')]
         assert.strictEqual(el.strength, 1)

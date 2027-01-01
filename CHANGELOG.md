@@ -16,11 +16,11 @@ the Updates page is the story. One entry per tag, newest first, grounded in
 
 ---
 
-## Unreleased
+## [v0.1.36](https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/compare/v0.1.35...v0.1.36) — 1 Jan 2027
 
 **A fifth design to choose from: Boil it down** (issue 052). It is on trial, like
-Marked up, Three copies and The reply, and on the test site only. Signal is still
-the design the site opens on, and looks as it did.
+Marked up, Three copies and The reply. Signal is still the design the site opens
+on, and looks as it did.
 
 - The first screen boils a friend's voice note down while you watch: every word,
   then the debrief, then the point. Drag the slider back and the words return.
@@ -52,7 +52,7 @@ in all four of them.
 sentence and the slider, `wa-site-nav` v0.1.16 the header. `wa-result-card` v0.1.4,
 `wa-facts-card` v0.1.1 and `wa-key-panel` v0.1.6 can be reached with `::part()`.
 Every check that ran in four designs runs in five, with four journeys through the
-tool that only this design needs, and four tests that hold `vd-boil` to its rules.
+tool that only this design needs, and five tests that hold `vd-boil` to its rules.
 
 ## [v0.1.35](https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/compare/v0.1.34...v0.1.35) — 30 Dec 2026
 

@@ -113,6 +113,7 @@ class VdBoil extends HTMLElement {
     /* To a place on the slider: at once, or over that many milliseconds. */
     to(t, ms = 0) {
         cancelAnimationFrame(this._ride); clearTimeout(this._wait)
+        this._moved = true
         t = within(t)
         if (!ms || this._calm) return this._boil(t)
         const from = this._t, began = performance.now()
@@ -166,7 +167,7 @@ class VdBoil extends HTMLElement {
         await Promise.all([400, 800].map(w => document.fonts?.load(`${w} 40px ${getComputedStyle(this).fontFamily}`))).catch(() => {})
         if (!this.isConnected) return
         this._measure()
-        if (!this._calm) this._wait = setTimeout(() => { if (this._t === 0) this.to(1, 2800) }, 1100)
+        if (!this._calm && !this._moved) this._wait = setTimeout(() => this.to(1, 2800), 1100)
     }
 
     /* The box has a new size. Leave out subjects until every word can be read, then
