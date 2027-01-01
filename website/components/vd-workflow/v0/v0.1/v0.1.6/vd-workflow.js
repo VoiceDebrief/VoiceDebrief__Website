@@ -709,6 +709,7 @@ class VdWorkflow extends HTMLElement {
         this._opts = { translate: true, infographic: !this._trial }
         this._quote = ''
         this.attachShadow({ mode: 'open' })
+        this.shadowRoot.addEventListener('click', () => { this._pressed = performance.now() }, true)
         this.render()
         this._wireDrop()
         this._wireTrial()
@@ -759,7 +760,8 @@ class VdWorkflow extends HTMLElement {
        below the top. And a design with a look of its own can give a result the headline's
        room: then the tool moves up under them. When the key is asked for, they are taken
        to its field, and the button under it comes along as far as the first line leaves
-       room. Not for somebody who has gone on to read the rest of the page: see below. */
+       room. Not for somebody who has gone on to read the rest of the page, below: they have
+       a third of the window or less left of the tool, and have pressed nothing in it. */
     _inView(change) {
         const was = this._trial && this.getBoundingClientRect()
         change()
@@ -769,7 +771,7 @@ class VdWorkflow extends HTMLElement {
             const below = this.shadowRoot.querySelector('[data-el=save]').getBoundingClientRect().bottom + 12 - innerHeight
             return below > 0 && top > 0 && by(Math.min(below, top))
         }
-        const reading = this._state !== 'empty' && was.bottom > innerHeight / 3
+        const reading = this._state !== 'empty' && (was.bottom > innerHeight / 3 || performance.now() - this._pressed < 1000)
         if (top < 0 && (reading || top < was.top)) by(top - Math.max(0, was.top))
     }
 

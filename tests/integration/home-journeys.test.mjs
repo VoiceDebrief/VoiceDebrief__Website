@@ -312,6 +312,13 @@ journey(TRIAL, 'on a phone, every step of a first run starts with its first line
     const before = await top('#cost'); await until(p, 'results'); await p.waitForTimeout(200)
     const after = await top('#cost')
     ok('and somebody who has read on is left where they are', Math.abs(after - before) < 40, `from ${before}px to ${after}px`)
+
+    /* The machine has its buttons at its foot, so one can be pressed with next to
+       nothing of the tool left in the window. */
+    await p.locator(W).evaluate(e => e.reset()); await load(p); await button(p, run).click(); await until(p, 'running')
+    await says(p, /This is me recording/)
+    await button(p, 'Stop').evaluate(e => scrollBy({ top: e.getBoundingClientRect().top - 10, behavior: 'instant' }))
+    await button(p, 'Stop').click(); await until(p, 'error'); await seen('what Stop did, pressed at the edge of the window')
 }, { phone: true, say: { wait: { summary: 900 } } })
 
 /* Signal's page says the last result is already there. So does this one's. */
