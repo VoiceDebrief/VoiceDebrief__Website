@@ -41,6 +41,7 @@
 <link rel="stylesheet" href="/vd-tokens.css">
 <!-- Fetched only in the design each one belongs to (vd-theme.js switches it on). -->
 <link rel="stylesheet" href="/home-scale.css" data-design="scale" disabled>
+<link rel="stylesheet" href="/home-talk.css" data-design="talk" disabled>
 <script src="/vd-theme.js"></script>
 <style>
 /* Support chat (@n8n/chat 2.4.2): brand it with the site's accent token, so it
@@ -301,6 +302,10 @@
       <h1 data-in="scale">Two minutes of talking, read in eleven seconds</h1>
       <p class="lede" data-in="scale">VoiceDebrief writes up voice notes, so you don’t have to sit through them.
         <span class="extra">This page is as long as one, to scale: 2 minutes 12 seconds.</span></p>
+
+      <!-- All talk. One mouth, and somebody in it. /home-talk.js moves it. -->
+      <h1 data-in="talk"><span>They talk.</span> <span>You read.</span></h1>
+      <p class="lede" data-in="talk">VoiceDebrief writes down every word of a voice note, then the few that matter.</p>
       <div class="hero-words vd-desk" data-in="markedup copies reply">
         <h1 data-in="markedup">Turn a voice note into a written debrief</h1>
         <p class="lede" data-in="markedup">Add a recording. Get back what was said, the key points
@@ -447,6 +452,28 @@
         <p class="pts-note">This is a scripted example, not a real recording.</p>
       </div>
       <p class="stop" data-in="scale"><b>0:11</b> <span>You’ve finished. He has just got past “Right. So.”</span></p>
+
+      <!-- Mum goes on until her mouth is full, or until somebody shuts it. -->
+      <div class="mum" role="group" aria-label="Example" data-in="talk">
+        <vd-mouth>
+          <p class="mum-says">…so I said to her, I said, well, that’s not what it says on the packet, and she went very
+            quiet, you know how she goes, and anyway that’s not why I’m ringing, well, I’m not ringing, am I, I’m doing
+            one of these, your dad showed me, hold the button, he says, and don’t let go, so I haven’t let go. Now.
+            Sunday. We’re doing lunch at one, not two, because of the match. And can you bring your grandad, because the
+            car’s still at the garage, don’t ask. Oh and your blue coat’s here, it’s been here since March. And ring your
+            nan, it’s her birthday on Tuesday, she won’t say anything but she’ll be sat there. What else was it. The
+            boiler man! No, that’s mine. That’s not for you. Did I say about the car? I did say about the car…</p>
+          <ul class="mum-four" hidden>
+            <li>Sunday lunch is at one, not two</li>
+            <li>Ring your nan on Tuesday, it’s her birthday</li>
+            <li>Bring your grandad</li>
+            <li>Your blue coat is there</li>
+          </ul>
+          <button type="button" class="mum-shut"><span>Shut it</span><span hidden>Let Mum finish</span></button>
+        </vd-mouth>
+        <p class="mum-who" aria-live="polite"><b>Mum, 6 min 12 s.</b><b hidden>Four things from 6 min 12 s. That’s Mum done.</b></p>
+        <p class="mum-note">She’s a scripted example, not a real recording.</p>
+      </div>
     </template><vd-words hidden></vd-words>
   </section>
 
@@ -568,6 +595,34 @@
        prices are the workflow's own limits, and tests/unit/designs.test.mjs fails
        if the two stop agreeing. The typical costs stand as they were. -->
   <template>
+    <!-- All talk: a few more of them. Each says its piece in two lines once it is shut. -->
+    <section class="rest" aria-labelledby="rest-name" data-in="talk">
+      <h2 id="rest-name">Shut the rest of them</h2>
+      <p class="lede">Press a mouth to shut it, and read what it was trying to say. They’re all scripted.</p>
+      <ul>
+        <li><button type="button" aria-pressed="false"><vd-mouth></vd-mouth><span class="vd-sr">Shut the builder</span></button>
+          <h3>The builder <span>2 min 12 s</span></h3>
+          <div aria-live="polite"><p>…I thought it’d be the waste. It’s always the waste. It wasn’t the waste…</p>
+            <p class="point" hidden>It’s £340 more and two more days. Pick a tile by Thursday.</p></div></li>
+        <li><button type="button" aria-pressed="false"><vd-mouth></vd-mouth><span class="vd-sr">Shut the football coach</span></button>
+          <h3>The football coach <span>4 min 5 s</span></h3>
+          <div aria-live="polite"><p>…I’m not blaming anybody, I’m just saying somebody had the bibs…</p>
+            <p class="point" hidden>Kick-off is 10:30, not 11. Bring the orange bibs.</p></div></li>
+        <li><button type="button" aria-pressed="false"><vd-mouth></vd-mouth><span class="vd-sr">Shut <span lang="pt-PT">Avó</span></span></button>
+          <h3><b lang="pt-PT">Avó</b>, in Portuguese <span>5 min 20 s</span></h3>
+          <div aria-live="polite"><p lang="pt-PT">…tu nunca me ligas, mas eu não digo nada, não digo nada…</p>
+            <p class="point" hidden>Lunch is on the 14th, and your trousers are ready. She said it in Portuguese; you get it in English.</p></div></li>
+        <li><button type="button" aria-pressed="false"><vd-mouth></vd-mouth><span class="vd-sr">Shut the landlord</span></button>
+          <h3>The landlord <span>3 min 2 s</span></h3>
+          <div aria-live="polite"><p>…I’m not one to make a fuss, but, and it is a big but…</p>
+            <p class="point" hidden>The boiler engineer comes on Thursday, between 8 and 12. Be in.</p></div></li>
+        <li><button type="button" aria-pressed="false"><vd-mouth></vd-mouth><span class="vd-sr">Shut yourself</span></button>
+          <h3>You, at midnight <span>48 s</span></h3>
+          <div aria-live="polite"><p>…note to self, note to self, what was it, it was good, hang on…</p>
+            <p class="point" hidden>Ring the bank. And call the cat Gravy.</p></div></li>
+      </ul>
+    </section>
+
     <section class="gets" id="example">
       <h2 class="vd-desk">What comes back from one voice note</h2>
       <div class="topics vd-desk" role="radiogroup" aria-labelledby="topics-ask">
@@ -585,13 +640,13 @@
           <rect class="t3" x="235.1" y="1" width="93" height="38" rx="4"/>
           <use href="#vd-wave"/>
         </svg>
-        <!-- On the tape the three stretches stand where they were said, and nothing else. -->
-        <svg viewBox="0 0 364 40" preserveAspectRatio="none" aria-hidden="true" data-in="scale">
+        <!-- The three stretches where they were said, and nothing else: on a tape, and as teeth. -->
+        <svg viewBox="0 0 364 40" preserveAspectRatio="none" aria-hidden="true" data-in="scale talk">
           <rect class="t1" x="44.7" y="0" width="78.4" height="40"/>
           <rect class="t2" x="126.1" y="0" width="106" height="40"/>
           <rect class="t3" x="235.1" y="0" width="93" height="40"/>
         </svg>
-        <span>1 min 37 s<span data-in="scale"> to hear</span></span>
+        <span>1 min 37 s<span data-in="scale"> to hear</span><span data-in="talk"> of talking</span></span>
       </div>
       <div class="gets-said">
         <h3>What was said</h3>
@@ -664,7 +719,7 @@
         <p class="note">Illustration only</p>
       </div>
       <div class="gets-foot">
-        <p data-in="markedup copies reply scale">This is a scripted example. We added the highlights to show where each point came from.</p>
+        <p data-in="markedup copies reply scale talk">This is a scripted example. We added the highlights to show where each point came from.</p>
         <p data-in="boil">This is a scripted example. We made some words larger to show where each point came from.</p>
         <a class="btn btn-primary" href="#add" data-tool="demo">Watch the sample</a>
         <p class="film">Or see the workbench in use:
@@ -723,7 +778,7 @@
         <h3>The most one run can cost</h3>
         <div class="most">
           <p><b>Up to 8.7p</b> <span>Transcript, translation and debrief</span></p>
-          <p><b>Up to 24p in total</b> <span data-in="markedup copies reply scale">With an infographic, only if you tick it</span><span data-in="boil">With an infographic, only if you ask for one</span></p>
+          <p><b>Up to 24p in total</b> <span data-in="markedup copies reply scale talk">With an infographic, only if you tick it</span><span data-in="boil">With an infographic, only if you ask for one</span></p>
         </div>
         <p class="pence" aria-hidden="true" data-in="scale"><span>0</span> <span>5</span> <span>10</span> <span>15</span> <span>20</span> <span>25<i>&nbsp;pence</i></span></p>
         <h3>A guide to what it does cost</h3>
@@ -833,6 +888,7 @@
     </div>
     <div class="you" hidden data-in="scale"><p><span class="long">If you’d pressed play, you’d</span><span class="brief">You’d</span> be at <output>0:00</output></p><button type="button">Pause</button></div>
     <script type="module" src="/home-scale.js" data-in="scale"></script>
+    <script type="module" src="/home-talk.js" data-in="talk"></script>
   </template><vd-words hidden></vd-words>
 
 </div>
@@ -860,6 +916,8 @@
     <p>2:12. He’s gone into the tunnel.</p>
     <a href="#debrief" class="rewind">Rewind the tape</a>
   </div>
+  <!-- All talk ends with its mouth shut. -->
+  <vd-mouth class="hush" shape="shut" data-in="talk"></vd-mouth>
   <vd-footer></vd-footer>
 </template><vd-words hidden></vd-words>
 

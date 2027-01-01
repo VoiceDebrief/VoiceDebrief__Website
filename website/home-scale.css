@@ -19,7 +19,7 @@
 
 html[data-vd-theme="scale"]{--edge:clamp(46px,11.5vw,158px);--far:calc(var(--edge)*.42);--in:clamp(16px,2.2vw,32px);
   --talk:clamp(210px,25vw,340px);--curl:color-mix(in srgb,var(--vd-i) 13%,transparent);
-  --second:calc(100%/121);--from:0}
+  --second:calc(100%/121)}
 html[data-vd-theme="scale"] body{background:var(--vd-desk)}
 html[data-vd-theme="scale"] :is(h1,h2){font-family:var(--vd-font-head);font-weight:900;text-wrap:balance}
 html[data-vd-theme="scale"] h3{font-size:1.24rem;font-weight:800;letter-spacing:-.01em}

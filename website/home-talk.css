@@ -1,0 +1,268 @@
+/* home-talk.css — the main page in All talk (issue 052).
+
+   Only somebody who has this design on downloads it: vd-theme.js switches the sheet
+   on, before the page is painted. What all the designs on trial share is in
+   /home-designs.css. That sheet is further down the page and would win every tie,
+   so each rule here says html as well.
+
+   The page is a mouth. It is open on the first screen, with somebody talking in it. Two
+   more run the whole width of the window and hold what there is to know: the top lip
+   has the heading on it, the facts are the teeth, the workbench is on the tongue, and a
+   bottom lip closes them. The last one, above the footer, is shut.
+
+     .hero         mint: the headline, Mum, and the tool as a tooth beside her
+     .rest         pink: five more of them
+     #example #how    the first mouth: top teeth, then three standing on the bottom lip
+     #sources #cost   mint
+     #privacy #workbench   the second: a tooth is missing where nobody can say who has
+                      the recording, and the tongue
+     #open         mint, and the mouth that is shut
+
+   The lips are drawn with a mask and a colour from the sheet, so that there is one red. */
+
+html[data-vd-theme="talk"]{--bow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10C12 4 24 0 36 0C43 0 45.500 3 50 3C54.500 3 57 0 64 0C76 0 88 4 100 10Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;
+  --lip:clamp(34px,6.6vw,104px);--air:clamp(48px,6.4vw,96px);--root:clamp(44px,5.2vw,76px)}
+html[data-vd-theme="talk"] body{background:var(--vd-desk)}
+html[data-vd-theme="talk"] .wrap{overflow-x:clip}
+html[data-vd-theme="talk"] :is(h1,h2){font-family:var(--vd-font-head);font-weight:400;line-height:1;letter-spacing:-.01em;text-wrap:balance;color:inherit}
+html[data-vd-theme="talk"] section h2{font-size:clamp(36px,5.2vw,76px)}
+html[data-vd-theme="talk"] h3{font-size:1.24rem;font-weight:700;letter-spacing:-.01em;color:inherit}
+html[data-vd-theme="talk"] :is(.lede,section p,section li,.note){color:inherit}
+html[data-vd-theme="talk"] section :is(p,li,.lede){font-size:1.1rem;line-height:1.5}
+html[data-vd-theme="talk"] section a:not(.btn){color:inherit;text-decoration-thickness:2px;text-underline-offset:.2em}
+html[data-vd-theme="talk"] section a:not(.btn):hover{text-decoration-thickness:3px;text-decoration-color:var(--vd-x1)}
+html[data-vd-theme="talk"] .btn{min-height:54px;padding:10px 24px;border:3px solid var(--vd-i);border-radius:27px;font-size:1.08rem;font-weight:700}
+html[data-vd-theme="talk"] .btn-primary:hover{background:var(--vd-k2);border-color:var(--vd-k2)}
+html[data-vd-theme="talk"] .btn-quiet{background:none;border-color:var(--vd-i);color:var(--vd-i)}
+html[data-vd-theme="talk"] .btn-quiet:hover{background:var(--vd-c);border-color:var(--vd-i);color:var(--vd-i)}
+html[data-vd-theme="talk"] section :focus-visible{outline:4px solid var(--vd-i);outline-offset:3px;border-radius:14px;box-shadow:0 0 0 3px var(--vd-c)}
+html[data-vd-theme="talk"] section .btn:focus-visible{border-radius:27px}
+/* On the lips and inside the mouth, everything that is ink elsewhere is white. */
+html[data-vd-theme="talk"] :is(.gets-foot,.how-foot,#privacy) .btn{background:none;border-color:var(--vd-ki);color:var(--vd-ki)}
+html[data-vd-theme="talk"] :is(.gets-foot,.how-foot,#privacy) .btn-primary,html[data-vd-theme="talk"] :is(.gets-foot,.how-foot,#privacy) .btn:hover{background:var(--vd-ki);border-color:var(--vd-ki);color:var(--vd-i)}
+html[data-vd-theme="talk"] :is(.gets-foot,.how-foot) .btn-primary:hover{background:var(--vd-x2);border-color:var(--vd-x2)}
+html[data-vd-theme="talk"] :is(.gets-foot,.how-foot,#privacy) :focus-visible{outline-color:var(--vd-ki);box-shadow:0 0 0 3px var(--vd-i)}
+
+/* ── The first screen ──────────────────────────────────────────────────── */
+
+html[data-vd-theme="talk"] .hero{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(430px,1fr);grid-template-rows:auto auto auto;align-items:center;gap:0 clamp(24px,3vw,52px);padding:0 max(var(--gut),54px) clamp(38px,4.6vw,70px) var(--gut)}
+html[data-vd-theme="talk"] .hero h1{grid-column:1/-1;justify-self:center;white-space:nowrap;text-align:center;font-size:clamp(54px,min(8.2vw,13.2vh),138px)}
+html[data-vd-theme="talk"] .hero .lede{grid-column:1/-1;max-width:none;margin:clamp(12px,1.25vw,20px) 0 clamp(8px,1.6vh,20px);text-align:center;font-size:clamp(1.06rem,1.5vw,1.3rem);line-height:1.4;text-wrap:balance}
+html[data-vd-theme="talk"] .hero vd-workflow{grid-area:3/2}
+html[data-vd-theme="talk"] .mum{grid-area:3/1;text-align:center}
+/* A tool that grows would carry her down the page with it. */
+html[data-vd-theme="talk"] .hero:has(vd-workflow[in-use]) .mum{align-self:start}
+html[data-vd-theme="talk"] .mum vd-mouth{height:clamp(300px,min(32vw,50vh),500px)}
+html[data-vd-theme="talk"] .mum p{font-size:1.06rem;line-height:1.4}
+html[data-vd-theme="talk"] .mum .mum-who{margin-top:8px;text-wrap:balance}
+/* Her words take the shape of the gap: two floats with a slanted edge, and the talk between. */
+html[data-vd-theme="talk"] .mum .mum-says{position:absolute;inset:0;margin:0;color:var(--vd-ki);font-size:clamp(17px,1.5vw,22px);line-height:1.3;text-wrap:wrap}
+html[data-vd-theme="talk"] .mum-says i{float:left;width:50%;height:100%}
+html[data-vd-theme="talk"] .mum-says i+i{float:right}
+html[data-vd-theme="talk"] .mum-says span{opacity:0}
+html[data-vd-theme="talk"] .mum-says .on{opacity:1}
+html[data-vd-theme="talk"] section .mum-four li{position:absolute;padding-inline:clamp(0px,1.6vw - 6px,12px);display:grid;place-content:center;text-align:center;text-wrap:balance;font-size:clamp(17px,1.6vw,23px);line-height:1.14;font-weight:700;letter-spacing:-.012em;color:var(--vd-i)}
+html[data-vd-theme="talk"] .mum-shut{position:absolute;left:50%;top:92%;transform:translate(-50%,-50%);min-height:50px;padding:9px 26px 8px;border:0;border-radius:25px;background:var(--vd-i);color:var(--vd-ai);font:400 clamp(20px,1.7vw,25px)/1 var(--vd-font-head);white-space:nowrap;cursor:pointer}
+html[data-vd-theme="talk"] .mum-shut:hover{background:var(--vd-k2)}
+html[data-vd-theme="talk"] .mum-shut:active{transform:translate(-50%,-46%)}
+html[data-vd-theme="talk"] section .mum-shut:focus-visible{outline-color:var(--vd-c);box-shadow:none;border-radius:25px}
+
+/* What came back has the whole width, and the lips are its own. */
+html[data-vd-theme="talk"] .hero>*{overflow-anchor:none}
+html[data-vd-theme="talk"] .hero:has(vd-workflow[state="results"]){display:block;padding:clamp(34px,5vw,64px) var(--gut) calc(var(--lip) + 30px)}
+html[data-vd-theme="talk"] .hero:has(vd-workflow[state="results"]) vd-workflow{--lip:clamp(26px,4.4vw,58px)}
+html[data-vd-theme="talk"] .hero:has(vd-workflow[state="results"]) .mum{display:none}
+html[data-vd-theme="talk"] .hero:has(vd-workflow[state="results"]) :is(h1,.lede){position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+
+/* ── The rest of them ──────────────────────────────────────────────────── */
+
+html[data-vd-theme="talk"] .rest{padding-block:var(--air) calc(var(--lip) + var(--air));background:var(--vd-x2);text-align:center}
+html[data-vd-theme="talk"] .rest .lede{max-width:38em;margin:14px auto 0}
+html[data-vd-theme="talk"] .rest ul{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px clamp(14px,2vw,30px);margin-top:clamp(24px,3vw,42px)}
+html[data-vd-theme="talk"] .rest button{display:block;width:100%;padding:0;border:0;border-radius:40px;background:none;cursor:pointer}
+html[data-vd-theme="talk"] .rest button:active{transform:scale(.97)}
+html[data-vd-theme="talk"] .rest vd-mouth{height:clamp(96px,10.5vw,158px)}
+html[data-vd-theme="talk"] .rest h3{margin:12px 0 4px;line-height:1.25}
+html[data-vd-theme="talk"] .rest h3 b{font-weight:inherit}
+html[data-vd-theme="talk"] .rest h3 span{display:block;font-weight:400}
+html[data-vd-theme="talk"] .rest li p{line-height:1.36}
+html[data-vd-theme="talk"] .rest .point{font-weight:700}
+
+/* ── The first mouth ───────────────────────────────────────────────────── */
+
+/* Top lip: the heading, the three topics, and the recording as a gap with three teeth in
+   it, each as wide as the time it took to say. */
+html[data-vd-theme="talk"] .gets{position:relative;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) minmax(0,1.12fr);grid-template-rows:auto auto auto auto 1fr auto;gap:0 9px;padding-inline:max(18px,calc((100% - 1380px)/2));background:var(--vd-k);color:var(--vd-ki)}
+html[data-vd-theme="talk"] :is(.gets,#privacy)::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:var(--lip);background:var(--vd-x1);-webkit-mask:var(--bow);mask:var(--bow)}
+html[data-vd-theme="talk"] .gets::after{content:"";grid-area:1/1/4/-1;margin-inline:calc(50% - 50vw);background:var(--vd-x1)}
+html[data-vd-theme="talk"] .gets>:is(h2,.topics,.gets-wave){grid-column:1/-1;position:relative;z-index:1;justify-self:center;text-align:center}
+html[data-vd-theme="talk"] .gets>h2{grid-row:1}
+html[data-vd-theme="talk"] .topics{grid-row:2;justify-content:center;margin:14px 0 0}
+html[data-vd-theme="talk"] section .topics p{margin-bottom:4px;text-wrap:balance}
+html[data-vd-theme="talk"] .topics span{min-height:48px;padding:9px 20px;border:3px solid var(--vd-ki);border-radius:24px;color:var(--vd-ki);font-weight:700}
+html[data-vd-theme="talk"] .topics label:hover span{background:color-mix(in srgb,var(--vd-x1),var(--vd-i) 30%)}
+html[data-vd-theme="talk"] .topics input:checked+span{background:var(--vd-ki);color:var(--vd-i)}
+html[data-vd-theme="talk"] section .topics :focus-visible+span{outline:4px solid var(--vd-ki);outline-offset:3px}
+html[data-vd-theme="talk"] .gets-wave{grid-row:3;display:block;width:min(680px,100%);margin:22px 0 26px;color:var(--vd-ki)}
+html[data-vd-theme="talk"] .gets-wave svg{height:62px;margin-bottom:7px;border-radius:50%;background:var(--vd-k);--hl:var(--vd-c)}
+/* Top teeth. */
+html[data-vd-theme="talk"] :is(.gets-said,.gets-written,.gets-todo,.gets-drawn){align-self:start;padding:26px 30px 0;background:var(--vd-c);color:var(--vd-i)}
+html[data-vd-theme="talk"] :is(.gets-said,.gets-todo,.gets-drawn){padding-bottom:var(--root);border-radius:0 0 var(--root) var(--root)}
+html[data-vd-theme="talk"] .gets-said{grid-area:4/1/6/2}
+html[data-vd-theme="talk"] .gets-written{grid-area:4/2}
+html[data-vd-theme="talk"] .gets-todo{grid-area:5/2;padding-top:18px}
+html[data-vd-theme="talk"] .gets-drawn{grid-area:4/3/6/4}
+html[data-vd-theme="talk"] .gets h3{margin-bottom:8px;font-size:1.4rem}
+html[data-vd-theme="talk"] .gets section :is(p,li){line-height:1.5}
+html[data-vd-theme="talk"] mark{padding:.06em .16em;border-radius:.3em;background:linear-gradient(var(--vd-x2),var(--vd-x2)) 0 0/var(--hs,100%) 100% no-repeat;color:var(--hi,var(--vd-i));font-weight:600;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+html[data-vd-theme="talk"] :is(.gets-written,.gets-todo) ul{display:grid;gap:10px}
+html[data-vd-theme="talk"] .gets-todo li{position:relative;padding-left:32px;font-weight:600}
+html[data-vd-theme="talk"] .gets-todo li::before{content:"";position:absolute;left:0;top:.16em;width:20px;height:20px;border:3px solid var(--vd-i);border-radius:50%}
+html[data-vd-theme="talk"] .gets-drawn{--ink:var(--vd-i);--on:var(--vd-i);--inv:var(--vd-ki);--bg:var(--vd-c);--chip:var(--vd-c);--hl:var(--vd-x3)}
+html[data-vd-theme="talk"] .gets-drawn .t2{--hl:var(--vd-x2)}
+html[data-vd-theme="talk"] .gets-drawn .t3{--hl:var(--vd-x1);--on:var(--vd-ki)}
+html[data-vd-theme="talk"] .gets-drawn svg{border-radius:8px}
+/* This face is wider than the one the picture was drawn with. */
+html[data-vd-theme="talk"] .gets-drawn text{letter-spacing:-.04em}
+html[data-vd-theme="talk"] .gets-drawn .note{margin-top:8px;font-size:1rem}
+html[data-vd-theme="talk"] .gets-foot{grid-area:6/1/7/-1;padding:34px 0 0;text-align:center}
+html[data-vd-theme="talk"] .gets-foot .btn{margin:18px 0 14px}
+
+/* Three more, standing on the bottom lip. */
+html[data-vd-theme="talk"] #how{padding-block:var(--air) 0;background:var(--vd-k);color:var(--vd-ki);text-align:center}
+html[data-vd-theme="talk"] #how h2{color:inherit;max-width:14em;margin:0 auto clamp(24px,3vw,40px)}
+html[data-vd-theme="talk"] .steps{gap:9px;max-width:1100px;margin-inline:auto!important}
+html[data-vd-theme="talk"] .steps li{align-items:center;padding:clamp(28px,3vw,42px) 26px 30px;border-radius:var(--root) var(--root) 0 0;background:var(--vd-c);color:var(--vd-i)}
+html[data-vd-theme="talk"] .num{font:400 clamp(4rem,6vw,5.6rem)/.95 var(--vd-font-head);color:var(--vd-x1)}
+html[data-vd-theme="talk"] .steps h3{margin:8px 0 4px;font-size:1.4rem;line-height:1.2}
+html[data-vd-theme="talk"] .steps .bit{display:none}
+html[data-vd-theme="talk"] .how-foot{margin-inline:calc(50% - 50vw);padding:28px 24px 0;background:var(--vd-x1);color:var(--vd-ki)}
+html[data-vd-theme="talk"] .how-foot .btns{justify-content:center;margin-top:16px}
+html[data-vd-theme="talk"] :is(#sources,#open){position:relative;padding-top:calc(var(--lip) + var(--air))}
+html[data-vd-theme="talk"] :is(#sources,#open)::before{content:"";position:absolute;inset:-1px 0 auto;height:var(--lip);background:var(--vd-x1);border-radius:0 0 50% 50%/0 0 100% 100%}
+
+/* ── Outside ───────────────────────────────────────────────────────────── */
+
+html[data-vd-theme="talk"] #sources .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:30px clamp(18px,2.4vw,36px);margin:clamp(22px,2.6vw,36px) 0 0}
+html[data-vd-theme="talk"] .card{display:block;padding:0;border:0;border-radius:0;background:none}
+html[data-vd-theme="talk"] .card .fmt{display:block;margin-top:2px;font-family:inherit;font-size:1rem;font-weight:400;color:inherit}
+html[data-vd-theme="talk"] section .card p{margin-top:8px;font-size:1.06rem;line-height:1.45}
+/* The line that covers all the others is as loud as it is true. */
+html[data-vd-theme="talk"] .card:last-child{grid-column:1/-1;display:block;margin-top:8px}
+html[data-vd-theme="talk"] section .card:last-child p{max-width:22em;margin-top:6px;font:400 clamp(27px,3.3vw,48px)/1.06 var(--vd-font-head);letter-spacing:-.01em;text-wrap:balance}
+html[data-vd-theme="talk"] .card .more{display:block;margin-top:12px;font:400 1.1rem/1.45 var(--vd-font);letter-spacing:0}
+html[data-vd-theme="talk"] section>.note{margin-top:16px;font-size:1rem}
+html[data-vd-theme="talk"] #sources .btns{margin-top:22px}
+
+html[data-vd-theme="talk"] #cost{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto 1fr;gap:0 clamp(32px,5vw,84px);align-items:start;padding-block:calc(var(--air) + 10px) calc(var(--lip) + var(--air) + 20px)}
+html[data-vd-theme="talk"] #cost .lede{margin-top:18px}
+html[data-vd-theme="talk"] #cost>.btns{margin-top:22px}
+html[data-vd-theme="talk"] .prices{grid-area:1/2/4/3}
+/* A small mouth with two teeth: 8.7p wide, and then the rest of 24p. */
+html[data-vd-theme="talk"] .most{gap:5px;margin:12px 0 30px;padding:0 9px 11px;border-top:16px solid var(--vd-x1);border-radius:26px 26px 44px 44px;background:var(--vd-k)}
+html[data-vd-theme="talk"] section .most p{padding:16px 14px 24px;border-radius:0 0 34px 34px;background:var(--vd-c);color:var(--vd-i);font-size:1rem;line-height:1.34;text-align:center}
+html[data-vd-theme="talk"] .most b{margin-bottom:3px;font:400 clamp(1.5rem,2vw,1.8rem)/1.05 var(--vd-font-head);letter-spacing:-.01em}
+html[data-vd-theme="talk"] .cost-rows{gap:0;margin-top:8px;border-top:3px solid var(--vd-i)}
+html[data-vd-theme="talk"] .cost-row{padding:11px 0;border-bottom:3px solid var(--vd-i);font-size:1.1rem;line-height:1.35}
+html[data-vd-theme="talk"] section .prices .note{margin-top:14px;font-size:1rem;line-height:1.48}
+
+/* ── The second mouth ──────────────────────────────────────────────────── */
+
+html[data-vd-theme="talk"] #privacy{position:relative;padding-bottom:clamp(44px,5vw,70px);background:var(--vd-k);color:var(--vd-ki);text-align:center}
+html[data-vd-theme="talk"] #privacy h2{margin-inline:calc(50% - 50vw);padding:0 max(24px,calc(50vw - 540px)) clamp(20px,2.6vw,34px);background:var(--vd-x1)}
+html[data-vd-theme="talk"] .route{gap:9px;max-width:1100px;margin:0 auto clamp(26px,3vw,40px)!important}
+html[data-vd-theme="talk"] .route li{padding:28px 24px var(--root);border:0;border-radius:0 0 var(--root) var(--root);background:var(--vd-c);color:var(--vd-i);font-size:1.12rem}
+html[data-vd-theme="talk"] .route li+li::before,html[data-vd-theme="talk"] .route li+li::after{content:none}
+html[data-vd-theme="talk"] .route b{font-size:1.4rem;font-weight:700;letter-spacing:-.01em}
+/* Nobody can say which one it is, so there is a gap. */
+html[data-vd-theme="talk"] .route li:last-child{border:3px dashed var(--vd-ki);border-top:0;background:none;color:var(--vd-ki)}
+html[data-vd-theme="talk"] #privacy>p{max-width:42em;margin-inline:auto}
+html[data-vd-theme="talk"] #privacy>p+p{margin-top:12px}
+html[data-vd-theme="talk"] #privacy .point{font-weight:700}
+html[data-vd-theme="talk"] #privacy .btns{justify-content:center;margin-top:22px}
+
+/* The tongue. What is either side of it is its own shadow, cut off above and below. */
+html[data-vd-theme="talk"] #workbench{width:min(1120px,94%);margin-inline:auto;padding:clamp(78px,10vw,150px) clamp(24px,11vw,170px) clamp(40px,5vw,72px);border-radius:50% 50% 0 0/clamp(130px,24vw,310px) clamp(130px,24vw,310px) 0 0;
+  background:var(--vd-x2);text-align:center;box-shadow:0 0 0 100vmax var(--vd-k);clip-path:inset(-3px -100vmax 0)}
+html[data-vd-theme="talk"] section .ask-q{margin-top:20px;font-size:1.3rem;font-weight:700}
+html[data-vd-theme="talk"] section .ask-a{max-width:30em;margin:12px auto 0;padding:18px 26px 20px;border-radius:30px;background:var(--vd-c);font-size:1.16rem;line-height:1.45}
+html[data-vd-theme="talk"] .ask .note{margin-top:10px;font-size:1rem}
+html[data-vd-theme="talk"] .also{margin-top:26px}
+html[data-vd-theme="talk"] .also .btns{justify-content:center;margin-top:20px}
+
+html[data-vd-theme="talk"] #open{text-align:center;padding-bottom:0}
+html[data-vd-theme="talk"] #open .lede{max-width:none;margin-top:14px}
+html[data-vd-theme="talk"] #open .btns{justify-content:center;margin-top:22px}
+html[data-vd-theme="talk"] .hush{width:min(1040px,86%);height:clamp(96px,17vw,240px);margin:clamp(10px,2vw,30px) auto 0}
+
+@media (min-width:1500px){
+  html[data-vd-theme="talk"] .hero{--gut:max(54px,calc(50vw - 690px));grid-template-columns:minmax(0,1.3fr) minmax(480px,1fr)}
+  html[data-vd-theme="talk"] .hero h1{font-size:clamp(54px,min(8.6vw,14vh),168px)}
+  html[data-vd-theme="talk"] .mum vd-mouth{height:clamp(300px,min(34vw,54vh),620px)}
+  html[data-vd-theme="talk"] .mum .mum-says{font-size:clamp(20px,1.4vw,26px)}
+  html[data-vd-theme="talk"] section .mum-four li{font-size:clamp(22px,1.6vw,29px)}
+}
+
+/* ── Narrower ──────────────────────────────────────────────────────────── */
+
+@media (max-width:1180px){
+  html[data-vd-theme="talk"] #sources .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:1000px){
+  html[data-vd-theme="talk"] .hero{display:block;padding:clamp(6px,1.6vw,16px) var(--gut) clamp(34px,5vw,56px)}
+  html[data-vd-theme="talk"] .hero .lede{margin:clamp(12px,1.6vw,16px) 0 16px}
+  html[data-vd-theme="talk"] .mum{margin-top:30px}
+  html[data-vd-theme="talk"] .mum vd-mouth{height:clamp(330px,54vw,500px)}
+  html[data-vd-theme="talk"] .mum .mum-says{font-size:clamp(17px,2.5vw,22px)}
+  html[data-vd-theme="talk"] section .mum-four li{font-size:clamp(17px,2.4vw,22px)}
+  html[data-vd-theme="talk"] .rest ul{grid-template-columns:repeat(6,minmax(0,1fr))}
+  html[data-vd-theme="talk"] .rest li{grid-column:span 2}
+  html[data-vd-theme="talk"] .rest li:nth-child(4){grid-column:2/span 2}
+  html[data-vd-theme="talk"] .rest vd-mouth{height:clamp(96px,17vw,170px)}
+  html[data-vd-theme="talk"] .gets{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr auto auto}
+  html[data-vd-theme="talk"] .gets-drawn{grid-area:6/1/7/-1;justify-self:center;width:min(560px,100%);margin-top:9px;border-radius:var(--root)}
+  html[data-vd-theme="talk"] .gets-foot{grid-row:7}
+  html[data-vd-theme="talk"] #cost{grid-template-columns:minmax(0,1fr)}
+  html[data-vd-theme="talk"] .prices{grid-area:auto;margin-top:34px}
+}
+@media (min-width:621px) and (max-width:1000px){html[data-vd-theme="talk"] .hero vd-workflow{padding-right:22px}}
+@media (max-width:760px){
+  html[data-vd-theme="talk"] .gets{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding-inline:10px}
+  html[data-vd-theme="talk"] :is(.gets-said,.gets-written,.gets-todo,.gets-drawn,.gets-foot){grid-area:auto}
+  html[data-vd-theme="talk"] :is(.gets-said,.gets-written,.gets-todo,.gets-drawn){padding-inline:20px}
+  html[data-vd-theme="talk"] :is(.gets-written,.gets-drawn){margin-top:9px}
+  html[data-vd-theme="talk"] .gets-drawn{width:100%;border-radius:22px 22px var(--root) var(--root)}
+  html[data-vd-theme="talk"] .gets-written{border-radius:22px 22px 0 0}
+  html[data-vd-theme="talk"] .steps{gap:9px}
+  html[data-vd-theme="talk"] .steps li{padding-block:22px 24px;border-radius:var(--root) var(--root) 22px 22px}
+  html[data-vd-theme="talk"] .steps li:last-child{border-radius:var(--root) var(--root) 0 0}
+  html[data-vd-theme="talk"] .route li{padding-block:20px 34px}
+  html[data-vd-theme="talk"] .route li+li{border-radius:22px 22px var(--root) var(--root)}
+  html[data-vd-theme="talk"] .route li:last-child{border-top:3px dashed var(--vd-ki)}
+}
+@media (max-width:620px){
+  html[data-vd-theme="talk"] .hero{padding:8px 12px 34px}
+  html[data-vd-theme="talk"] .hero h1{font-size:clamp(44px,13.6vw,84px);line-height:.96}
+  html[data-vd-theme="talk"] .hero h1 span{display:block}
+  html[data-vd-theme="talk"] .hero .lede{margin:8px 8px 14px;font-size:1.06rem}
+  html[data-vd-theme="talk"] .mum{margin-top:26px}
+  html[data-vd-theme="talk"] .mum vd-mouth{height:clamp(340px,108vw,520px)}
+  html[data-vd-theme="talk"] .mum .mum-says{font-size:17px;line-height:1.28}
+  html[data-vd-theme="talk"] section .mum-four li{font-size:17px}
+  html[data-vd-theme="talk"] .rest ul{grid-template-columns:1fr 1fr;gap:30px 14px}
+  html[data-vd-theme="talk"] .rest :is(li,li:nth-child(4)){grid-column:auto}
+  html[data-vd-theme="talk"] .rest li:last-child{grid-column:1/-1}
+  html[data-vd-theme="talk"] .rest li:last-child button{width:50%;margin-inline:auto}
+  html[data-vd-theme="talk"] .rest li:last-child p{max-width:20em;margin-inline:auto}
+  html[data-vd-theme="talk"] .rest vd-mouth{height:27vw}
+  html[data-vd-theme="talk"] .topics span{padding-inline:clamp(5px,2vw,8px);border-width:2px;font-size:clamp(.88rem,4vw,.96rem)}
+  html[data-vd-theme="talk"] .gets-wave{padding-inline:12px}
+  html[data-vd-theme="talk"] #sources .grid{grid-template-columns:minmax(0,1fr);gap:22px}
+  html[data-vd-theme="talk"] .card:not(:last-child){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 12px}
+  html[data-vd-theme="talk"] .card p{grid-column:1/-1}
+  html[data-vd-theme="talk"] section .card p{margin-top:5px}
+  html[data-vd-theme="talk"] section .most p{padding:13px 12px 20px;border-radius:0 0 24px 24px}
+  html[data-vd-theme="talk"] .most p+p{border-radius:16px 16px 26px 26px}
+  html[data-vd-theme="talk"] #workbench{width:100%;padding-inline:26px}
+  html[data-vd-theme="talk"] .hush{width:92%}
+}

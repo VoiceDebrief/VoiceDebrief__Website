@@ -632,6 +632,8 @@ const BOIL_CSS = `
      name      the class on the panel
      css       added to the sheet
      order     the parts of the body, in the order they stand
+     parts     more of them, by name, as HTML. They are drawn once and then left
+               alone, for something that moves; `drawn` tells them what to do
      upright   true when the tabs are a column
      empty, ready, running, results    what that state shows, as HTML
      tab       one tab's inside
@@ -1174,6 +1176,7 @@ ${this._stepRecordHtml()}`
         <div data-r="drawing"></div><slot name="infographic"></slot></div>
     </div>`,
                 after: '<div part="after" data-r="after"></div>',
+                ...own?.parts,
             }
             sr.innerHTML = `<style>${CSS}${TRIAL_CSS}${boil ? BOIL_CSS : ''}${own ? own.css : ''}</style>
 <div class="panel trial${boil ? ' boil' : ''}${own ? ' ' + own.name : ''}" part="panel">

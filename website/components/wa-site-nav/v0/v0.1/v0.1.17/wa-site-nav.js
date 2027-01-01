@@ -810,6 +810,7 @@ WaSiteNav.prototype._wireScheme = function (root) {
         if (menu.hidden) return
         for (const f of faces) if (f) document.fonts?.load(`1em ${f}`).catch(() => {})
         for (const sheet of document.querySelectorAll('link[data-design][disabled]')) fetch(sheet.href).catch(() => {})
+        window.dispatchEvent(new CustomEvent('vd:designs-open'))       // the tool has looks of its own to fetch
     })
     for (const b of wrap.querySelectorAll('[data-scheme]')) {
         b.addEventListener('click', () => {
