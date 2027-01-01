@@ -288,12 +288,20 @@ journey(TRIAL, 'on a phone, the first line of a result is there to be read', asy
 
 /* The same for a first run, with the key typed. The button that saves a key is most of a
    phone's window below the top of the tool, and what comes next starts with its first
-   line all the same. Except for somebody who has gone on to read the page meanwhile. */
+   line all the same. Except for somebody who has gone on to read the page meanwhile. And
+   when the key is asked for, it is its field that has to be there, and the button under
+   it. The machine keeps that button on its front, below all of the paper. */
 journey(TRIAL, 'on a phone, every step of a first run starts with its first line', async (p, ok) => {
     const { run, saveKey } = named(p), top = (what) => p.locator(what).evaluate(e => Math.round(e.getBoundingClientRect().top))
     const seen = async (what) => { const y = await top(W); ok(what, y >= -1 && y < 300, `the tool starts at ${y}px`) }
-    await p.setViewportSize({ width: 390, height: 664 })         // what the browser's own bars leave of it
-    await load(p); await button(p, run).click(); await until(p, 'key')
+    // A small one, one held sideways, and what the browser's own bars leave of a common one.
+    for (const [width, height] of [[320, 568], [740, 360], [390, 664]]) {
+        await p.setViewportSize({ width, height }); await p.evaluate(() => scrollTo(0, 0))
+        await p.locator(W).evaluate(e => e.reset()); await load(p); await button(p, run).click(); await until(p, 'key')
+        const [[from, to], [, end]] = await Promise.all([keyField(p), button(p, saveKey)].map(el => el.evaluate(e => { const r = e.getBoundingClientRect(); return [r.top, r.bottom].map(Math.round) })))
+        ok(`the key is typed and saved in the window at ${width}×${height}`, from >= 0 && to <= height && (end <= height || p.design === 'machine'),
+            `the field is at ${from} to ${to}px, the button ends at ${end}px`)
+    }
     await keyField(p).fill(KEY); await button(p, saveKey).click()
     await until(p, 'running'); await seen('what it is doing')
     await until(p, 'results'); await seen('what came back')

@@ -757,16 +757,20 @@ class VdWorkflow extends HTMLElement {
     /* What a step puts in the tool is read from its first line, and somebody can be
        further down than that. On a phone the button that saves a key is most of a window
        below the top. And a design with a look of its own can give a result the headline's
-       room: then the tool moves up under them. Not for the key, whose field is where the
-       reader is taken, and not for somebody who has gone on to read the rest of the page:
-       see below. */
+       room: then the tool moves up under them. When the key is asked for, they are taken
+       to its field, and the button under it comes along as far as the first line leaves
+       room. Not for somebody who has gone on to read the rest of the page: see below. */
     _inView(change) {
         const was = this._trial && this.getBoundingClientRect()
         change()
         if (!was || was.bottom <= 0 || was.top >= innerHeight) return
-        const { top } = this.getBoundingClientRect()
-        const reading = !['empty', 'key'].includes(this._state) && was.bottom > innerHeight / 3
-        if (top < 0 && (reading || top < was.top)) scrollBy({ top: top - Math.max(0, was.top), behavior: 'instant' })
+        const { top } = this.getBoundingClientRect(), by = (px) => scrollBy({ top: px, behavior: 'instant' })
+        if (this._state === 'key') {
+            const below = this.shadowRoot.querySelector('[data-el=save]').getBoundingClientRect().bottom + 12 - innerHeight
+            return below > 0 && top > 0 && by(Math.min(below, top))
+        }
+        const reading = this._state !== 'empty' && was.bottom > innerHeight / 3
+        if (top < 0 && (reading || top < was.top)) by(top - Math.max(0, was.top))
     }
 
     /* While their recording is being worked on, somebody can read the rest of the page, and

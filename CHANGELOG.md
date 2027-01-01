@@ -47,10 +47,11 @@ live site.
   of the tool that belong to one of the three are fetched when it is picked.
 - When a debrief could not be written, the page said to run it again and had no button
   to do it with. Now it has one, in the four earlier trial designs as well.
-- On a phone, whatever comes after typing a key started above the top of the window. Now
-  each step starts with its first line. And somebody who reads the rest of the page while
-  their recording is worked on keeps their place in it, in Safari too, where it used to
-  move. Both are for all seven on trial.
+- When a key is asked for on a phone, "Save key and run" is now in the window with the
+  field, not below its edge. What comes after it used to start above the top of the
+  window, and now starts with its first line. And somebody who reads the rest of the page
+  while their recording is worked on keeps their place in it, in Safari too, where it
+  used to move. All of this is for the seven on trial.
 - The checks know all eight, and the contrast check now reads the colour a drawing has
   under words that lie on it. Each design has promises of its own to keep: a bar is as
   long as it says, a mouth is shut with a button, and no button that isn't red sends
