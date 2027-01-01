@@ -108,8 +108,8 @@ const lengthOf = (f) => new Promise((done) => {
     const audio = new Audio(), address = URL.createObjectURL(f)
     const over = (seconds) => { clearTimeout(late); URL.revokeObjectURL(address); done(isFinite(seconds) ? seconds : 0) }
     const late = setTimeout(over, 8000, 0)
-    audio.preload = 'metadata'
-    audio.onloadedmetadata = () => over(audio.duration)
+    audio.preload = 'auto'                         // asked for the particulars alone, Safari's engine says 0
+    audio.onloadedmetadata = audio.ondurationchange = () => { if (audio.duration > 0) over(audio.duration) }
     audio.onerror = () => over(0)
     audio.src = address
 })

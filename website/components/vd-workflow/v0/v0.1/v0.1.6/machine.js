@@ -72,7 +72,7 @@ const CSS = `
 .machine::before{content:"";grid-area:9/1/10/-1;z-index:-1;margin-inline:calc(50% - 50vw);border-top:var(--ledge) solid color-mix(in srgb,var(--vd-desk) 66%,var(--vd-k2));background:var(--vd-k2)}
 .machine .face{grid-row:7}
 .machine .keys{grid-row:8}
-.machine :is(.also,.honesty){grid-row:9;margin:0;padding:calc(var(--ledge) + 14px) 0 26px;border:0;background:none;color:var(--vd-ki);font-size:1rem;line-height:1.42;text-align:left}
+.machine :is(.also,.honesty){grid-row:9;margin:0;padding:calc(var(--ledge) + 14px) 0 26px;border:0;background:var(--vd-k2) content-box;color:var(--vd-ki);font-size:1rem;line-height:1.42;text-align:left}
 .machine .also{grid-column:1;padding-left:var(--edge,38px);padding-right:38px}
 .machine .also b{display:block;margin-bottom:4px;font-size:1.25rem;line-height:1.22;font-weight:800;letter-spacing:-.015em;text-wrap:balance}
 .machine .honesty{grid-column:2;padding-right:60px}
@@ -175,7 +175,7 @@ const CSS = `
 .machine:has(>.caveat) .bay vd-tape{width:calc((var(--tall) - 12px)*300/190)}
 .machine:has(>.caveat) .led{height:var(--tall);grid-column:auto;min-width:180px;font-size:1rem}
 .machine:has(>.caveat) .led vd-digits{height:44px}
-.machine:has(>.caveat) .also{grid-area:1/3;padding:0;color:var(--vd-i)}
+.machine:has(>.caveat) .also{grid-area:1/3;padding:0;background:none;color:var(--vd-i)}
 .machine:has(>.caveat) .also b{display:inline;margin:0;font-size:1rem;letter-spacing:0}
 .machine:has(>.caveat) .keys{grid-area:2/1/3/-1;margin:12px -24px 0}
 .machine:has(>.caveat) .keys .btn{font-size:1.02rem}
