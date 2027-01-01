@@ -2,6 +2,57 @@
   "note": "Written by scripts/record_baseline_changes.py on each qa push whose screenshots moved. A change is a record, not a failure \u2014 the review question is whether the movement matches the work the commit set out to do.",
   "entries": [
     {
+      "date": "2027-01-01 23:01 UTC",
+      "commit": "1cbf41634f9df6a6714d5628b0043b5551925e65",
+      "commit_url": "https://github.com/VoiceDebrief/VoiceDebrief__Website/commit/1cbf41634f9df6a6714d5628b0043b5551925e65",
+      "run": "105",
+      "run_url": "https://github.com/VoiceDebrief/VoiceDebrief__Website/actions/runs/53212747555",
+      "base_version": "v0.1.36",
+      "armed": [],
+      "changes": [
+        {
+          "id": "m3-key--copies",
+          "kind": "changed",
+          "pixels": 1815,
+          "area": 1842832,
+          "percent": 0.098,
+          "threshold": 0.002,
+          "caption": "The first run asks for your OpenRouter key. The key is kept in this browser, so you only give it once.",
+          "slot": "main-page/main-key"
+        },
+        {
+          "id": "m2-price--scale",
+          "kind": "changed",
+          "pixels": 1176,
+          "area": 1335040,
+          "percent": 0.088,
+          "threshold": 0.002,
+          "caption": "Say whether you want a translation or an infographic. The most this run can cost is written above the button, and nothing has been sent yet.",
+          "slot": "main-page/main-price"
+        },
+        {
+          "id": "m2-price--machine",
+          "kind": "changed",
+          "pixels": 284,
+          "area": 1929624,
+          "percent": 0.015,
+          "threshold": 0.002,
+          "caption": "Say whether you want a translation or an infographic. The most this run can cost is written above the button, and nothing has been sent yet.",
+          "slot": "main-page/main-price"
+        },
+        {
+          "id": "m4-result--machine",
+          "kind": "changed",
+          "pixels": 347,
+          "area": 3658272,
+          "percent": 0.009,
+          "threshold": 0.002,
+          "caption": "The short version comes first, and every word is one click away. Copy it, save the files, or open everything in the workbench.",
+          "slot": "main-page/main-result"
+        }
+      ]
+    },
+    {
       "date": "2027-01-01 22:54 UTC",
       "commit": "ab035ae9f2f31da05aeab7e0a8d19f045d6d8845",
       "commit_url": "https://github.com/VoiceDebrief/VoiceDebrief__Website/commit/ab035ae9f2f31da05aeab7e0a8d19f045d6d8845",
