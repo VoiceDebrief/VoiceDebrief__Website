@@ -464,3 +464,249 @@
 
 /* The page that was not found: three ways on, and they are the point of it. */
 [data-vd-theme="boil"] .ways a{color:var(--vd-i);font-size:clamp(1.7rem,2.75vw,2.45rem);line-height:1.02;letter-spacing:-.026em}
+
+
+/* ── To scale ────────────────────────────────────────────────────────────────
+   The tape runs down the edge of every page. A page to look things up in has no
+   length in seconds, so there are no times on it: a long mark is where a section
+   starts, and what stands large under it is its name, or the date or the number of
+   the entry. */
+
+[data-vd-theme="scale"]{--rule:var(--vd-i);--mark:.28;--curl:color-mix(in srgb,var(--vd-i) 13%,transparent);
+  --marks:repeating-linear-gradient(var(--vd-i) 0 3px,transparent 3px 120px) 0 0/76% 100% no-repeat,repeating-linear-gradient(var(--vd-i) 0 2px,transparent 2px 24px) 0 0/42% 100% no-repeat,linear-gradient(90deg,var(--curl),transparent)}
+[data-vd-theme="scale"] :is(.page-head,div.hero,body>section,main){position:relative}
+[data-vd-theme="scale"] :is(.page-head,div.hero,body>section,main)::before{content:"";position:absolute;inset:0 auto 0 0;width:min(calc(var(--gut) - 10px),84px);pointer-events:none;background:var(--marks)}
+[data-vd-theme="scale"] :is(body>section,main){background:linear-gradient(var(--vd-i),var(--vd-i)) 0 0/calc(var(--gut) + (100% - 2*var(--gut))*var(--mark)) 3px no-repeat}
+
+[data-vd-theme="scale"] :is(.page-head,div.hero)>.wrap{padding-block:clamp(18px,2.4vw,34px) clamp(40px,5vw,72px)}
+[data-vd-theme="scale"] :is(.page-head,div.hero) h1{max-width:none;font:900 clamp(3.1rem,9.4vw,8.6rem)/.84 var(--vd-font-head);letter-spacing:-.02em}
+[data-vd-theme="scale"] [data-group="built"]:has(.crumb) h1{max-width:17em;font-size:clamp(2.6rem,6.2vw,5.5rem);line-height:.88}
+[data-vd-theme="scale"] :is(.stat .v,.live-chip span){font:900 2rem/.95 var(--vd-font-head)}
+[data-vd-theme="scale"] .stat .k{font-weight:600}
+
+[data-vd-theme="scale"] :is(main,section) h2,[data-vd-theme="scale"] main :is(.wrap>.kicker,.month>summary){font-family:var(--vd-font-head);font-weight:900;letter-spacing:-.012em;line-height:.93}
+[data-vd-theme="scale"] :is(main,section) h3{font-size:1.24rem;font-weight:800;letter-spacing:-.01em}
+[data-vd-theme="scale"] :is(body>section>.wrap>h2,main>.wrap>.kicker,.rules h2,.month>summary){font-size:clamp(2.1rem,3.4vw,3.1rem)}
+[data-vd-theme="scale"] body>section>.wrap{padding-block:16px clamp(56px,7vw,100px)}
+[data-vd-theme="scale"] main>.wrap{padding-top:16px}
+[data-vd-theme="scale"] main>.wrap>.kicker+.grid{margin-bottom:84px}
+[data-vd-theme="scale"] main>.wrap>.kicker~.kicker{padding-top:13px;border-top:3px solid var(--vd-i)}
+[data-vd-theme="scale"] .btn{border-width:3px}
+[data-vd-theme="scale"] .btn-quiet{background:var(--vd-c)}
+[data-vd-theme="scale"] code{background:color-mix(in srgb,var(--vd-c) 62%,transparent);border-radius:0}
+[data-vd-theme="scale"] main :is(.card,.drop) :not(pre)>code{background:var(--vd-tn)}
+[data-vd-theme="scale"] pre code{background:none}
+[data-vd-theme="scale"] :is(th,td){border-bottom-width:1px}
+[data-vd-theme="scale"] th{border-bottom-width:3px}
+[data-vd-theme="scale"] .tag{padding:2px 7px 1px;background:none;color:var(--vd-i);border:2px solid var(--vd-i);border-radius:0;font-weight:700}
+[data-vd-theme="scale"] .tag:is(.warn,.soon){background:var(--vd-i);color:var(--vd-x1)}
+[data-vd-theme="scale"] .tag.bad{background:var(--vd-x2);color:var(--vd-ki)}
+[data-vd-theme="scale"] main article:not(.vid) .meta .tag{padding:1px 7px 0;border:2px solid var(--vd-i);font-weight:600}
+[data-vd-theme="scale"] body>section .card{padding-top:12px;border-top:3px solid var(--vd-i)}
+[data-vd-theme="scale"] main .grid>.card+.card{border-top:3px solid var(--vd-i)}
+[data-vd-theme="scale"] main .grid>.card:first-child{padding-top:0}
+[data-vd-theme="scale"] main .grid>.card>h3{font-size:1.4rem}
+
+[data-vd-theme="scale"] ol.steps>li{padding:11px 0 26px 78px;border-top:3px solid var(--vd-i)}
+[data-vd-theme="scale"] ol.steps>li::before{top:14px;font:900 4.1rem/.72 var(--vd-font-head)}
+
+/* A date or a version is the figure on the tape. */
+[data-vd-theme="scale"] main article:not(.vid){margin-bottom:64px}
+[data-vd-theme="scale"] main article:not(.vid)+article{padding-top:13px;background:linear-gradient(var(--vd-i),var(--vd-i)) 0 0/var(--side) 3px no-repeat}
+[data-vd-theme="scale"] main article:not(.vid) .meta>:first-child{margin-bottom:10px;font:900 2.1rem/.9 var(--vd-font-head);letter-spacing:-.01em;color:var(--vd-i)}
+[data-vd-theme="scale"] main article:not(.vid) h2{font-size:clamp(1.95rem,2.9vw,2.6rem)}
+[data-vd-theme="scale"] .version{margin-bottom:52px;padding-top:13px;background:linear-gradient(var(--vd-i),var(--vd-i)) 0 0/var(--side) 3px no-repeat}
+[data-vd-theme="scale"] .v-tag{font:900 2.7rem/.88 var(--vd-font-head);letter-spacing:-.01em}
+[data-vd-theme="scale"] .v-card h2{font-size:1.75rem}
+[data-vd-theme="scale"] .month{border-width:3px}
+[data-vd-theme="scale"] .rules{padding:22px 26px 24px;background:var(--vd-c);border:3px solid var(--vd-i)}
+:is([data-vd-theme="scale"],[data-vd-theme="talk"],[data-vd-theme="machine"]) main .month>summary span{font-family:var(--vd-font);letter-spacing:0;white-space:nowrap}
+
+[data-vd-theme="scale"] :is(.guide-group,.vid-group) h2{font-size:clamp(2.4rem,4.8vw,4rem)}
+[data-vd-theme="scale"] .shot :is(img,.shot__pending){border:3px solid var(--vd-i)}
+[data-vd-theme="scale"] .vid__body h2{font-size:1.9rem}
+[data-vd-theme="scale"] .vid__play{border:3px solid var(--vd-i)}
+[data-vd-theme="scale"] .vid__tri{border-radius:0;background:var(--vd-x2);color:var(--vd-ki)}
+
+[data-vd-theme="scale"] main>.wrap>.card{padding:22px 26px 28px;border:3px solid var(--vd-i)}
+[data-vd-theme="scale"] main>.wrap>.card.alt{background:none}
+[data-vd-theme="scale"] main>.wrap>.card:is(.alt,.api-docs) :not(pre)>code{background:color-mix(in srgb,var(--vd-c) 62%,transparent)}
+[data-vd-theme="scale"] main>.wrap>.card.api-docs{margin-top:52px;padding:16px 0 0;border-width:3px 0 0}
+[data-vd-theme="scale"] main>.wrap>.card h2{font-size:1.95rem}
+[data-vd-theme="scale"] main :is(textarea,input:not([type=file],[type=checkbox],[type=radio]),select){border:2px solid var(--vd-i)}
+[data-vd-theme="scale"] main .drop{border:3px dashed var(--vd-i)}
+[data-vd-theme="scale"] main .tab{border:2px solid var(--vd-i);background:var(--vd-c);color:var(--vd-i);box-shadow:none}
+[data-vd-theme="scale"] main .tab:hover:not(.tab-active){background:var(--vd-b)}
+[data-vd-theme="scale"] main .tab.tab-active{background:var(--vd-i);color:var(--vd-x1)}
+[data-vd-theme="scale"] main .api-state{border:0;border-radius:0;background:color-mix(in srgb,var(--vd-c) 62%,transparent)}
+[data-vd-theme="scale"] main:has(>.wrap>.card){background:none}
+[data-vd-theme="scale"] main:has(>.wrap>.card)>.wrap{padding-top:0}
+
+/* The table of concepts and its three views. */
+[data-vd-theme="scale"] :is(.viewpick,.filters) button{border:2px solid var(--vd-i);border-radius:0;background:var(--vd-c);color:var(--vd-i);font-weight:600}
+[data-vd-theme="scale"] :is(.viewpick,.filters) button:hover{background:var(--vd-b);border-color:var(--vd-i);color:var(--vd-i)}
+[data-vd-theme="scale"] :is(.viewpick,.filters) button.on{background:var(--vd-i);color:var(--vd-x1)}
+[data-vd-theme="scale"] .concept{border:3px solid var(--vd-i)}
+[data-vd-theme="scale"] .concept .verdict{border-radius:0}
+
+[data-vd-theme="scale"] .ways a{font:900 clamp(2.1rem,3.4vw,3.1rem)/.93 var(--vd-font-head);letter-spacing:-.012em}
+@media (max-width:900px){
+  [data-vd-theme="scale"]{--mark:.62}
+  [data-vd-theme="scale"] main>.wrap>.kicker{width:fit-content;min-width:62%;margin-bottom:14px}
+  [data-vd-theme="scale"] main article:not(.vid) .meta>:first-child{display:block;margin-bottom:6px}
+}
+@media (max-width:620px){[data-vd-theme="scale"] ol.steps>li{padding-left:58px}}
+
+
+/* ── All talk ────────────────────────────────────────────────────────────────
+   A page is an open mouth. Its heading is on the top lip, what there is to read is
+   on the teeth, one to a section, and a bottom lip closes it above the footer. The
+   lips are drawn with a mask and a colour from the sheet, as on the main page. */
+
+[data-vd-theme="talk"]{--read:33em;--lip:clamp(30px,5.6vw,88px);--root:clamp(28px,3.8vw,56px);--side-gum:max(10px,calc(var(--gut) - 46px));
+  --bow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10C12 4 24 0 36 0C43 0 45.500 3 50 3C54.500 3 57 0 64 0C76 0 88 4 100 10Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+[data-vd-theme="talk"] :is(.page-head,div.hero){--vd-i:var(--vd-ki);--vd-t:var(--vd-ki);--vd-at:var(--vd-ki);--vd-tn:var(--vd-kl);position:relative;margin-top:calc(var(--lip) + 8px);background:var(--vd-x1);text-align:center}
+[data-vd-theme="talk"] :is(.page-head,div.hero)::before{content:"";position:absolute;inset:auto 0 calc(100% - 1px);height:var(--lip);background:var(--vd-x1);-webkit-mask:var(--bow);mask:var(--bow)}
+[data-vd-theme="talk"] :is(.page-head,div.hero)>.wrap{padding-block:clamp(10px,1.4vw,20px) clamp(34px,4vw,56px)}
+[data-vd-theme="talk"] :is(.page-head,div.hero) h1{max-width:15em;margin-inline:auto;font:400 clamp(2.5rem,6.9vw,6.4rem)/1 var(--vd-font-head);letter-spacing:-.01em}
+[data-vd-theme="talk"] [data-group="built"]:has(.crumb) h1{max-width:20em;font-size:clamp(1.9rem,4vw,3.5rem);line-height:1.06}
+[data-vd-theme="talk"] :is(.page-head,div.hero) :is(p,.live-chip){margin-inline:auto;text-wrap:balance}
+[data-vd-theme="talk"] .status-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 30px;margin-inline:auto}
+[data-vd-theme="talk"] .stat{width:150px}
+
+[data-vd-theme="talk"] :is(body>section,main){background:var(--vd-k)}
+[data-vd-theme="talk"] :is(body>section,main)>.wrap{margin:0 var(--side-gum);padding:clamp(34px,4.2vw,58px) 46px clamp(40px,4.6vw,66px);background:var(--vd-c);border-radius:var(--root)}
+[data-vd-theme="talk"] body>section~section{padding-top:clamp(7px,.8vw,12px)}
+/* The first hangs from the top lip, the last one stands on the other. */
+[data-vd-theme="talk"] :is(body>section:first-of-type,main)>.wrap{border-top-left-radius:0;border-top-right-radius:0}
+[data-vd-theme="talk"] body>section:has(+vd-footer)>.wrap{border-bottom-left-radius:0;border-bottom-right-radius:0}
+[data-vd-theme="talk"] main>.wrap{margin-bottom:0;border-bottom:0}
+[data-vd-theme="talk"] main{padding-bottom:clamp(20px,2.6vw,38px)}
+[data-vd-theme="talk"] vd-footer{padding-top:var(--lip);background:radial-gradient(50% 100% at 50% 0,var(--vd-x1) calc(100% - 1px),transparent) 0 -1px/100% var(--lip) no-repeat}
+
+[data-vd-theme="talk"] :is(main,section) h2,[data-vd-theme="talk"] main :is(.wrap>.kicker,.month>summary){font-family:var(--vd-font-head);font-weight:400;letter-spacing:-.006em;line-height:1.08}
+[data-vd-theme="talk"] :is(body>section>.wrap>h2,main>.wrap>.kicker,.rules h2,.month>summary){font-size:clamp(1.55rem,2.2vw,1.95rem)}
+[data-vd-theme="talk"] .btn{min-height:52px;padding-inline:24px;border-width:3px}
+[data-vd-theme="talk"] .tag{padding-inline:11px;background:var(--vd-x2);color:var(--vd-i);border-radius:999px}
+[data-vd-theme="talk"] .tag.bad{background:var(--vd-x1);color:var(--vd-ki)}
+[data-vd-theme="talk"] main article:not(.vid) .meta .tag{padding-inline:11px;background:var(--vd-x2);border-color:transparent}
+[data-vd-theme="talk"] ol.steps>li::before{top:-4px;font:400 2.9rem/1 var(--vd-font-head);color:var(--vd-x1)}
+[data-vd-theme="talk"] ol.steps>li{padding-left:72px}
+[data-vd-theme="talk"] main .grid>.card+.card{border-top:2px solid var(--vd-tn)}
+[data-vd-theme="talk"] main .grid>.card:first-child{padding-top:0}
+[data-vd-theme="talk"] main article:not(.vid) h2{font-size:clamp(1.55rem,2.5vw,2.2rem);line-height:1.1}
+[data-vd-theme="talk"] .v-tag{font-family:var(--vd-font-head);font-weight:400}
+[data-vd-theme="talk"] :is(.v-card,.vid__body) h2{font-size:1.4rem;line-height:1.14}
+[data-vd-theme="talk"] :is(.guide-group,.vid-group) h2{font-size:clamp(1.9rem,3.7vw,3.2rem)}
+[data-vd-theme="talk"] .vid__tri{background:var(--vd-x1);color:var(--vd-ki)}
+[data-vd-theme="talk"] pre{border-radius:20px}
+
+/* A form hangs from the lip by itself, and so does what it says about where things go. */
+[data-vd-theme="talk"] main>.wrap:has(>.card){padding:0;background:none;gap:clamp(7px,.8vw,12px);border-radius:0}
+[data-vd-theme="talk"] main>.wrap>.card{padding:clamp(24px,2.6vw,36px) clamp(20px,3vw,42px) clamp(38px,4vw,58px);border-radius:0 0 var(--root) var(--root)}
+[data-vd-theme="talk"] main>.wrap>.card~.card:not(.alt){border-radius:var(--root)}
+[data-vd-theme="talk"] main>.wrap>.card.api-docs{margin-top:0;padding:clamp(34px,4vw,54px) clamp(20px,3vw,42px) clamp(38px,4vw,58px);border:0;background:var(--vd-c)}
+[data-vd-theme="talk"] main>.wrap>.card h2{font-size:1.5rem;line-height:1.1}
+[data-vd-theme="talk"] main :is(textarea,input:not([type=file],[type=checkbox],[type=radio]),select){border:2px solid var(--vd-i);border-radius:18px}
+[data-vd-theme="talk"] main .drop{border:3px dashed var(--vd-i)}
+[data-vd-theme="talk"] main .tab{border:3px solid var(--vd-i);background:none;color:var(--vd-i);box-shadow:none}
+[data-vd-theme="talk"] main .tab:hover:not(.tab-active){background:var(--vd-tn)}
+[data-vd-theme="talk"] main .tab.tab-active{background:var(--vd-i);color:var(--vd-c)}
+[data-vd-theme="talk"] main .api-state{border:0;border-radius:16px}
+
+[data-vd-theme="talk"] :is(.viewpick,.filters) button{border:2px solid var(--vd-i);color:var(--vd-i)}
+[data-vd-theme="talk"] :is(.viewpick,.filters) button:hover{background:var(--vd-tn);border-color:var(--vd-i);color:var(--vd-i)}
+[data-vd-theme="talk"] :is(.viewpick,.filters) button.on{background:var(--vd-i);color:var(--vd-c)}
+[data-vd-theme="talk"] .concept{border:0;background:var(--vd-b)}
+[data-vd-theme="talk"] .concept .labels:not(.proposed){background:var(--vd-c)}
+
+[data-vd-theme="talk"] .ways a{font:400 clamp(1.55rem,2.4vw,2.1rem)/1.1 var(--vd-font-head)}
+@media (max-width:1000px){[data-vd-theme="talk"] main>.wrap>.card~.card.alt{margin:0 0 clamp(7px,.8vw,12px);border-radius:var(--root)}[data-vd-theme="talk"] main>.wrap>.card{margin-bottom:clamp(7px,.8vw,12px)}}
+@media (max-width:900px){
+  [data-vd-theme="talk"] main>.wrap>.kicker{margin-bottom:20px}
+  [data-vd-theme="talk"] body>section>.wrap>h2{margin-bottom:22px}
+}
+@media (max-width:620px){
+  [data-vd-theme="talk"] :is(body>section,main)>.wrap:not(:has(>.card)){padding-inline:22px}
+}
+
+
+/* ── The machine ─────────────────────────────────────────────────────────────
+   What there is to read is printed: one roll of paper that comes out of a slot under
+   the page's name, is perforated where a section ends, and is torn off at the last.
+   What there is to fill in and to press is on the front of the machine instead. */
+
+[data-vd-theme="machine"]{--plastic:color-mix(in srgb,var(--vd-i) 91%,var(--vd-c));--roll:max(12px,calc(var(--gut) - 44px));
+  --torn:conic-gradient(from -45deg at 50% 100%,transparent,var(--vd-c) 1deg 89deg,transparent 90deg) 0 0/14px 7px repeat-x}
+[data-vd-theme="machine"] :is(.page-head,div.hero)>.wrap{padding-block:clamp(22px,3vw,44px) clamp(34px,4vw,54px)}
+[data-vd-theme="machine"] :is(.page-head,div.hero) h1{max-width:none;font-size:clamp(2.5rem,6.6vw,6rem);line-height:.92;font-weight:900;letter-spacing:-.045em}
+[data-vd-theme="machine"] [data-group="built"]:has(.crumb) h1{max-width:19em;font-size:clamp(1.9rem,4.2vw,3.7rem);line-height:.98;letter-spacing:-.04em}
+[data-vd-theme="machine"] body:not(:has(main>.wrap>.card,.bench)) :is(.page-head,div.hero)::after{content:"";display:block;position:relative;z-index:1;height:18px;margin:0 max(4px,calc(var(--roll) - 22px)) -9px;background:var(--plastic);border-radius:9px;box-shadow:0 2px 0 color-mix(in srgb,var(--vd-c) 34%,transparent)}
+
+[data-vd-theme="machine"] :is(body>section,main)>.wrap{position:relative;margin:0 var(--roll);padding:clamp(36px,4.4vw,60px) 44px clamp(40px,4.8vw,66px);background:var(--vd-c)}
+/* The wall shows through where it is perforated. */
+[data-vd-theme="machine"] body>section+section>.wrap{border-top:3px dashed var(--vd-desk)}
+[data-vd-theme="machine"] :is(body>section:has(+vd-footer),main)>.wrap{margin-bottom:clamp(46px,5.4vw,80px)}
+[data-vd-theme="machine"] :is(body>section:has(+vd-footer),main)>.wrap::after{content:"";position:absolute;inset:100% 0 auto;height:7px;background:var(--torn)}
+[data-vd-theme="machine"] :is(body>section,main){display:flow-root}
+
+[data-vd-theme="machine"] :is(main,section) h2,[data-vd-theme="machine"] main :is(.wrap>.kicker,.month>summary){font-weight:900;letter-spacing:-.035em;line-height:1}
+[data-vd-theme="machine"] :is(main,section) h3{font-weight:800;letter-spacing:-.02em}
+[data-vd-theme="machine"] :is(body>section>.wrap>h2,main>.wrap>.kicker,.rules h2,.month>summary){font-size:clamp(1.65rem,2.5vw,2.25rem)}
+[data-vd-theme="machine"] .btn{min-height:54px;padding:8px 24px 15px;border:0;border-radius:6px 6px 10px 10px;background:var(--plastic);color:var(--vd-c);box-shadow:inset 0 -8px 0 var(--vd-i)}
+[data-vd-theme="machine"] .btn:hover{background:var(--vd-k2);color:var(--vd-c)}
+[data-vd-theme="machine"] .btn-quiet{background:var(--vd-x1);color:var(--vd-i);box-shadow:inset 0 -8px 0 var(--vd-x3)}
+[data-vd-theme="machine"] .btn-quiet:hover{background:var(--vd-b);color:var(--vd-i)}
+[data-vd-theme="machine"] .tag{background:var(--vd-x1);color:var(--vd-i);border-radius:4px;border:1px solid var(--vd-x3)}
+[data-vd-theme="machine"] .tag:is(.bad,.warn){background:var(--vd-x2);border-color:transparent}
+[data-vd-theme="machine"] main article:not(.vid) .meta .tag{background:var(--vd-x1);border-color:var(--vd-x3);border-radius:4px}
+[data-vd-theme="machine"] ol.steps>li::before{font-weight:900;letter-spacing:-.04em}
+[data-vd-theme="machine"] main .grid>.card+.card{border-top:2px dashed var(--vd-l)}
+[data-vd-theme="machine"] main .grid>.card:first-child{padding-top:0}
+[data-vd-theme="machine"] main article:not(.vid) h2{font-size:clamp(1.6rem,2.5vw,2.2rem);line-height:1.02}
+[data-vd-theme="machine"] main article:not(.vid)+article{padding-top:44px;border-top:2px dashed var(--vd-l)}
+[data-vd-theme="machine"] main article:not(.vid){margin-bottom:40px}
+[data-vd-theme="machine"] .version+.version{padding-top:32px;border-top:2px dashed var(--vd-l)}
+[data-vd-theme="machine"] .version{margin-bottom:30px}
+[data-vd-theme="machine"] .v-tag{font-weight:900;letter-spacing:-.035em}
+[data-vd-theme="machine"] :is(.v-card,.vid__body) h2{font-size:1.45rem;line-height:1.08}
+[data-vd-theme="machine"] :is(.guide-group,.vid-group) h2{font-size:clamp(2rem,3.8vw,3.3rem)}
+[data-vd-theme="machine"] .vid__tri{background:var(--vd-x2);color:var(--vd-i)}
+
+[data-vd-theme="machine"] main>.wrap:has(>.card){padding:0;background:none}
+[data-vd-theme="machine"] main>.wrap:has(>.card)::after{display:none}
+[data-vd-theme="machine"] main>.wrap>.card{background:var(--vd-x1);box-shadow:inset 0 -12px 0 var(--vd-x3);padding-bottom:44px}
+[data-vd-theme="machine"] main>.wrap>.card:is(.alt,.api-docs){position:relative;background:var(--vd-c);border-radius:0;box-shadow:none}
+[data-vd-theme="machine"] main>.wrap>.card:is(.alt,.api-docs)::after{content:"";position:absolute;inset:100% 0 auto;height:7px;background:var(--torn)}
+[data-vd-theme="machine"] main>.wrap>.card.api-docs{margin-top:20px;padding:34px 44px 44px;border:0}
+[data-vd-theme="machine"] main>.wrap>.card h2{font-size:1.55rem}
+[data-vd-theme="machine"] main :is(textarea,input:not([type=file],[type=checkbox],[type=radio]),select){border:2px solid var(--vd-i)}
+[data-vd-theme="machine"] main .drop{border:2px dashed var(--vd-i);background:var(--vd-c)}
+/* Its buttons. As in the tool on the main page, a red one sends something. */
+[data-vd-theme="machine"] main button:not(.tab,.vid__play,.on){min-height:54px;padding:8px 22px 15px;border-radius:6px 6px 10px 10px;background:var(--plastic);color:var(--vd-c);box-shadow:inset 0 -8px 0 var(--vd-i)}
+[data-vd-theme="machine"] main button:not(.tab,.vid__play,.on):hover{background:var(--vd-k2)}
+[data-vd-theme="machine"] main button:not(.tab,.vid__play,.on):disabled{background:var(--vd-off);color:var(--vd-offi);box-shadow:inset 0 -8px 0 var(--vd-x3)}
+[data-vd-theme="machine"] main button:is(.primary,.sends):not(:disabled){background:var(--vd-x2);color:var(--vd-i);box-shadow:inset 0 -8px 0 color-mix(in srgb,var(--vd-x2) 74%,var(--vd-i))}
+[data-vd-theme="machine"] main button:is(.primary,.sends):not(:disabled):hover{background:color-mix(in srgb,var(--vd-x2) 86%,var(--vd-c))}
+[data-vd-theme="machine"] main .tab{min-height:54px;padding:8px 16px 15px;border:0;border-radius:6px 6px 10px 10px;background:var(--vd-c);color:var(--vd-i);box-shadow:inset 0 -8px 0 var(--vd-x3)}
+[data-vd-theme="machine"] main .tab:hover:not(.tab-active){background:var(--vd-b)}
+[data-vd-theme="machine"] main .tab.tab-active{padding-block:13px 10px;background:var(--plastic);color:var(--vd-c);box-shadow:inset 0 -3px 0 var(--vd-i)}
+[data-vd-theme="machine"] main .api-state{border:0;border-radius:4px}
+
+/* What comes back is on paper as well. */
+[data-vd-theme="machine"] main>.wrap>:is(#info-card,#summary-card,#keypoints-card,#transcript-card,#topics-card){position:relative;background:var(--vd-c);border-radius:0;box-shadow:none}
+[data-vd-theme="machine"] main>.wrap>:is(#info-card,#summary-card,#keypoints-card,#transcript-card,#topics-card)::after{content:"";position:absolute;inset:100% 0 auto;height:7px;background:var(--torn)}
+[data-vd-theme="machine"] :is(.viewpick,.filters) button{border:0;border-radius:6px 6px 10px 10px;background:var(--vd-x1);color:var(--vd-i);box-shadow:inset 0 -6px 0 var(--vd-x3);padding-bottom:13px;font-weight:600}
+[data-vd-theme="machine"] :is(.viewpick,.filters) button:hover{background:var(--vd-b);color:var(--vd-i)}
+[data-vd-theme="machine"] :is(.viewpick,.filters) button.on{background:var(--plastic);color:var(--vd-c);box-shadow:inset 0 -3px 0 var(--vd-i)}
+[data-vd-theme="machine"] .filters button{min-height:42px}
+
+[data-vd-theme="machine"] .ways a{font-size:clamp(1.65rem,2.5vw,2.25rem);line-height:1;font-weight:900;letter-spacing:-.035em}
+@media (max-width:900px){
+  [data-vd-theme="machine"] main>.wrap>.kicker{margin-bottom:20px}
+  [data-vd-theme="machine"] body>section>.wrap>h2{margin-bottom:22px}
+}
+@media (max-width:620px){
+  [data-vd-theme="machine"] :is(body>section,main)>.wrap:not(:has(>.card)){padding-inline:20px}
+  [data-vd-theme="machine"] main>.wrap>.card.api-docs{padding-inline:20px}
+}

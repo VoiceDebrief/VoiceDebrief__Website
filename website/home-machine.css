@@ -54,16 +54,16 @@ html[data-vd-theme="machine"] .hero vd-workflow{grid-area:3/1/4/-1}
 html[data-vd-theme="machine"] .hero.printing vd-workflow{--reels:running}
 html[data-vd-theme="machine"] .hero>*{overflow-anchor:none}
 
-html[data-vd-theme="machine"] .paper{--line:clamp(3px,calc((100svh - 655px)*.05),5px);grid-area:1/2/3/3;align-self:end;margin:8px var(--edge) 3px 0;padding:20px 21px 10px;background:var(--vd-c);color:var(--vd-i);font-size:clamp(14.5px,min(1.82vh,1.5vw),17px);
+html[data-vd-theme="machine"] .paper{--ruled:clamp(3px,calc((100svh - 655px)*.05),5px);grid-area:1/2/3/3;align-self:end;margin:8px var(--edge) 3px 0;padding:20px 21px 10px;background:var(--vd-c);color:var(--vd-i);font-size:clamp(14.5px,min(1.82vh,1.5vw),17px);
   -webkit-mask:var(--torn),linear-gradient(black 0 0) 0 7px/100% 100% no-repeat;mask:var(--torn),linear-gradient(black 0 0) 0 7px/100% 100% no-repeat;animation:paper-feed 2.2s steps(11) both}
 @keyframes paper-feed{from{transform:translateY(100%);clip-path:inset(0 0 100%)}to{transform:none;clip-path:inset(0)}}
 html[data-vd-theme="machine"] section .paper :is(p,li){font-size:inherit;line-height:1.28}
 html[data-vd-theme="machine"] section .paper .paper-who{font-size:1.5em;line-height:1;font-weight:900;letter-spacing:-.035em}
 html[data-vd-theme="machine"] .paper .paper-note{margin-top:.2em}
 html[data-vd-theme="machine"] .paper ul{margin-top:.4em}
-html[data-vd-theme="machine"] .paper .paper-do{float:left;margin-right:.5em;padding-top:calc(var(--line) + 2px);font-weight:900}
+html[data-vd-theme="machine"] .paper .paper-do{float:left;margin-right:.5em;padding-top:calc(var(--ruled) + 2px);font-weight:900}
 html[data-vd-theme="machine"] .paper .paper-do+ul{margin:0}
-html[data-vd-theme="machine"] .paper li{padding:var(--line) 0;border-top:2px solid var(--vd-i);text-wrap:balance}
+html[data-vd-theme="machine"] .paper li{padding:var(--ruled) 0;border-top:2px solid var(--vd-i);text-wrap:balance}
 
 /* Its own paper takes the place of hers, and then that of the headline. */
 html[data-vd-theme="machine"] .hero:has(vd-workflow[paper]) .paper{visibility:hidden}
@@ -203,7 +203,7 @@ html[data-vd-theme="machine"] #open .lede{margin:16px 0 24px}
   html[data-vd-theme="machine"] .hero{--edge:16px;--bay:150px;--feed:300px;--slip:clamp(300px,42vw,400px)}
   html[data-vd-theme="machine"] .hero h1{font-size:clamp(44px,6.5vw,70px)}
   html[data-vd-theme="machine"] .hero .lede{font-size:1.1rem}
-  html[data-vd-theme="machine"] .paper{font-size:16px;--line:4px}
+  html[data-vd-theme="machine"] .paper{font-size:16px;--ruled:4px}
   html[data-vd-theme="machine"] .gets{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto}
   html[data-vd-theme="machine"] .gets-said{grid-area:4/1/6/2}
   html[data-vd-theme="machine"] .gets-drawn{grid-area:6/1/7/-1;margin-top:20px}

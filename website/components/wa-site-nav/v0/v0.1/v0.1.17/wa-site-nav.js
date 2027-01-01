@@ -472,7 +472,7 @@ const TRIAL_CSS = `
 .d-scale :is(.fold summary,.panel a.chat){font-weight:700}
 .d-scale+.sub{background:var(--vd-i);border:0;padding:15px 0 9px}
 .d-scale+.sub :is(span,a){color:var(--vd-x1)}
-.d-scale+.sub a.active{font-weight:800}
+.d-scale+.sub a.active{font-weight:800;color:var(--vd-x1)}
 
 /* All talk: an upper lip, and the four groups are the teeth under it. */
 .d-talk{border-color:var(--vd-p)}

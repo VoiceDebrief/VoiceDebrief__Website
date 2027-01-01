@@ -19,8 +19,8 @@ the Updates page is the story. One entry per tag, newest first, grounded in
 ## Unreleased
 
 **Three more designs, on their way into the menu: To scale, All talk and The machine**
-(issue 052). In progress on the work branch. All three have their main page and their
-tool; the other pages, the workbench and the tests are next.
+(issue 052). In progress on the work branch. All three have their main page, their
+tool, the workbench and every other page; the tests and the user guide are next.
 
 ---
 
