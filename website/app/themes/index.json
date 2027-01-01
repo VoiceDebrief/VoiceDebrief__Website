@@ -1,5 +1,5 @@
 {
-  "note": "The allowlist behind the header menu (issue 050, retargeted by issue 060; the design trial, issue 052). A scheme is one block of --vd-* tokens in website/vd-tokens.css, selected by data-vd-theme on <html>. A design (kind: design) is a scheme that also redefines shape and type, and that the home page lays out its own way in website/home-designs.css. Selection may only ever name a key from this file — never a URL, never a query parameter (the issue-041 rule: nothing outside the repo decides what the page loads). CI checks every scheme declares exactly the tokens Signal declares, and every design the same longer set, so a half-finished one fails the build instead of shipping with holes. Nothing at runtime reads this file: website/vd-theme.js carries its own copy, because it has to run before the first paint, and the same check fails if the two disagree. offered: true puts an entry in the header menu. During the trial that is Signal and the four designs; the other four schemes still work for anyone who had already chosen one.",
+  "note": "The allowlist behind the header menu (issue 050, retargeted by issue 060; the design trial, issue 052). A scheme is one block of --vd-* tokens in website/vd-tokens.css, selected by data-vd-theme on <html>. A design (kind: design) is a scheme that also redefines shape and type, and that the home page lays out its own way in website/home-designs.css, or in website/home-scale.css, home-talk.css and home-machine.css. Selection may only ever name a key from this file — never a URL, never a query parameter (the issue-041 rule: nothing outside the repo decides what the page loads). CI checks every scheme declares exactly the tokens Signal declares, and every design the same longer set, so a half-finished one fails the build instead of shipping with holes. Nothing at runtime reads this file: website/vd-theme.js carries its own copy, because it has to run before the first paint, and the same check fails if the two disagree. offered: true puts an entry in the header menu. During the trial that is Signal and the seven designs; the other four schemes still work for anyone who had already chosen one.",
   "default": "signal",
   "schemes": {
     "signal": {
@@ -35,6 +35,27 @@
       "status": "trial",
       "offered": true,
       "description": "Size is the only emphasis, and the red gets stronger as the words get fewer. A friend's voice note boils down in front of you to the few words that matter, and what you drag there is what you get for your own recording: every word, the debrief, the point. Anek Latin."
+    },
+    "scale": {
+      "label": "To scale",
+      "kind": "design",
+      "status": "trial",
+      "offered": true,
+      "description": "The page is a yellow tape measure as long as one voice note: two minutes and twelve seconds, printed down the side at the second each thing is said, with the debrief in the first eleven. What comes back from your own recording is drawn to the same scale, by how long each part takes to read. Sofia Sans and Sofia Sans Extra Condensed."
+    },
+    "talk": {
+      "label": "All talk",
+      "kind": "design",
+      "status": "trial",
+      "offered": true,
+      "description": "One red mouth on toothpaste mint. It talks until you shut it, then smiles, and what mattered is printed on its teeth. Your own result comes back the same way: the teeth are the tabs. Gasoek One and Rubik."
+    },
+    "machine": {
+      "label": "The machine",
+      "kind": "design",
+      "status": "trial",
+      "offered": true,
+      "description": "The tool is an object: an answering machine that writes. Your recording is the cassette, every option is a switch, the most it can cost is the red number, and the debrief comes out of the top on paper. Golos Text."
     },
     "night": {
       "label": "Night",

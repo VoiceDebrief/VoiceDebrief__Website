@@ -1,0 +1,285 @@
+/* home-scale.css — the main page in To scale (issue 052).
+
+   Only somebody who has this design on downloads it: vd-theme.js switches the sheet
+   on, before the page is painted. What all the designs on trial share is in
+   /home-designs.css. That sheet is further down the page and would win every tie,
+   so each rule here says html as well.
+
+   The page is a tape measure pulled out to the length of one voice note, 2 minutes
+   12 seconds. A second is the same length all the way down, and the debrief is its
+   first eleven. --s is how many pixels a second has: /home-scale.js works it out from
+   what has to fit, so that nothing on the tape ever covers anything else.
+
+     .hero    0:00 to 0:11, on a wide window; on a narrow one the debrief alone is
+     .blade   0:11 to 2:12, the marks, and the whole note down the side
+     the sections lie on the blade, in the order every design has them
+
+   --t on a mark or a line is its second. Everything is placed as a share of the
+   blade's height, never in pixels, so the scale holds even before the script has run. */
+
+html[data-vd-theme="scale"]{--edge:clamp(46px,11.5vw,158px);--far:calc(var(--edge)*.42);--in:clamp(16px,2.2vw,32px);
+  --talk:clamp(210px,25vw,340px);--curl:color-mix(in srgb,var(--vd-i) 13%,transparent);
+  --second:calc(100%/121);--from:0}
+html[data-vd-theme="scale"] body{background:var(--vd-desk)}
+html[data-vd-theme="scale"] :is(h1,h2){font-family:var(--vd-font-head);font-weight:900;text-wrap:balance}
+html[data-vd-theme="scale"] h3{font-size:1.24rem;font-weight:800;letter-spacing:-.01em}
+html[data-vd-theme="scale"] :is(.lede,section p,.note){color:var(--vd-i)}
+html[data-vd-theme="scale"] .card .fmt{color:var(--vd-i)}
+html[data-vd-theme="scale"] section a:not(.btn){color:inherit;text-decoration-thickness:2px;text-underline-offset:.18em}
+html[data-vd-theme="scale"] .btn{min-height:50px;padding:10px 20px 8px;border:3px solid var(--vd-i);font-size:1.08rem;font-weight:700}
+html[data-vd-theme="scale"] .btn-primary:hover{background:var(--vd-k2);border-color:var(--vd-i)}
+html[data-vd-theme="scale"] .btn-quiet{background:var(--vd-c);border-color:var(--vd-i);color:var(--vd-i)}
+html[data-vd-theme="scale"] .btn-quiet:hover{background:var(--vd-i);color:var(--vd-ai)}
+html[data-vd-theme="scale"] :is(section,.end,.you) :focus-visible{outline:3px solid var(--vd-i);outline-offset:3px;border-radius:0;box-shadow:0 0 0 3px var(--vd-c)}
+
+/* ── The blade ─────────────────────────────────────────────────────────── */
+
+html[data-vd-theme="scale"] .wrap{--s:60;position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;overflow-x:clip}
+html[data-vd-theme="scale"] .blade{grid-area:2/1/9/2;position:relative;min-height:calc(var(--s)*121px)}
+
+/* Its two edges. Every tenth second runs the whole width, every fifth half of it. */
+html[data-vd-theme="scale"] :is(.hero,.blade)::before,html[data-vd-theme="scale"] :is(.hero,.blade)::after{content:"";position:absolute;inset-block:0;pointer-events:none}
+html[data-vd-theme="scale"] :is(.hero,.blade)::before{left:0;width:var(--edge);background:
+  repeating-linear-gradient(transparent 0 calc(var(--second)*9),var(--vd-i) calc(var(--second)*9) calc(var(--second)*9 + 3px),transparent calc(var(--second)*9 + 3px) calc(var(--second)*10)),
+  repeating-linear-gradient(transparent 0 calc(var(--second)*4),var(--vd-i) calc(var(--second)*4) calc(var(--second)*4 + 3px),transparent calc(var(--second)*4 + 3px) calc(var(--second)*5)) 0 0/46% 100% no-repeat,
+  repeating-linear-gradient(var(--vd-i) 0 2px,transparent 2px var(--second)) 0 0/24% 100% no-repeat,
+  linear-gradient(90deg,var(--curl),transparent 40%)}
+html[data-vd-theme="scale"] :is(.hero,.blade)::after{right:0;width:var(--far);background:
+  repeating-linear-gradient(transparent 0 calc(var(--second)*4),var(--vd-i) calc(var(--second)*4) calc(var(--second)*4 + 3px),transparent calc(var(--second)*4 + 3px) calc(var(--second)*5)),
+  repeating-linear-gradient(var(--vd-i) 0 2px,transparent 2px var(--second)) 100% 0/52% 100% no-repeat,
+  linear-gradient(270deg,var(--curl),transparent 70%)}
+
+html[data-vd-theme="scale"] .marks{margin:0}
+html[data-vd-theme="scale"] .marks span{position:absolute;left:8px;top:calc((var(--t) - 11)*100%/121);padding-top:7px;font:900 clamp(29px,6.6vw,92px)/.86 var(--vd-font-head);letter-spacing:-.02em;color:var(--vd-i)}
+html[data-vd-theme="scale"] .marks .min{left:0;padding:.12em .12em .06em 8px;background:var(--vd-x2);color:var(--vd-ki)}
+
+/* What is being said, at the second it is said. */
+html[data-vd-theme="scale"] .said{margin:0;padding:0;list-style:none}
+html[data-vd-theme="scale"] .said li{position:absolute;top:calc((var(--t) - 11)*100%/121);left:calc(var(--edge) + var(--in));width:var(--talk);
+  font:600 clamp(23px,2.2vw,30px)/1.08 var(--vd-font-head);color:var(--vd-i)}
+html[data-vd-theme="scale"] .said .key{font-size:clamp(29px,3.1vw,42px);font-weight:900;line-height:1.13;scroll-margin-top:38vh}
+html[data-vd-theme="scale"] .said q{quotes:none;padding:.07em .16em 0;background:var(--vd-i);color:var(--vd-x1);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+html[data-vd-theme="scale"] .said a{display:none;width:fit-content;margin-top:10px;padding:8px 0;font:700 1.06rem/1.3 var(--vd-font);color:inherit;text-decoration-thickness:2px}
+html[data-vd-theme="scale"] .said .key:target q{background:var(--vd-x2);color:var(--vd-ki)}
+html[data-vd-theme="scale"] .said .key:target a{display:block}
+html[data-vd-theme="scale"] .said .key:target+li{visibility:hidden}
+
+/* ── The first eleven seconds ──────────────────────────────────────────── */
+
+html[data-vd-theme="scale"] .hero{--second:calc(100%/11);grid-area:1/1;position:relative;display:grid;align-items:start;align-content:start;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:0 clamp(24px,3.4vw,52px);
+  min-height:calc(var(--s)*11px);padding:clamp(12px,1.8vh,26px) max(calc(var(--far) + var(--in)),calc(100% - var(--edge) - 1480px)) 22px calc(var(--edge) + var(--in))}
+/* Zero is the steel hook, so here the marks start with a long one. */
+html[data-vd-theme="scale"] .hero::before{background:
+  repeating-linear-gradient(var(--vd-i) 0 3px,transparent 3px calc(var(--second)*10)),
+  repeating-linear-gradient(var(--vd-i) 0 3px,transparent 3px calc(var(--second)*5)) 0 0/46% 100% no-repeat,
+  repeating-linear-gradient(var(--vd-i) 0 2px,transparent 2px var(--second)) 0 0/24% 100% no-repeat,
+  linear-gradient(90deg,var(--curl),transparent 40%)}
+html[data-vd-theme="scale"] .hero::after{background:
+  repeating-linear-gradient(var(--vd-i) 0 3px,transparent 3px calc(var(--second)*5)),
+  repeating-linear-gradient(var(--vd-i) 0 2px,transparent 2px var(--second)) 100% 0/52% 100% no-repeat,
+  linear-gradient(270deg,var(--curl),transparent 70%)}
+html[data-vd-theme="scale"] .hero h1{grid-column:1/-1;margin:0 0 clamp(8px,1.6vh,16px);font-size:clamp(50px,min(9.5vw,15.1vh),172px);line-height:.83;letter-spacing:-.02em}
+html[data-vd-theme="scale"] .hero .lede{grid-area:2/1;max-width:36em;font-size:1.06rem;line-height:1.45}
+html[data-vd-theme="scale"] .pts{grid-area:3/1;padding-top:14px;scroll-margin-top:24px}
+html[data-vd-theme="scale"] .pts:focus{outline:0}
+html[data-vd-theme="scale"] .pts h2{font-size:clamp(25px,2.4vw,33px);line-height:1;letter-spacing:-.01em}
+html[data-vd-theme="scale"] .pts ul{margin:5px 0 0;font-size:clamp(1.06rem,1.6vw,1.36rem);line-height:1.28;font-weight:600;color:var(--vd-i)}
+html[data-vd-theme="scale"] .pts li{display:flex;align-items:baseline;gap:12px;padding:3px 0}
+html[data-vd-theme="scale"] .pts li span{flex:1;text-wrap:pretty}
+html[data-vd-theme="scale"] .pts a{flex:none;padding:7px 0 5px;font-size:1rem;font-weight:700}
+html[data-vd-theme="scale"] .pts-note{margin:8px 0 0;font-size:1rem;line-height:1.4}
+/* The bar belongs to the second it starts on, so it takes no room from the eleven. */
+html[data-vd-theme="scale"] .stop{position:absolute;z-index:2;inset:100% 0 auto;margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 0;padding:11px 16px 8px 8px;background:var(--vd-i);color:var(--vd-x1);font-size:clamp(1.1rem,1.7vw,1.5rem);line-height:1.25;font-weight:600}
+html[data-vd-theme="scale"] section.hero .stop{color:var(--vd-x1)}
+html[data-vd-theme="scale"] .stop b{width:calc(var(--edge) - 8px);font:900 clamp(29px,6.6vw,76px)/.86 var(--vd-font-head);letter-spacing:-.02em}
+html[data-vd-theme="scale"] .stop span{flex:1 1 10em;padding-left:var(--in)}
+html[data-vd-theme="scale"] .hero vd-workflow{grid-area:2/2/4/3;position:relative;z-index:1}
+
+/* With a recording in it the tool grows, and the eleven seconds are over. */
+html[data-vd-theme="scale"] .hero:has(vd-workflow[in-use])::before,html[data-vd-theme="scale"] .hero:has(vd-workflow[in-use])::after{background:linear-gradient(90deg,var(--curl),transparent 40%)}
+html[data-vd-theme="scale"] .hero:has(vd-workflow[in-use])::after{background:linear-gradient(270deg,var(--curl),transparent 70%)}
+html[data-vd-theme="scale"] .hero>*{overflow-anchor:none}
+/* What came back has the whole width. */
+html[data-vd-theme="scale"] .hero:has(vd-workflow[state="results"]){display:block;min-height:0;padding-block:28px 40px}
+html[data-vd-theme="scale"] .hero:has(vd-workflow[state="results"]) :is(.pts,.stop){display:none}
+html[data-vd-theme="scale"] .hero:has(vd-workflow[state="results"]) :is(h1,.lede){position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+
+/* ── What lies on the blade ────────────────────────────────────────────── */
+
+html[data-vd-theme="scale"] section:not(.hero){grid-column:1;position:relative;z-index:1;align-self:center;padding:56px 0;
+  margin:0 calc(var(--far) + var(--in)) 0 calc(var(--edge) + var(--in) + var(--talk) + clamp(32px,8.4vw,136px));max-width:clamp(680px,43vw,820px)}
+html[data-vd-theme="scale"] #example{grid-row:2;padding-top:clamp(90px,10vw,150px)}
+html[data-vd-theme="scale"] #how{grid-row:3}
+html[data-vd-theme="scale"] #sources{grid-row:4}
+html[data-vd-theme="scale"] #cost{grid-row:5}
+html[data-vd-theme="scale"] #privacy{grid-row:6}
+html[data-vd-theme="scale"] #workbench{grid-row:7}
+html[data-vd-theme="scale"] #open{grid-row:8}
+html[data-vd-theme="scale"] section:not(.hero) h2{margin-bottom:16px;font-size:clamp(40px,5.7vw,80px);line-height:.86;letter-spacing:-.015em}
+html[data-vd-theme="scale"] section:not(.hero) :is(p,li,.lede){font-size:1.1rem;line-height:1.48}
+html[data-vd-theme="scale"] .btns{margin-top:22px}
+
+/* A length of something, to scale: the same bar the tool draws. */
+html[data-vd-theme="scale"] .len i{display:block;width:calc(var(--w)*1%);height:28px;background:var(--vd-i)}
+html[data-vd-theme="scale"] section .len{margin:5px 0 12px;font-size:1rem}
+html[data-vd-theme="scale"] .topics{margin:0 0 30px}
+html[data-vd-theme="scale"] .topics p{margin-bottom:2px}
+html[data-vd-theme="scale"] .topics span{padding:10px 16px 8px;border-width:3px;font-weight:700}
+html[data-vd-theme="scale"] .topics input:checked+span{background:var(--vd-i);color:var(--vd-x1)}
+html[data-vd-theme="scale"] .gets-wave{display:block;margin:10px 0 30px;font-weight:700}
+html[data-vd-theme="scale"] .gets-wave svg{height:46px;margin-bottom:5px;--hl:var(--vd-i);border:3px solid var(--vd-i);
+  background:repeating-linear-gradient(90deg,var(--vd-i) 0 2px,transparent 2px calc(100%/97*10)) 0 100%/100% 34% no-repeat,repeating-linear-gradient(90deg,var(--vd-i) 0 1px,transparent 1px calc(100%/97*2)) 0 100%/100% 18% no-repeat,var(--vd-c)}
+html[data-vd-theme="scale"] mark{padding:.07em .18em .02em;background:linear-gradient(var(--vd-i),var(--vd-i)) 0 0/var(--hs,100%) 100% no-repeat;color:var(--hi,var(--vd-x1));font-weight:700;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+html[data-vd-theme="scale"] .gets>div+div{margin-top:30px}
+html[data-vd-theme="scale"] :is(.gets-written,.gets-todo) ul{display:grid;gap:9px}
+html[data-vd-theme="scale"] section:not(.hero) .gets-todo li{padding-left:30px;position:relative;font-weight:700}
+html[data-vd-theme="scale"] .gets-todo li::before{content:"";position:absolute;left:0;top:.22em;width:17px;height:17px;border:3px solid var(--vd-i);background:var(--vd-c)}
+html[data-vd-theme="scale"] .gets-drawn{--ink:var(--vd-i);--on:var(--vd-i);--inv:var(--vd-x1);--bg:var(--vd-c);--chip:var(--vd-c);--hl:var(--vd-x1)}
+html[data-vd-theme="scale"] .gets-drawn .t2{--hl:var(--vd-x3)}
+html[data-vd-theme="scale"] .gets-drawn .t3{--hl:var(--vd-x2);--on:var(--vd-ki)}
+html[data-vd-theme="scale"] .gets-drawn svg{max-width:560px;margin-top:10px;border:3px dashed var(--vd-i)}
+html[data-vd-theme="scale"] .gets-drawn .note{margin-top:8px}
+html[data-vd-theme="scale"] .gets-foot .btn{margin-top:16px}
+html[data-vd-theme="scale"] section .gets-foot .film{margin-top:14px}
+
+html[data-vd-theme="scale"] .steps{grid-template-columns:minmax(0,1fr);border-top:3px solid var(--vd-i)}
+html[data-vd-theme="scale"] .steps li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 20px;align-items:start;padding:13px 0 12px;border-bottom:3px solid var(--vd-i)}
+html[data-vd-theme="scale"] .num{grid-row:span 3;min-width:.52em;font:900 5.1rem/.8 var(--vd-font-head);letter-spacing:-.02em;padding-top:5px}
+html[data-vd-theme="scale"] .steps h3{font-size:1.4rem;line-height:1.16}
+html[data-vd-theme="scale"] .steps .bit{display:none}
+html[data-vd-theme="scale"] .how-foot{margin-top:20px}
+
+html[data-vd-theme="scale"] #sources .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 30px;margin:22px 0 0}
+html[data-vd-theme="scale"] .card{padding:12px 0 18px;border:0;border-top:3px solid var(--vd-i);border-radius:0;background:none}
+html[data-vd-theme="scale"] .card .fmt{font-family:inherit;font-weight:600}
+html[data-vd-theme="scale"] section:not(.hero) .card p{font-size:1.06rem;line-height:1.42}
+/* The line that covers all the others is set as long as it is true. */
+html[data-vd-theme="scale"] .card:last-child{grid-column:1/-1;display:block;padding-bottom:0;border-top-width:3px}
+html[data-vd-theme="scale"] section:not(.hero) .card:last-child p{margin-top:6px;font:900 clamp(33px,3.9vw,54px)/.92 var(--vd-font-head);letter-spacing:-.01em;text-wrap:balance}
+html[data-vd-theme="scale"] .card .more{display:block;margin-top:10px;font:400 1.06rem/1.42 var(--vd-font);letter-spacing:0;text-wrap:pretty}
+html[data-vd-theme="scale"] section:not(.hero)>.note{margin-top:18px;font-size:1rem;line-height:1.45}
+
+/* A ruler for pence: 8.7 of them, then 24, then the mark for 25. */
+html[data-vd-theme="scale"] .prices{margin-top:30px}
+html[data-vd-theme="scale"] .most{position:relative;display:block;height:166px;margin-top:8px;border-bottom:4px solid var(--vd-i);background:
+  repeating-linear-gradient(90deg,var(--vd-i) 0 3px,transparent 3px 20%) 0 100%/100% 30px no-repeat,
+  repeating-linear-gradient(90deg,var(--vd-i) 0 2px,transparent 2px 4%) 0 100%/100% 16px no-repeat}
+html[data-vd-theme="scale"] section:not(.hero) .most p{position:absolute;left:0;bottom:0;padding:9px 12px 0;font-size:1rem;line-height:1.25;width:96%;height:100%;border:solid var(--vd-i);border-width:3px 3px 0 0;text-align:right}
+html[data-vd-theme="scale"] section:not(.hero) .most p:first-child{z-index:1;width:34.8%;height:90px;border:0;background:var(--vd-i);color:var(--vd-x1);text-align:left}
+html[data-vd-theme="scale"] .most b{font:900 2.2rem/.9 var(--vd-font-head);letter-spacing:-.01em}
+html[data-vd-theme="scale"] .pence{display:flex;justify-content:space-between;margin:5px 0 26px}
+html[data-vd-theme="scale"] section:not(.hero) .pence{font-size:1rem;font-weight:700}
+html[data-vd-theme="scale"] .pence span{width:0;display:flex;justify-content:center;white-space:nowrap}
+html[data-vd-theme="scale"] .pence span:first-child{justify-content:flex-start}
+html[data-vd-theme="scale"] .pence span:last-child{justify-content:flex-end}
+html[data-vd-theme="scale"] .cost-rows{gap:0;margin-top:8px;border-top:3px solid var(--vd-i)}
+html[data-vd-theme="scale"] .cost-row{padding:10px 0 8px;border-bottom:3px solid var(--vd-i);font-size:1.1rem;line-height:1.35}
+html[data-vd-theme="scale"] .cost-row span:last-child{font-weight:800;white-space:nowrap}
+html[data-vd-theme="scale"] section:not(.hero) .prices .note{margin-top:12px;font-size:1rem;line-height:1.45}
+
+/* Three lengths of tape. The last one is not marked: nobody can say what is on it. */
+html[data-vd-theme="scale"] .route{gap:0;margin:20px 0 18px}
+html[data-vd-theme="scale"] .route li{padding:12px 14px 28px;border:3px solid var(--vd-i);border-radius:0;background:repeating-linear-gradient(90deg,var(--vd-i) 0 2px,transparent 2px 14px) 0 100%/100% 13px no-repeat}
+html[data-vd-theme="scale"] section:not(.hero) .route li{font-size:1.04rem;line-height:1.36}
+html[data-vd-theme="scale"] .route li:not(:last-child){border-right:0}
+html[data-vd-theme="scale"] .route li:last-child{border-style:dashed;background:none}
+html[data-vd-theme="scale"] .route li+li::before,html[data-vd-theme="scale"] .route li+li::after{display:none}
+html[data-vd-theme="scale"] .route b{font-size:1.24rem;font-weight:800}
+html[data-vd-theme="scale"] #privacy .point{font-weight:800}
+html[data-vd-theme="scale"] #privacy p+p{margin-top:12px}
+
+html[data-vd-theme="scale"] section:not(.hero) .ask-q{font:900 clamp(33px,3.9vw,54px)/.92 var(--vd-font-head);letter-spacing:-.01em}
+html[data-vd-theme="scale"] section:not(.hero) .ask-a{margin-top:12px;padding:13px 16px 11px;background:var(--vd-i);color:var(--vd-x1);font-size:1.2rem;line-height:1.4;font-weight:600}
+html[data-vd-theme="scale"] section:not(.hero) .ask .note{margin-top:8px;font-size:1rem}
+html[data-vd-theme="scale"] .also{margin-top:22px}
+html[data-vd-theme="scale"] section .also ul{margin-top:6px;padding-left:1.1em;list-style:square}
+html[data-vd-theme="scale"] #open h2{font-size:clamp(33px,3.9vw,54px);line-height:.92}
+
+/* ── The red line ──────────────────────────────────────────────────────── */
+
+/* The one thing that moves by itself: where somebody listening would have got to. */
+html[data-vd-theme="scale"] .line{position:absolute;inset:0;overflow:clip;pointer-events:none}
+html[data-vd-theme="scale"] .line i{position:absolute;inset:0 0 auto;height:5px;background:var(--vd-x2)}
+html[data-vd-theme="scale"] .line output{position:absolute;right:0;top:0;padding:7px 8px 5px;background:var(--vd-x2);color:var(--vd-ki);font:700 1rem/1 var(--vd-font);font-variant-numeric:tabular-nums}
+html[data-vd-theme="scale"] .you{position:fixed;z-index:5;left:0;bottom:0;display:flex;align-items:stretch;max-width:100%;background:var(--vd-x2);color:var(--vd-ki);font-size:1.06rem;line-height:1.3;font-weight:700}
+html[data-vd-theme="scale"] .you[hidden]{display:none}
+html[data-vd-theme="scale"] .you p{display:flex;align-items:center;gap:.3em;margin:0;padding:10px 14px 8px}
+html[data-vd-theme="scale"] .you output{font-variant-numeric:tabular-nums}
+html[data-vd-theme="scale"] .you button{min-width:78px;min-height:48px;padding:6px 14px 4px;border:0;border-left:2px solid var(--vd-ki);background:none;color:inherit;font:inherit;cursor:pointer}
+html[data-vd-theme="scale"] .you button:hover{background:color-mix(in srgb,var(--vd-x2),var(--vd-i) 24%)}
+html[data-vd-theme="scale"] .you .brief{display:none}
+html[data-vd-theme="scale"] :is(.you,.end) :focus-visible{outline-color:var(--vd-ki);box-shadow:none}
+html[data-vd-theme="scale"] .you :focus-visible{outline-offset:-6px}
+
+/* ── The case the tape goes back into ──────────────────────────────────── */
+
+html[data-vd-theme="scale"] .end{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px 48px;
+  padding:64px max(calc(var(--far) + var(--in)),calc((100% - 1240px)/2)) 46px;border-radius:clamp(36px,7vw,110px) clamp(36px,7vw,110px) 0 0;background:var(--vd-k);color:var(--vd-x1)}
+/* The slot it runs through. */
+html[data-vd-theme="scale"] .end::before{content:"";position:absolute;inset:0 8% auto;height:16px;background:var(--vd-k2);border-radius:0 0 8px 8px}
+html[data-vd-theme="scale"] .end p{flex:1 1 9em;margin:0;font:900 clamp(40px,6.2vw,84px)/.88 var(--vd-font-head);letter-spacing:-.015em;text-wrap:balance}
+html[data-vd-theme="scale"] .rewind{flex:none;display:grid;place-items:center;width:150px;height:150px;padding:8px 20px 4px;border:8px solid var(--vd-ki);border-radius:50%;background:var(--vd-x2);color:var(--vd-ki);
+  font:900 31px/.88 var(--vd-font-head);text-align:center;text-decoration:none;box-shadow:0 8px 0 color-mix(in srgb,var(--vd-x2),var(--vd-i) 45%)}
+html[data-vd-theme="scale"] .rewind:hover{background:color-mix(in srgb,var(--vd-x2),var(--vd-i) 16%)}
+html[data-vd-theme="scale"] .rewind:active{transform:translateY(6px);box-shadow:0 2px 0 color-mix(in srgb,var(--vd-x2),var(--vd-i) 45%)}
+html[data-vd-theme="scale"] .rewind:focus-visible{outline:3px solid var(--vd-x1);outline-offset:4px;border-radius:50%}
+
+/* ── Narrower ──────────────────────────────────────────────────────────── */
+
+/* The tool comes first, on the steel before the tape. Zero is under it, and the
+   debrief alone is the eleven seconds, so it is printed large enough to fill them. */
+@media (max-width:1000px){
+  html[data-vd-theme="scale"] .hero{display:flex;flex-direction:column;align-items:stretch;gap:0;min-height:0;padding:clamp(14px,2.6vw,26px) 0 0}
+  html[data-vd-theme="scale"] .hero::before,html[data-vd-theme="scale"] .hero::after{display:none}
+  html[data-vd-theme="scale"] .hero>:is(h1,.lede,vd-workflow){margin-inline:var(--gut)}
+  html[data-vd-theme="scale"] .hero h1{margin-bottom:0;font-size:clamp(50px,min(15.6vw,12vh),124px)}
+  html[data-vd-theme="scale"] .hero .lede{max-width:none;margin-top:14px}
+  html[data-vd-theme="scale"] .hero vd-workflow{margin-top:18px}
+  html[data-vd-theme="scale"] .pts{--second:calc(100%/11);position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:calc(var(--s)*11px);margin-top:34px;
+    padding:20px calc(var(--in) + 4px) 18px calc(var(--edge) + var(--in));border-top:6px solid var(--vd-i);scroll-margin-top:0;background:
+    repeating-linear-gradient(var(--vd-i) 0 3px,transparent 3px calc(var(--second)*10)) 0 0/var(--edge) 100% no-repeat,
+    repeating-linear-gradient(var(--vd-i) 0 3px,transparent 3px calc(var(--second)*5)) 0 0/calc(var(--edge)*.46) 100% no-repeat,
+    repeating-linear-gradient(var(--vd-i) 0 2px,transparent 2px var(--second)) 0 0/calc(var(--edge)*.24) 100% no-repeat,
+    linear-gradient(90deg,var(--curl),transparent 40%) 0 0/var(--edge) 100% no-repeat}
+  html[data-vd-theme="scale"] .pts h2{font-size:clamp(25px,3.6vw,38px)}
+  html[data-vd-theme="scale"] .pts ul{flex:1;display:flex;flex-direction:column;justify-content:space-between;margin:0;font:900 clamp(30px,5vw,52px)/.98 var(--vd-font-head);letter-spacing:-.005em}
+  html[data-vd-theme="scale"] .pts li{padding:0}
+  html[data-vd-theme="scale"] .pts a{font-family:var(--vd-font);letter-spacing:0;line-height:1.3;padding:10px 0}
+  html[data-vd-theme="scale"] .pts-note{margin:0}
+  html[data-vd-theme="scale"] section:not(.hero) .most p:first-child{height:118px}
+  html[data-vd-theme="scale"] .most{height:212px}
+  html[data-vd-theme="scale"] .pence i{display:none}
+  html[data-vd-theme="scale"] .blade::after{display:none}
+  html[data-vd-theme="scale"] section:not(.hero){margin-right:var(--gut);margin-left:calc(var(--edge) + var(--in) + var(--talk) + 34px)}
+  html[data-vd-theme="scale"]{--talk:clamp(196px,25vw,250px)}
+}
+
+/* Clear of the chat button. */
+@media (min-width:621px) and (max-width:1000px){html[data-vd-theme="scale"] .pts{padding-right:88px}}
+
+/* On a phone the note is printed along the edge, as the maker's name is on a real one. */
+@media (max-width:760px){
+  html[data-vd-theme="scale"]{--edge:56px}
+  html[data-vd-theme="scale"] section:not(.hero){margin-left:calc(var(--edge) + var(--in));margin-right:18px;max-width:none}
+  html[data-vd-theme="scale"] .you .long{display:none}
+  html[data-vd-theme="scale"] .you .brief{display:inline}
+  html[data-vd-theme="scale"] .line output{display:none}
+  html[data-vd-theme="scale"] .marks span{left:3px;padding-top:6px;font-size:22px}
+  html[data-vd-theme="scale"] .marks .min{left:0;padding:4px 2px 2px 3px}
+  html[data-vd-theme="scale"] .said li{left:auto;right:calc(100% - var(--edge));width:auto;writing-mode:vertical-rl;text-orientation:sideways;white-space:nowrap;font-size:15px;line-height:16px}
+  html[data-vd-theme="scale"] .said .key{font-size:18px;line-height:20px}
+  html[data-vd-theme="scale"] .said q{padding:.3em 0}
+  /* Where a line has no room before the next one starts, the next one waits its turn. */
+  html[data-vd-theme="scale"] .said .off{visibility:hidden}
+  /* Nobody reads sideways: the line somebody asked for comes to the foot of the window. */
+  html[data-vd-theme="scale"] .said .key:target{position:fixed;z-index:6;inset:auto 0 0;width:auto;margin:0;padding:14px 20px 6px;scroll-margin:0;writing-mode:horizontal-tb;white-space:normal;font-size:1.9rem;line-height:1;background:var(--vd-x2);color:var(--vd-ki)}
+  html[data-vd-theme="scale"] .said .key:target q{padding:0;background:none}
+  html[data-vd-theme="scale"] .said .key:target a{margin-top:2px;padding:12px 0}
+  html[data-vd-theme="scale"] .said .key:target+li{visibility:visible}
+  html[data-vd-theme="scale"] .stop{padding-right:14px}
+  html[data-vd-theme="scale"] #sources .grid,html[data-vd-theme="scale"] .route{grid-template-columns:minmax(0,1fr)}
+  html[data-vd-theme="scale"] .route li:not(:last-child){border-right:3px solid var(--vd-i);border-bottom:0}
+  html[data-vd-theme="scale"] section:not(.hero) .most p{padding-inline:9px}
+  html[data-vd-theme="scale"] .most b{font-size:1.7rem}
+}

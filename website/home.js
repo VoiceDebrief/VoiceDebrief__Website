@@ -36,7 +36,7 @@ import { loadWorkflow, pathUsd } from './app/workflow.js'
 import { fetchKeyStatus } from './app/openrouter.js'
 import { refusal } from './app/audio-normalise.js'
 import { baseName, textFile, pictureFile, download, zip } from './shared/save-files.js'
-import { plain } from './components/vd-workflow/v0/v0.1/v0.1.5/vd-workflow.js'
+import { plain } from './components/vd-workflow/v0/v0.1/v0.1.6/vd-workflow.js'
 
 // Which designs those are is in vd-theme.js, which marks the page with it.
 const onTrial = () => document.documentElement.hasAttribute('data-vd-trial')
@@ -102,8 +102,23 @@ const pence = (usd) => {
     return p >= 100 ? `£${(p / 100).toFixed(2)}` : p >= 10 ? `${Math.round(p)}p` : p >= 0.1 ? `${p.toFixed(1)}p` : 'under 0.1p'
 }
 
+/* How long a recording is, for the designs that show it: in seconds, or 0 where the
+   browser cannot say. The file is opened here and goes nowhere. */
+const lengthOf = (f) => new Promise((done) => {
+    const audio = new Audio(), address = URL.createObjectURL(f)
+    const over = (seconds) => { clearTimeout(late); URL.revokeObjectURL(address); done(isFinite(seconds) ? seconds : 0) }
+    const late = setTimeout(over, 8000, 0)
+    audio.preload = 'metadata'
+    audio.onloadedmetadata = () => over(audio.duration)
+    audio.onerror = () => over(0)
+    audio.src = address
+})
+/* The scripted call is 1 min 37 s long. The page says so wherever it shows it. */
+const DEMO_SECONDS = 97
+
 const panel = document.querySelector('vd-workflow')
-if (panel) main()
+// A design may have to fetch its part of the tool first (vd-workflow.js, MODULES).
+if (panel) customElements.whenDefined('vd-workflow').then(main)
 
 function main() {
     /* THE MOUNT MUST BE IN THE DOCUMENT. The infographic renderer appends
@@ -169,8 +184,9 @@ function main() {
             panel.setQuote(fmtGbp(pathUsd(def, o)), { plain: pence(pathUsd(def, o)), more: pence(drawn) })
         } catch { panel.setQuote('') }
     }
-    /* Boil it down has the price in its first sentence, before there is a recording. */
-    const priced = () => { if (!file && document.documentElement.dataset.vdTheme === 'boil') quote() }
+    /* Boil it down has the price in its first sentence and The machine has it in red
+       numbers, both before there is a recording. */
+    const priced = () => { if (!file && ['boil', 'machine'].includes(document.documentElement.dataset.vdTheme)) quote() }
     window.addEventListener('vd:theme-changed', priced)
     priced()
 
@@ -214,6 +230,7 @@ function main() {
         file = f
         panel.setFile({ name: f.name, bytes: f.size })
         quote()
+        lengthOf(f).then((seconds) => { if (file === f) panel.setLength(seconds) })
     }
     panel.addEventListener('vd:reset', () => { leave(); file = null })
     panel.addEventListener('vd:back', leave)
@@ -237,7 +254,7 @@ function main() {
     async function start(o, demo = false) {
         leave()
         const mine = live = { demo, stopped: false, ended: false, got: {} }
-        panel.startRun(steps(o, demo), { infographic: o.infographic, demo })
+        panel.startRun(steps(o, demo), { infographic: o.infographic, demo, seconds: demo ? DEMO_SECONDS : 0 })
         try { await boot } catch (e) { mine.ended = true; return live === mine ? notLoaded(e) : undefined }
         if (live !== mine || mine.stopped) return
         try {

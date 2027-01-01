@@ -4,7 +4,7 @@
 Colour lives in ONE file — website/vd-tokens.css — which declares five --vd-*
 schemes and derives from them the --wa-* names the shipped components read and
 the --navy/--ink/… names the static pages read. Since the design trial (issue
-052) it also declares four DESIGNS: a design is a scheme that redefines shape
+052) it also declares seven DESIGNS: a design is a scheme that redefines shape
 and type as well. That arrangement only holds if four things stay true, and none
 of them is self-enforcing:
 
@@ -132,7 +132,9 @@ def sheets_the_site_ships():
 
       - .css files under website/
       - <style> blocks inside pages and page templates
-      - component styles, which are a sibling .css OR inline in the .js
+      - component styles, which are a sibling .css OR inline in the .js, or in a
+        module beside it: vd-workflow keeps one for each design that sets the
+        tool out its own way
 
     The third route was missed on the first pass of this check, and
     wa-site-nav — on every page of the site — sat with 26 hardcoded colours and
@@ -182,11 +184,9 @@ def sheets_the_site_ships():
             if m in seen:
                 continue
             seen.add(m)
-            name = m.split('/')[0]
-            for ext in ('css', 'js'):
-                p = os.path.join(SITE, 'components', m, f'{name}.{ext}')
-                if os.path.exists(p):
-                    files.append(p)
+            folder = os.path.join(SITE, 'components', m)
+            if os.path.isdir(folder):
+                files += [os.path.join(folder, n) for n in sorted(os.listdir(folder)) if n.endswith(('.css', '.js'))]
     return files + pages, pages
 
 

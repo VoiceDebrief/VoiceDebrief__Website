@@ -190,7 +190,7 @@ const KEPT = [
     'There is no plan, no credit and no card on this site',
     'Site content under CC BY 4.0, code under Apache 2.0.',
 ]
-const footer = sharedFooter(read('components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js')).html
+const footer = sharedFooter(read('components/vd-footer/v0/v0.1/v0.1.1/vd-footer.js')).html
 test('what was to stay is there word for word, in every design', () => {
     for (const [d, html] of Object.entries(home)) {
         const said = words(html.replace(/<\/span><span>/g, '</span> <span>').replace('<vd-footer>', footer))
@@ -237,7 +237,7 @@ test('the page for an address that is not there works at any depth', () => {
 })
 
 test('the About page can be found, by a person, a search engine and an agent', () => {
-    const nav = read('components/wa-site-nav/v0/v0.1/v0.1.16/wa-site-nav.js')
+    const nav = read('components/wa-site-nav/v0/v0.1/v0.1.17/wa-site-nav.js')
     assert.match(nav, /'\/about\/', 'About and contact'/)
     assert.match(readFileSync(path.join(site, '../scripts/build_content.py'), 'utf8'), /\('\/about\/', None\)/)
     assert.match(read('llms.txt'), /https:\/\/voicedebrief\.ai\/about\//)

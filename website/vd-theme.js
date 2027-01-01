@@ -1,12 +1,12 @@
 /* vd-theme.js — how the site looks, chosen and remembered (issue 060).
 
-   Five colour schemes and four trial designs ship in vd-tokens.css. This is the
+   Five colour schemes and seven trial designs ship in vd-tokens.css. This is the
    few lines that let a person pick one.
 
    THE DESIGN TRIAL (issue 052, 29 Dec 2026). The header menu used to list the
-   five colours. While the trial runs it lists five designs instead: Signal,
-   which is today's page and stays the default, and the four candidates.
-   Five designs in five colours each would be twenty-five versions to keep
+   five colours. While the trial runs it lists eight designs instead: Signal,
+   which is today's page and stays the default, and the seven candidates.
+   Eight designs in five colours each would be forty versions to keep
    working, so the other four colours are off the menu for now. They are not gone:
    `offered` only decides what the menu shows, and anyone who had already chosen
    Night, Paper, Blueprint or Ember still gets it.
@@ -38,6 +38,16 @@
    keeps a passage for the designs it names. A page's own words are the page: they
    are what a search engine reads, and what is there without JavaScript.
 
+   WHAT ONLY ONE DESIGN NEEDS. The last three are long to describe, so the home
+   page keeps their rules in files of their own:
+
+     <link rel="stylesheet" href="/home-scale.css" data-design="scale" disabled>
+
+   A browser does not fetch a sheet that is disabled. apply() enables the one
+   whose design is on, before the page is painted, and everybody else, Signal's
+   visitors first of all, never downloads it. These links stand above this script
+   in the page, because it has to find them.
+
    THE LOCK. A page may pin itself with data-vd-theme-lock="<key>", and the
    workbench does. Its nine wa-* components still read colour through the
    --wa-* bridge, where one name does two jobs — a card SURFACE and ink on the
@@ -65,6 +75,9 @@
         copies:    { label: 'Three copies', note: 'Blue, with coloured sheets',  offered: true, short: 'Copies' },
         reply:     { label: 'The reply',    note: 'Orange, a message thread',    offered: true, short: 'Reply' },
         boil:      { label: 'Boil it down', note: 'Red, big where it matters',   offered: true, short: 'Boil' },
+        scale:     { label: 'To scale',     note: 'Yellow, a tape measure',      offered: true, short: 'Scale' },
+        talk:      { label: 'All talk',     note: 'Mint, a talking mouth',       offered: true, short: 'Talk' },
+        machine:   { label: 'The machine',  note: 'Teal, an answering machine',  offered: true, short: 'Machine' },
         night:     { label: 'Night',        note: 'Dark, green',                 offered: false },
         paper:     { label: 'Paper',        note: 'Warm off-white, terracotta',  offered: false },
         blueprint: { label: 'Blueprint',    note: 'White, electric blue',        offered: false },
@@ -74,7 +87,7 @@
     // The designs on trial, and the only list of them. Stylesheets, the header,
     // the tool and the support chat ask for the attribute this puts on the page,
     // and it decides which set of words the page shows.
-    var TRIAL = { markedup: true, copies: true, reply: true, boil: true }
+    var TRIAL = { markedup: true, copies: true, reply: true, boil: true, scale: true, talk: true, machine: true }
 
     // What was chosen on this page. Only needed by a browser that refuses to
     // store it: without this the page changed and the menu went on naming the
@@ -102,6 +115,9 @@
         // picker can show what is selected rather than what is painted.
         root.setAttribute('data-vd-theme-chosen', name)
         root.toggleAttribute('data-vd-trial', TRIAL[use] === true)
+        document.querySelectorAll('link[data-design]').forEach(function (sheet) {
+            sheet.disabled = sheet.getAttribute('data-design') !== use
+        })
         document.querySelectorAll('vd-words').forEach(words)
         return use
     }
@@ -159,14 +175,14 @@
         },
     }
 
-    // Each design's font, asked for here instead of when the stylesheet has been
+    // Each design's typefaces, asked for here instead of when the stylesheet has been
     // read and the first line laid out. Less time in the stand-in, and less of the
     // page moving under somebody who has started to read.
-    var FONT = { markedup: 'atkinson-hyperlegible-next', copies: 'archivo', reply: 'gabarito', boil: 'anek-latin' }
+    var FONT = { markedup: ['atkinson-hyperlegible-next'], copies: ['archivo'], reply: ['gabarito'], boil: ['anek-latin'],
+        scale: ['sofia-sans-extra-condensed', 'sofia-sans'], talk: ['gasoek-one', 'rubik'], machine: ['golos-text'] }
 
-    var font = FONT[apply(stored())]
-    if (font) {
+    ;(FONT[apply(stored())] || []).forEach(function (font) {
         document.head.append(Object.assign(document.createElement('link'),
             { rel: 'preload', as: 'font', type: 'font/woff2', crossOrigin: '', href: '/fonts/' + font + '.woff2' }))
-    }
+    })
 })()

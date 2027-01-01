@@ -153,10 +153,11 @@
 
 
 /* ── The design trial (issue 052, 29 Dec 2026) ───────────────────────────────
-   Four candidate designs, chosen from the header menu next to Signal, which
+   Seven candidate designs, chosen from the header menu next to Signal, which
    stays the default. Each one is a scheme like the five above, so every page
    follows it in colour and type. The home page also gets a layout of its own,
-   in /home-designs.css.
+   in /home-designs.css or, for the last three, in a file that only they load:
+   /home-scale.css, /home-talk.css and /home-machine.css.
 
    Every design must declare the same names, exactly as every scheme must
    (check_themes.py). Beyond the scheme set, that is all of Shape and type, plus:
@@ -164,14 +165,19 @@
      --vd-desk          what the home page and the header sit on
      --vd-font-btn      the header's own buttons, which keep the browser's face
                         in Signal
-     --vd-x1/-x2/-x3    the three colours of the worked example: highlighters in
+     --vd-font-head     headings. Two of the designs have a second typeface for
+                        them, and in the others it is the one they have
+     --vd-x1/-x2/-x3    the three colours a design works with: highlighters in
                         Marked up, sheets of paper in Three copies, messages in
-                        The reply, three strengths of one colour in Boil it down
+                        The reply, three strengths of one colour in Boil it down,
+                        the blade, the red line and the steel in To scale, lips,
+                        tongue and mint in All talk, plastic, the red key and the
+                        plastic's edge in The machine
 
    WHEN THE TRIAL ENDS: keep the winner's blocks, delete the others here, in
    vd-theme.js, in app/themes/index.json, in home-designs.css, page-designs.css and
    app/app-designs.css, and the passages index.html keeps for them (data-in). Delete
-   the fonts nobody uses. */
+   the home-*.css and .js of the last three, and the fonts nobody uses. */
 
 /* Self-hosted, because the CSP allows no other origin for a font. A browser
    fetches one only when a design that uses it is on screen, so Signal pays
@@ -187,6 +193,16 @@
    read as 16px anywhere else on this site. */
 @font-face { font-family:"Anek Latin"; font-weight:100 800; font-stretch:75% 125%; font-display:swap; size-adjust:106%;
   src:url("/fonts/anek-latin.woff2") format("woff2"); }
+@font-face { font-family:"Sofia Sans"; font-weight:1 1000; font-display:swap;
+  src:url("/fonts/sofia-sans.woff2") format("woff2"); }
+@font-face { font-family:"Sofia Sans Extra Condensed"; font-weight:1 1000; font-display:swap;
+  src:url("/fonts/sofia-sans-extra-condensed.woff2") format("woff2"); }
+@font-face { font-family:"Gasoek One"; font-weight:400 900; font-display:swap;
+  src:url("/fonts/gasoek-one.woff2") format("woff2"); }
+@font-face { font-family:"Rubik"; font-weight:300 900; font-display:swap;
+  src:url("/fonts/rubik.woff2") format("woff2"); }
+@font-face { font-family:"Golos Text"; font-weight:400 900; font-display:swap;
+  src:url("/fonts/golos-text.woff2") format("woff2"); }
 /* What is on screen until each of those arrives: the reader's own Arial, scaled
    to take up the same room. Without it every heading wrapped differently for a
    moment, and the page below it moved. */
@@ -213,6 +229,24 @@
   size-adjust:116.1%; ascent-override:82.2%; descent-override:18.2%; line-gap-override:0%; }
 @font-face { font-family:"Anek stand-in"; font-weight:601 900; font-stretch:121% 125%; src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");
   size-adjust:125.2%; ascent-override:76.2%; descent-override:16.9%; line-gap-override:0%; }
+@font-face { font-family:"Sofia stand-in"; font-weight:200 600; src:local("Arial"),local("Liberation Sans"),local("Roboto");
+  size-adjust:96.6%; ascent-override:93.1%; descent-override:31%; line-gap-override:0%; }
+@font-face { font-family:"Sofia stand-in"; font-weight:601 900; src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");
+  size-adjust:91.2%; ascent-override:98.7%; descent-override:32.9%; line-gap-override:0%; }
+@font-face { font-family:"Sofia Extra stand-in"; font-weight:200 600; src:local("Arial"),local("Liberation Sans"),local("Roboto");
+  size-adjust:65.2%; ascent-override:138.1%; descent-override:46%; line-gap-override:0%; }
+@font-face { font-family:"Sofia Extra stand-in"; font-weight:601 900; src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");
+  size-adjust:67.2%; ascent-override:133.9%; descent-override:44.6%; line-gap-override:0%; }
+@font-face { font-family:"Gasoek stand-in"; font-weight:400 900; src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");
+  size-adjust:114.2%; ascent-override:101.6%; descent-override:25.4%; line-gap-override:0%; }
+@font-face { font-family:"Rubik stand-in"; font-weight:200 600; src:local("Arial"),local("Liberation Sans"),local("Roboto");
+  size-adjust:105.1%; ascent-override:89.5%; descent-override:23.8%; line-gap-override:0%; }
+@font-face { font-family:"Rubik stand-in"; font-weight:601 900; src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");
+  size-adjust:104%; ascent-override:90.4%; descent-override:24%; line-gap-override:0%; }
+@font-face { font-family:"Golos stand-in"; font-weight:200 600; src:local("Arial"),local("Liberation Sans"),local("Roboto");
+  size-adjust:108.1%; ascent-override:90.7%; descent-override:20.4%; line-gap-override:0%; }
+@font-face { font-family:"Golos stand-in"; font-weight:601 900; src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");
+  size-adjust:102.5%; ascent-override:95.5%; descent-override:21.4%; line-gap-override:0%; }
 
 /* Marked up: the words that matter in a voice note, highlighted. */
 [data-vd-theme="markedup"] {
@@ -230,7 +264,7 @@
 
   --vd-r-panel:12px; --vd-r-card:10px; --vd-r-ctl:9px; --vd-r-chip:999px;
   --vd-font:"Atkinson Hyperlegible Next","Atkinson stand-in","Atkinson Hyperlegible",Verdana,system-ui,sans-serif;
-  --vd-font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --vd-font-btn:var(--vd-font);
+  --vd-font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --vd-font-btn:var(--vd-font); --vd-font-head:var(--vd-font);
   --vd-caps:none; --vd-track:0; --vd-lbl:1.36;
 
   --vd-desk:#FFFFFF; --vd-x1:#A9DCFF; --vd-x2:#FFB3CF; --vd-x3:#FFE34D;
@@ -252,7 +286,7 @@
 
   --vd-r-panel:3px; --vd-r-card:3px; --vd-r-ctl:3px; --vd-r-chip:3px;
   --vd-font:"Archivo","Archivo stand-in","Arial Narrow",Arial,system-ui,sans-serif;
-  --vd-font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --vd-font-btn:var(--vd-font);
+  --vd-font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --vd-font-btn:var(--vd-font); --vd-font-head:var(--vd-font);
   --vd-caps:none; --vd-track:0; --vd-lbl:1.36;
 
   --vd-desk:#2338C4; --vd-x1:#FFFFFF; --vd-x2:#FFE98A; --vd-x3:#FBC6D6;
@@ -274,7 +308,7 @@
 
   --vd-r-panel:26px; --vd-r-card:22px; --vd-r-ctl:22px; --vd-r-chip:999px;
   --vd-font:"Gabarito","Gabarito stand-in","Trebuchet MS",system-ui,sans-serif;
-  --vd-font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --vd-font-btn:var(--vd-font);
+  --vd-font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --vd-font-btn:var(--vd-font); --vd-font-head:var(--vd-font);
   --vd-caps:none; --vd-track:0; --vd-lbl:1.36;
 
   --vd-desk:#FF7A1A; --vd-x1:#FFFFFF; --vd-x2:#3A0D12; --vd-x3:#FFD9B8;
@@ -297,10 +331,79 @@
 
   --vd-r-panel:0px; --vd-r-card:0px; --vd-r-ctl:27px; --vd-r-chip:999px;
   --vd-font:"Anek Latin","Anek stand-in","Avenir Next",Verdana,system-ui,sans-serif;
-  --vd-font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --vd-font-btn:var(--vd-font);
+  --vd-font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --vd-font-btn:var(--vd-font); --vd-font-head:var(--vd-font);
   --vd-caps:none; --vd-track:0; --vd-lbl:1.36;
 
   --vd-desk:#FFFFFF; --vd-x1:#FF4A63; --vd-x2:#FF8D9C; --vd-x3:#FFC4CB;
+}
+
+/* To scale: a tape measure, pulled out to the length of one voice note. */
+[data-vd-theme="scale"] {
+  --vd-p:#FFFFFF; --vd-b:#EEF1F2; --vd-c:#FFFFFF; --vd-l:#C6CCD0; --vd-L:#5F676C;
+  --vd-i:#000000; --vd-t:#000000; --vd-m:#3B4145; --vd-f:#3B4145;
+  --vd-a:#000000; --vd-ai:#FFD21F; --vd-at:#000000;
+  --vd-tn:#FFF3BF; --vd-tl:#E0B400; --vd-ti:#000000;
+  --vd-wl:#8F6A00; --vd-wb:#FFF8DC; --vd-wi:#5E4600; --vd-ws:#3F2F00;
+  --vd-e:#B80019; --vd-sh:rgba(0,0,0,.18); --vd-pz:#000000; --vd-ps:#EEF1F2;
+  --vd-off:#E2E6E8; --vd-offi:#3B4145;
+  --vd-k:#000000; --vd-k2:#333333;
+  --vd-ki:#FFFFFF; --vd-km:#D5DADD; --vd-kl:rgba(255,255,255,.24);
+  --vd-scrim:rgba(0,0,0,.62);
+  --vd-sw:repeating-linear-gradient(90deg,#000000 0 1.5px,#FFD21F 1.5px 4px);
+
+  --vd-r-panel:0px; --vd-r-card:0px; --vd-r-ctl:0px; --vd-r-chip:0px;
+  --vd-font:"Sofia Sans","Sofia stand-in",Bahnschrift,"DIN Alternate",system-ui,sans-serif;
+  --vd-font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --vd-font-btn:var(--vd-font);
+  --vd-font-head:"Sofia Sans Extra Condensed","Sofia Extra stand-in","Arial Narrow",Impact,sans-serif;
+  --vd-caps:none; --vd-track:0; --vd-lbl:1.36;
+
+  --vd-desk:#FFD21F; --vd-x1:#FFD21F; --vd-x2:#D8001D; --vd-x3:#CFD4D8;
+}
+
+/* All talk: one mouth, on toothpaste mint. Every other colour comes out of it. */
+[data-vd-theme="talk"] {
+  --vd-p:#FFFFFF; --vd-b:#EAFAF3; --vd-c:#FFFFFF; --vd-l:#BCE3D2; --vd-L:#4F8A75;
+  --vd-i:#5B0B1F; --vd-t:#5B0B1F; --vd-m:#7B3145; --vd-f:#7B3145;
+  --vd-a:#5B0B1F; --vd-ai:#FFFFFF; --vd-at:#C20E24;
+  --vd-tn:#FFE7EC; --vd-tl:#FFA3B8; --vd-ti:#5B0B1F;
+  --vd-wl:#8F6A00; --vd-wb:#FFF8DC; --vd-wi:#5E4600; --vd-ws:#3F2F00;
+  --vd-e:#B3101F; --vd-sh:rgba(91,11,31,.18); --vd-pz:#5B0B1F; --vd-ps:#EAFAF3;
+  --vd-off:#F3E1E5; --vd-offi:#7B3145;
+  --vd-k:#5B0B1F; --vd-k2:#3F0413;
+  --vd-ki:#FFFFFF; --vd-km:#FFD3DC; --vd-kl:rgba(255,255,255,.2);
+  --vd-scrim:rgba(91,11,31,.62);
+  --vd-sw:radial-gradient(ellipse 60% 34%,#5B0B1F 96%,#E3122F);
+
+  --vd-r-panel:34px; --vd-r-card:26px; --vd-r-ctl:27px; --vd-r-chip:999px;
+  --vd-font:"Rubik","Rubik stand-in","Trebuchet MS",Verdana,system-ui,sans-serif;
+  --vd-font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --vd-font-btn:var(--vd-font);
+  --vd-font-head:"Gasoek One","Gasoek stand-in",Impact,"Arial Black",sans-serif;
+  --vd-caps:none; --vd-track:0; --vd-lbl:1.36;
+
+  --vd-desk:#B4EBD2; --vd-x1:#E3122F; --vd-x2:#FFA3B8; --vd-x3:#B4EBD2;
+}
+
+/* The machine: an answering machine on a teal wall, and one red key. */
+[data-vd-theme="machine"] {
+  --vd-p:#FFFFFF; --vd-b:#F4F0E4; --vd-c:#FFFFFF; --vd-l:#CFC8B4; --vd-L:#7A7360;
+  --vd-i:#000000; --vd-t:#000000; --vd-m:#3A4442; --vd-f:#3A4442;
+  --vd-a:#000000; --vd-ai:#FFFFFF; --vd-at:#0A5F5A;
+  --vd-tn:#E3F5F2; --vd-tl:#17B5A6; --vd-ti:#04302D;
+  --vd-wl:#8F6A00; --vd-wb:#FFF8DC; --vd-wi:#5E4600; --vd-ws:#3F2F00;
+  --vd-e:#B81E06; --vd-sh:rgba(4,48,45,.22); --vd-pz:#000000; --vd-ps:#F4F0E4;
+  --vd-off:#E6E1D1; --vd-offi:#3A4442;
+  --vd-k:#04302D; --vd-k2:#0A5F5A;
+  --vd-ki:#FFFFFF; --vd-km:#C4E2DD; --vd-kl:rgba(255,255,255,.2);
+  --vd-scrim:rgba(4,48,45,.62);
+  --vd-sw:radial-gradient(circle,#FF3B1F 38%,#F4F0E4 42% 58%,#17B5A6 62%);
+
+  --vd-r-panel:20px; --vd-r-card:12px; --vd-r-ctl:8px; --vd-r-chip:8px;
+  --vd-font:"Golos Text","Golos stand-in","Segoe UI",system-ui,sans-serif;
+  --vd-font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --vd-font-btn:var(--vd-font);
+  --vd-font-head:var(--vd-font);
+  --vd-caps:none; --vd-track:0; --vd-lbl:1.36;
+
+  --vd-desk:#17B5A6; --vd-x1:#F4F0E4; --vd-x2:#FF3B1F; --vd-x3:#CFC8B4;
 }
 
 /* What sits straight on a coloured desk: the header, the footer and the page
@@ -318,6 +421,18 @@
   --vd-p:var(--vd-desk); --vd-l:rgba(58,13,18,.26); --vd-L:rgba(58,13,18,.6);
   --vd-t:#3A0D12; --vd-m:#4A1417; --vd-f:#4A1417; --vd-at:#3A0D12;
   --vd-tl:#3A0D12;
+}
+[data-vd-theme="scale"] :is(wa-site-nav,vd-footer,.vd-desk,.page-head,div.hero) {
+  --vd-p:var(--vd-desk); --vd-l:rgba(0,0,0,.34); --vd-L:#000000;
+  --vd-m:#2B2300; --vd-f:#2B2300; --vd-tn:rgba(255,255,255,.5); --vd-tl:#000000;
+}
+[data-vd-theme="talk"] :is(wa-site-nav,vd-footer,.vd-desk,.page-head,div.hero) {
+  --vd-p:var(--vd-desk); --vd-l:rgba(91,11,31,.28); --vd-L:rgba(91,11,31,.7);
+  --vd-m:#5B0B1F; --vd-f:#5B0B1F; --vd-at:#5B0B1F; --vd-tn:rgba(255,255,255,.5); --vd-tl:#5B0B1F;
+}
+[data-vd-theme="machine"] :is(wa-site-nav,vd-footer,.vd-desk,.page-head,div.hero) {
+  --vd-p:var(--vd-desk); --vd-l:rgba(0,0,0,.28); --vd-L:rgba(0,0,0,.7);
+  --vd-m:#04302D; --vd-f:#04302D; --vd-at:#000000; --vd-tn:rgba(255,255,255,.34); --vd-tl:#000000;
 }
 
 

@@ -32,7 +32,8 @@
    at "running" for 86 seconds with nothing behind it (Dinis, from QA). Nothing
    short of drawing one catches that.
 
-   Run: node tests/integration/home-workflow.test.mjs */
+   Run: node tests/integration/home-workflow.test.mjs
+   Or 4 alone, in the designs named: node tests/integration/home-workflow.test.mjs scale talk */
 
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
@@ -46,6 +47,7 @@ const SITE_DIR = process.env.SITE_DIR || path.join(repo, 'website')
 const TOOLS_ORIGIN = process.env.TOOLS_ORIGIN || 'https://dev.tools.sgraph.ai'
 const MIRROR_DIR = process.env.MIRROR_DIR || ''
 const PORT = 8133
+const ONLY = process.argv.slice(2)
 
 let failures = 0
 const check = (name, ok, extra = '') => {
@@ -83,7 +85,9 @@ const painted = (sel) => page.evaluate((s) => {
     return !!n && getComputedStyle(n).display !== 'none' && n.getBoundingClientRect().height > 0
 }, sel)
 
-try {
+/* ── the tool, in Signal ───────────────────────────────────────────────── */
+
+async function theTool () {
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'domcontentloaded' })
     await page.waitForFunction(() => document.querySelector('vd-workflow')?.shadowRoot?.querySelector('.panel'),
         null, { timeout: 20000 })
@@ -359,12 +363,17 @@ try {
         fit.natural === 1600 && fit.img > 0 && fit.img <= fit.pane + 0.5, JSON.stringify(fit))
     check('no page errors on the drawing run', p2errs.length === 0, p2errs.slice(0, 3).join(' | '))
     await p2.close()
+}
 
+/* ── what the designs can break ────────────────────────────────────────── */
+
+async function theDesigns () {
     /* ── 7. the designs on trial (issue 052) ─────────────────────────────
        Only layout is asked about here, so nothing outside this origin answers.
        The engine is left LOADING rather than refused: that is the first screen a
        visitor gets, and a refusal would swap it for an error. */
-    const DESIGNS = ['signal', 'markedup', 'copies', 'reply', 'boil']
+    const DESIGNS = ['signal', 'markedup', 'copies', 'reply', 'boil', 'scale', 'talk', 'machine']
+        .filter(d => !ONLY.length || d === 'signal' || ONLY.includes(d))
     // Two of these are what a laptop leaves a page under its tabs and toolbar, and
     // 390x664 is a phone with the browser's own bars showing.
     const SIZES = [[1440, 900], [1366, 768], [1280, 720], [1100, 1000], [1010, 900], [900, 1000], [768, 1024], [390, 844], [390, 664], [360, 740]]
@@ -409,7 +418,8 @@ try {
             first: Math.round(Math.max(...lines.map(r => r.bottom), ...[document.querySelector('h1'), document.querySelector('.lede'),
                 sr.querySelector('[data-act=demo]')].map(e => e.getBoundingClientRect().bottom))),
             // One of the examples, with the line that says what it is.
-            example: [shown('.example') && shown('.ex-note'), shown('.short') && shown('.short-note'), shown('.pot') && shown('.pot-note')].filter(Boolean).length,
+            example: ['example ex', 'short short', 'pot pot', 'pts pts', 'mum mum', 'paper paper'].map(s => s.split(' '))
+                .filter(([block, note]) => shown('.' + block) && shown(`.${note}-note`)).length,
             // Room between the words on a sheet and the line printed at its foot.
             // Offsets, because the sheets lie at an angle.
             foot: Math.min(...[...document.querySelectorAll('.example .ex-foot')].filter(f => f.offsetHeight > 1).map(f =>
@@ -558,7 +568,11 @@ try {
     await p3.reload({ waitUntil: 'load' })
     check('a chosen design is still in force on the next visit', (await measure(p3)).design === 'copies')
     await p3.context().close()
+}
 
+try {
+    if (!ONLY.length) await theTool()
+    await theDesigns()
     check('no page errors', errs.length === 0, errs.slice(0, 3).join(' | '))
 } catch (e) {
     check('test run completed', false, e.message)

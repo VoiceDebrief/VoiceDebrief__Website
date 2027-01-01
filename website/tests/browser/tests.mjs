@@ -18,7 +18,7 @@ import { validateWorkflow, pathFor, pathUsd, maxUsd, runWorkflow } from '../../a
 import { ORIGIN, fmtGbp, USD_TO_GBP } from '../../app/config.js'
 import { sniffAudio, normaliseAudioFile } from '../../app/audio-normalise.js'
 import { debugStore } from '../../app/debug-store.js'
-import '../../components/wa-site-nav/v0/v0.1/v0.1.16/wa-site-nav.js'
+import '../../components/wa-site-nav/v0/v0.1/v0.1.17/wa-site-nav.js'
 import '../../components/wa-locale-picker/v0/v0.1/v0.1.5/wa-locale-picker.js'
 import '../../components/vd-boil/v0/v0.1/v0.1.0/vd-boil.js'
 import { newsScript, speak, wirePage, publishApi, bytesToBase64, VOICES } from '../../tools/text-to-speech/tts-tool.js'

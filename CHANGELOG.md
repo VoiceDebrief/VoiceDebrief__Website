@@ -16,6 +16,14 @@ the Updates page is the story. One entry per tag, newest first, grounded in
 
 ---
 
+## Unreleased
+
+**Three more designs, on their way into the menu: To scale, All talk and The machine**
+(issue 052). In progress on the work branch. To scale has its main page and its tool;
+the other two have their colours, header and footer so far.
+
+---
+
 ## [v0.1.36](https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/compare/v0.1.35...v0.1.36) — 1 Jan 2027
 
 **A fifth design to choose from: Boil it down** (issue 052). It is on trial, like

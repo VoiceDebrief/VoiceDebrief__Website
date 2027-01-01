@@ -39,6 +39,8 @@
      a blob: URL, and its inlined WASM needs 'wasm-unsafe-eval'). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval' https://dev.tools.sgraph.ai https://tools.sgraph.ai https://cdn.jsdelivr.net; connect-src 'self' https://dev.tools.sgraph.ai https://tools.sgraph.ai https://openrouter.ai https://cdn.jsdelivr.net https://n8n.itwithus.com; style-src 'self' 'unsafe-inline' https://dev.tools.sgraph.ai https://tools.sgraph.ai https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="stylesheet" href="/vd-tokens.css">
+<!-- Fetched only in the design each one belongs to (vd-theme.js switches it on). -->
+<link rel="stylesheet" href="/home-scale.css" data-design="scale" disabled>
 <script src="/vd-theme.js"></script>
 <style>
 /* Support chat (@n8n/chat 2.4.2): brand it with the site's accent token, so it
@@ -221,8 +223,8 @@
      is scoped to a design, so Signal never matches one. After the page's own
      styles, because it has to win ties with them. -->
 <link rel="stylesheet" href="/home-designs.css">
-<script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.16/wa-site-nav.js"></script>
-<script type="module" src="/components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js"></script>
+<script type="module" src="/components/wa-site-nav/v0/v0.1/v0.1.17/wa-site-nav.js"></script>
+<script type="module" src="/components/vd-footer/v0/v0.1/v0.1.1/vd-footer.js"></script>
 <script type="module" src="/components/vd-boil/v0/v0.1/v0.1.0/vd-boil.js"></script>
 <script type="module" src="/home.js"></script>
 <script type="module" src="/shared/vd-chat.js"></script>
@@ -294,6 +296,11 @@
       <!-- The same heading for a screen reader while the pot is away. One of the two at a time. -->
       <p class="pot-gone" role="heading" aria-level="1" data-in="boil">Boil a voice note down to what matters</p>
 
+      <!-- To scale. The page is a tape measure as long as one voice note. The debrief
+           is its first eleven seconds, and /home-scale.js sets how long a second is. -->
+      <h1 data-in="scale">Two minutes of talking, read in eleven seconds</h1>
+      <p class="lede" data-in="scale">VoiceDebrief writes up voice notes, so you don’t have to sit through them.
+        <span class="extra">This page is as long as one, to scale: 2 minutes 12 seconds.</span></p>
       <div class="hero-words vd-desk" data-in="markedup copies reply">
         <h1 data-in="markedup">Turn a voice note into a written debrief</h1>
         <p class="lede" data-in="markedup">Add a recording. Get back what was said, the key points
@@ -425,6 +432,22 @@
            destroy a half-drawn SVG. -->
       <div id="infographic-mount" slot="infographic"></div>
     </vd-workflow>
+
+    <!-- What a design shows after the tool: on a phone it comes under it. -->
+    <template>
+      <div class="pts" id="debrief" tabindex="-1" role="group" aria-labelledby="pts-name" data-in="scale">
+        <h2 id="pts-name">Your builder, about the bathroom</h2>
+        <ul>
+          <li><span>The leak is behind the shower. The floor is fine.</span> <a href="#s0-20">said at 0:20</a></li>
+          <li><span>It adds £340 and two days.</span> <a href="#s0-42">0:42</a></li>
+          <li><span>Your green tile is discontinued.</span> <a href="#s1-17">1:17</a></li>
+          <li><span>Pick a new tile by Thursday.</span> <a href="#s1-29">1:29</a></li>
+          <li><span>Be in on Monday at eight. There’s no water until lunchtime.</span> <a href="#s1-42">1:42</a></li>
+        </ul>
+        <p class="pts-note">This is a scripted example, not a real recording.</p>
+      </div>
+      <p class="stop" data-in="scale"><b>0:11</b> <span>You’ve finished. He has just got past “Right. So.”</span></p>
+    </template><vd-words hidden></vd-words>
   </section>
 
   <section id="sources" data-own>
@@ -554,6 +577,7 @@
         <label class="t2"><input type="radio" name="topic" value="2"> <span>Migration</span></label>
         <label class="t3"><input type="radio" name="topic" value="3"> <span>Budget</span></label>
       </div>
+      <p class="to-scale" data-in="scale">Every length here is to scale.</p>
       <div class="gets-wave">
         <svg viewBox="0 0 364 40" preserveAspectRatio="none" aria-hidden="true" data-in="markedup copies reply">
           <rect class="t1" x="44.7" y="1" width="78.4" height="38" rx="4"/>
@@ -561,10 +585,17 @@
           <rect class="t3" x="235.1" y="1" width="93" height="38" rx="4"/>
           <use href="#vd-wave"/>
         </svg>
-        <span>1 min 37 s</span>
+        <!-- On the tape the three stretches stand where they were said, and nothing else. -->
+        <svg viewBox="0 0 364 40" preserveAspectRatio="none" aria-hidden="true" data-in="scale">
+          <rect class="t1" x="44.7" y="0" width="78.4" height="40"/>
+          <rect class="t2" x="126.1" y="0" width="106" height="40"/>
+          <rect class="t3" x="235.1" y="0" width="93" height="40"/>
+        </svg>
+        <span>1 min 37 s<span data-in="scale"> to hear</span></span>
       </div>
       <div class="gets-said">
         <h3>What was said</h3>
+        <p class="len" data-in="scale"><i style="--w:54.1"></i> <span>52 s to read</span></p>
         <p>“Three things from the Thursday call. First, the Nakamura contract: legal came back and
           they’re fine with the indemnity clause as drafted, but they want the termination notice
           moved from <mark class="t1">thirty days to sixty</mark>. … Second thing, the migration.
@@ -577,6 +608,7 @@
       </div>
       <div class="gets-written">
         <h3>The debrief</h3>
+        <p class="len" data-in="scale"><i style="--w:39.2"></i> <span>38 s to read, with what to do</span></p>
         <ul>
           <li class="t1"><b>Nakamura contract:</b> legal accept the indemnity clause as drafted. The
             counterparty wants termination notice at 60 days rather than 30; the speaker’s view is to
@@ -632,7 +664,7 @@
         <p class="note">Illustration only</p>
       </div>
       <div class="gets-foot">
-        <p data-in="markedup copies reply">This is a scripted example. We added the highlights to show where each point came from.</p>
+        <p data-in="markedup copies reply scale">This is a scripted example. We added the highlights to show where each point came from.</p>
         <p data-in="boil">This is a scripted example. We made some words larger to show where each point came from.</p>
         <a class="btn btn-primary" href="#add" data-tool="demo">Watch the sample</a>
         <p class="film">Or see the workbench in use:
@@ -691,8 +723,9 @@
         <h3>The most one run can cost</h3>
         <div class="most">
           <p><b>Up to 8.7p</b> <span>Transcript, translation and debrief</span></p>
-          <p><b>Up to 24p in total</b> <span data-in="markedup copies reply">With an infographic, only if you tick it</span><span data-in="boil">With an infographic, only if you ask for one</span></p>
+          <p><b>Up to 24p in total</b> <span data-in="markedup copies reply scale">With an infographic, only if you tick it</span><span data-in="boil">With an infographic, only if you ask for one</span></p>
         </div>
+        <p class="pence" aria-hidden="true" data-in="scale"><span>0</span> <span>5</span> <span>10</span> <span>15</span> <span>20</span> <span>25<i>&nbsp;pence</i></span></p>
         <h3>A guide to what it does cost</h3>
         <div class="cost-rows">
           <div class="cost-row"><span>A 42-second note, transcript + debrief</span> <span>~£0.003</span></div>
@@ -746,6 +779,60 @@
         <a class="btn btn-quiet" href="https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription">View the code</a>
       </div>
     </section>
+
+    <!-- To scale: the blade behind all of it, and the whole note printed down its side
+         at the second each line is said. It comes last here, and lies behind. -->
+    <div class="blade" data-in="scale">
+      <p class="marks" aria-hidden="true"><span style="--t:20">0:20</span> <span style="--t:30">0:30</span> <span style="--t:40">0:40</span> <span style="--t:50">0:50</span> <span style="--t:60" class="min">1:00</span> <span style="--t:70">1:10</span> <span style="--t:80">1:20</span> <span style="--t:90">1:30</span> <span style="--t:100">1:40</span> <span style="--t:110">1:50</span> <span style="--t:120" class="min">2:00</span> <span style="--t:130">2:10</span></p>
+      <ol class="said" aria-label="The whole voice note, as it was said">
+        <li style="--t:14.39">I thought it’d be the waste. It’s</li>
+        <li style="--t:17.27">always the waste. It wasn’t the waste.</li>
+        <li class="key" id="s0-20" tabindex="-1" style="--t:20.15"><q>The leak’s behind the shower, it’s not under the floor</q> <a href="#debrief">Back to the debrief</a></li>
+        <li style="--t:24.26">so that’s good news, sort of. Your</li>
+        <li style="--t:27.14">floor’s fine. Lovely floor, that. Who did</li>
+        <li style="--t:30.02">that floor? Anyway. It does mean the</li>
+        <li style="--t:32.9">wall’s got to come off, which I</li>
+        <li style="--t:35.78">know, I know, nobody wants to hear</li>
+        <li style="--t:38.65">that. So I’ve had a look at</li>
+        <li style="--t:41.53">it, and</li>
+        <li class="key" id="s0-42" tabindex="-1" style="--t:42.36"><q>it’s another three hundred and forty</q> <a href="#debrief">Back to the debrief</a></li>
+        <li style="--t:44.82">that’s with the board and the new</li>
+        <li style="--t:47.7">valve, and</li>
+        <li class="key" id="s0-48" tabindex="-1" style="--t:48.52"><q>it’ll put two days on the job.</q> <a href="#debrief">Back to the debrief</a></li>
+        <li style="--t:51.4">I did try my mate for the</li>
+        <li style="--t:54.28">valve, he owes me one, but he’s</li>
+        <li style="--t:57.16">in Tenerife. What else. Oh, the tiles.</li>
+        <li style="--t:60.04">So your tiles, the green ones, I</li>
+        <li style="--t:62.92">rang the place and he goes, hang</li>
+        <li style="--t:65.79">on, I’ll check, and I was on</li>
+        <li style="--t:68.67">hold for, honestly, it must have been</li>
+        <li style="--t:71.55">twenty minutes, listening to that music, and</li>
+        <li style="--t:74.43">then he comes back and goes, no,</li>
+        <li class="key" id="s1-17" tabindex="-1" style="--t:77.31"><q>they’ve stopped making them.</q> <a href="#debrief">Back to the debrief</a></li>
+        <li style="--t:78.95">Gutted. They were nice, them. But he’s</li>
+        <li style="--t:81.83">got two that are close, I’ll send</li>
+        <li style="--t:84.71">you the pictures, well, Lee will, he’s</li>
+        <li style="--t:87.59">better with the pictures.</li>
+        <li class="key" id="s1-29" tabindex="-1" style="--t:89.23"><q>You need to pick one by Thursday</q> <a href="#debrief">Back to the debrief</a></li>
+        <li style="--t:92.11">or he can’t get them to us</li>
+        <li style="--t:94.99">in time, because they come from Leeds,</li>
+        <li style="--t:97.87">or Leicester, one of the L ones.</li>
+        <li style="--t:100.75">And then, all being well,</li>
+        <li class="key" id="s1-42" tabindex="-1" style="--t:102.8"><q>we’re starting Monday at eight</q> <a href="#debrief">Back to the debrief</a></li>
+        <li style="--t:104.86">so if somebody could be in to</li>
+        <li style="--t:107.74">open up. And you won’t have any</li>
+        <li style="--t:110.62">water, sorry,</li>
+        <li class="key" id="s1-51" tabindex="-1" style="--t:111.44"><q>there’s no water till lunchtime on the Monday</q> <a href="#debrief">Back to the debrief</a></li>
+        <li style="--t:114.73">so fill the kettle and that. I</li>
+        <li style="--t:117.61">think that’s it. Is that it? Lee,</li>
+        <li style="--t:120.49">is that it? He says that’s it.</li>
+        <li style="--t:123.36">Oh, and we left the ladder, don’t</li>
+        <li style="--t:126.24">worry about the ladder. Right, I’m going</li>
+        <li style="--t:129.12">in the tunnel. Cheers. Bye. Bye. Bye.</li>
+      </ol>
+    </div>
+    <div class="you" hidden data-in="scale"><p><span class="long">If you’d pressed play, you’d</span><span class="brief">You’d</span> be at <output>0:00</output></p><button type="button">Pause</button></div>
+    <script type="module" src="/home-scale.js" data-in="scale"></script>
   </template><vd-words hidden></vd-words>
 
 </div>
@@ -769,6 +856,10 @@
 
 <!-- The designs on trial: every page, grouped by what a visitor wants. -->
 <template>
+  <div class="end" data-in="scale">
+    <p>2:12. He’s gone into the tunnel.</p>
+    <a href="#debrief" class="rewind">Rewind the tape</a>
+  </div>
   <vd-footer></vd-footer>
 </template><vd-words hidden></vd-words>
 

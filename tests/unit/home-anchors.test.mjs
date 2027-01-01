@@ -45,7 +45,7 @@ test('the home page keeps every address it has published, once, in every design'
     }
 })
 
-const footer = sharedFooter(read('website/components/vd-footer/v0/v0.1/v0.1.0/vd-footer.js'))
+const footer = sharedFooter(read('website/components/vd-footer/v0/v0.1/v0.1.1/vd-footer.js'))
 
 test('the footer the designs on trial share leads somewhere, and to each place once', () => {
     const at = footer.links.map(l => l[0])
