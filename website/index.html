@@ -42,6 +42,7 @@
 <!-- Fetched only in the design each one belongs to (vd-theme.js switches it on). -->
 <link rel="stylesheet" href="/home-scale.css" data-design="scale" disabled>
 <link rel="stylesheet" href="/home-talk.css" data-design="talk" disabled>
+<link rel="stylesheet" href="/home-machine.css" data-design="machine" disabled>
 <script src="/vd-theme.js"></script>
 <style>
 /* Support chat (@n8n/chat 2.4.2): brand it with the site's accent token, so it
@@ -306,6 +307,10 @@
       <!-- All talk. One mouth, and somebody in it. /home-talk.js moves it. -->
       <h1 data-in="talk"><span>They talk.</span> <span>You read.</span></h1>
       <p class="lede" data-in="talk">VoiceDebrief writes down every word of a voice note, then the few that matter.</p>
+
+      <!-- The machine. The tool is an object, and what it has to say comes out of it on paper. -->
+      <h1 data-in="machine">An answering machine that writes</h1>
+      <p class="lede" data-in="machine">Put a voice note in. It writes down what was said, and what you have to do about it.</p>
       <div class="hero-words vd-desk" data-in="markedup copies reply">
         <h1 data-in="markedup">Turn a voice note into a written debrief</h1>
         <p class="lede" data-in="markedup">Add a recording. Get back what was said, the key points
@@ -474,6 +479,16 @@
         <p class="mum-who" aria-live="polite"><b>Mum, 6 min 12 s.</b><b hidden>Four things from 6 min 12 s. That’s Mum done.</b></p>
         <p class="mum-note">She’s a scripted example, not a real recording.</p>
       </div>
+
+      <!-- The machine has just written down a voice note, and this is hanging out of it. -->
+      <div class="paper" role="group" aria-label="Example" data-in="machine">
+        <p class="paper-who">Denise, from the café</p>
+        <p class="paper-note">1 min 22 s. A scripted example.</p>
+        <ul><li>40 sourdough on Saturday, not 30.</li><li>No rye this week.</li><li>Deliver by 7, because of the market.</li>
+          <li>The invoice goes to a new address. She’ll text it.</li></ul>
+        <p class="paper-do">To do</p>
+        <ul><li>Confirm with her today.</li></ul>
+      </div>
     </template><vd-words hidden></vd-words>
   </section>
 
@@ -641,7 +656,7 @@
           <use href="#vd-wave"/>
         </svg>
         <!-- The three stretches where they were said, and nothing else: on a tape, and as teeth. -->
-        <svg viewBox="0 0 364 40" preserveAspectRatio="none" aria-hidden="true" data-in="scale talk">
+        <svg viewBox="0 0 364 40" preserveAspectRatio="none" aria-hidden="true" data-in="scale talk machine">
           <rect class="t1" x="44.7" y="0" width="78.4" height="40"/>
           <rect class="t2" x="126.1" y="0" width="106" height="40"/>
           <rect class="t3" x="235.1" y="0" width="93" height="40"/>
@@ -719,9 +734,9 @@
         <p class="note">Illustration only</p>
       </div>
       <div class="gets-foot">
-        <p data-in="markedup copies reply scale talk">This is a scripted example. We added the highlights to show where each point came from.</p>
+        <p data-in="markedup copies reply scale talk machine">This is a scripted example. We added the highlights to show where each point came from.</p>
         <p data-in="boil">This is a scripted example. We made some words larger to show where each point came from.</p>
-        <a class="btn btn-primary" href="#add" data-tool="demo">Watch the sample</a>
+        <a class="btn btn-primary" href="#add" data-tool="demo"><span data-in="markedup copies reply boil scale talk">Watch the sample</span><span data-in="machine">Play the sample</span></a>
         <p class="film">Or see the workbench in use:
           <a href="videos/#chat-with-your-voice-memos">asking a recording questions, on film</a> (2 min 23 s).</p>
       </div>
@@ -730,9 +745,9 @@
     <section id="how">
       <h2 class="vd-desk">From recording to debrief in three steps</h2>
       <ol class="steps">
-        <li><b class="num">1</b> <h3>Add a recording</h3> <p>Nothing is sent yet.</p>
+        <li><vd-tape data-in="machine" aria-hidden="true">Thursday call</vd-tape><b class="num">1</b> <h3>Add a recording</h3> <p>Nothing is sent yet.</p>
           <p class="bit" aria-hidden="true"><span>Thursday call</span> <span>1 min 37 s</span></p></li>
-        <li><b class="num">2</b> <h3>Check the price, then add your key</h3> <p>You pay OpenRouter directly.</p>
+        <li><span class="led" data-in="machine" aria-hidden="true"><vd-digits value="8.7"></vd-digits> pence<br>at most</span><b class="num">2</b> <h3>Check the price, then add your key</h3> <p>You pay OpenRouter directly.</p>
           <p class="bit" aria-hidden="true"><span>Maximum cost</span> <b>8.7p</b></p></li>
         <li><b class="num">3</b> <h3>Read it, then keep it</h3> <p>Copy the debrief, or save every file.</p>
           <p class="bit" aria-hidden="true"><span>Thursday call - debrief.txt</span> <span>Saved</span></p></li>
@@ -749,15 +764,15 @@
     <section id="sources">
       <h2>Voice notes, memos, meetings and dictation</h2>
       <div class="grid">
-        <div class="card"><h3>Chat voice messages</h3> <span class="fmt">Opus, M4A</span>
+        <div class="card"><vd-tape data-in="machine" aria-hidden="true"></vd-tape><h3>Chat voice messages</h3> <span class="fmt">Opus, M4A</span>
           <p>On a phone, share the message and save it to Files. On a computer, download it.</p></div>
-        <div class="card"><h3>Voice Memos</h3> <span class="fmt">M4A</span>
+        <div class="card"><vd-tape data-in="machine" aria-hidden="true"></vd-tape><h3>Voice Memos</h3> <span class="fmt">M4A</span>
           <p>Tap Share, then Save to Files.</p></div>
-        <div class="card"><h3>Android recorder</h3> <span class="fmt">M4A</span>
+        <div class="card"><vd-tape data-in="machine" aria-hidden="true"></vd-tape><h3>Android recorder</h3> <span class="fmt">M4A</span>
           <p>Look in Files, under Recordings or Sounds.</p></div>
-        <div class="card"><h3>Meeting recordings</h3> <span class="fmt">MP3, M4A</span>
+        <div class="card"><vd-tape data-in="machine" aria-hidden="true"></vd-tape><h3>Meeting recordings</h3> <span class="fmt">MP3, M4A</span>
           <p>Download the audio from Zoom, Teams or Meet. A file can be up to 25 MB.</p></div>
-        <div class="card"><h3>Dictaphones and cameras</h3> <span class="fmt">WAV, MP3</span>
+        <div class="card"><vd-tape data-in="machine" aria-hidden="true"></vd-tape><h3>Dictaphones and cameras</h3> <span class="fmt">WAV, MP3</span>
           <p>Copy the file off the device.</p></div>
         <div class="card"><h3>Anything else</h3>
           <p>If your device can produce an audio file, this will read it. <span class="more">We read the
@@ -778,7 +793,7 @@
         <h3>The most one run can cost</h3>
         <div class="most">
           <p><b>Up to 8.7p</b> <span>Transcript, translation and debrief</span></p>
-          <p><b>Up to 24p in total</b> <span data-in="markedup copies reply scale talk">With an infographic, only if you tick it</span><span data-in="boil">With an infographic, only if you ask for one</span></p>
+          <p><b>Up to 24p in total</b> <span data-in="markedup copies reply scale talk">With an infographic, only if you tick it</span><span data-in="machine">With an infographic, only if you switch it on</span><span data-in="boil">With an infographic, only if you ask for one</span></p>
         </div>
         <p class="pence" aria-hidden="true" data-in="scale"><span>0</span> <span>5</span> <span>10</span> <span>15</span> <span>20</span> <span>25<i>&nbsp;pence</i></span></p>
         <h3>A guide to what it does cost</h3>
@@ -889,6 +904,7 @@
     <div class="you" hidden data-in="scale"><p><span class="long">If you’d pressed play, you’d</span><span class="brief">You’d</span> be at <output>0:00</output></p><button type="button">Pause</button></div>
     <script type="module" src="/home-scale.js" data-in="scale"></script>
     <script type="module" src="/home-talk.js" data-in="talk"></script>
+    <script type="module" src="/home-machine.js" data-in="machine"></script>
   </template><vd-words hidden></vd-words>
 
 </div>

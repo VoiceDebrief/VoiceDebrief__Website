@@ -1,0 +1,259 @@
+/* home-machine.css — the main page in The machine (issue 052).
+
+   Only somebody who has this design on downloads it: vd-theme.js switches the sheet
+   on, before the page is painted. What all the designs on trial share is in
+   /home-designs.css. That sheet is further down the page and would win every tie,
+   so each rule here says html as well.
+
+   The tool is an object: an answering machine, standing on a shelf. What it has to say
+   comes out of its top on paper, so whatever was written by it is on white paper with a
+   torn edge, all the way down. The rest is what comes in the box with one.
+
+     .hero         the wall, the headline, and the paper hanging out of the machine.
+                   The shelf under it is the tool's own, with the statement on its front
+     #example      under the shelf: the buttons, the tape, and three printouts
+     #how          a leaflet in three folds
+     #sources      a row of cassettes
+     #cost         the bill
+     #privacy      the sockets, and one that nobody can find
+     #workbench    a question, and the answer on paper
+     #open         the wall again
+
+   The buttons are made like the machine's: they go down when they are pressed. */
+
+html[data-vd-theme="machine"]{--plastic:color-mix(in srgb,var(--vd-i) 91%,var(--vd-c));
+  --torn:conic-gradient(from 135deg at 50% 0,transparent,black 1deg 89deg,transparent 90deg) 0 0/14px 7px repeat-x;--air:clamp(52px,6.6vw,100px)}
+html[data-vd-theme="machine"] body{background:var(--vd-desk)}
+html[data-vd-theme="machine"] .wrap{overflow-x:clip}
+html[data-vd-theme="machine"] :is(h1,h2){font-weight:900;line-height:.94;letter-spacing:-.035em;text-wrap:balance;color:inherit}
+html[data-vd-theme="machine"] section h2{font-size:clamp(36px,5.4vw,80px)}
+html[data-vd-theme="machine"] h3{font-size:1.4rem;line-height:1.1;font-weight:900;letter-spacing:-.03em;color:inherit}
+html[data-vd-theme="machine"] section:not(.hero){padding-block:var(--air)}
+html[data-vd-theme="machine"] section :is(p,li,.lede,.note){font-size:1.08rem;line-height:1.45;color:inherit}
+html[data-vd-theme="machine"] section a:not(.btn){color:inherit;text-decoration-thickness:2px;text-underline-offset:.2em}
+html[data-vd-theme="machine"] section a:not(.btn):hover{text-decoration-thickness:4px}
+html[data-vd-theme="machine"] section :focus-visible{outline:4px solid var(--vd-i);outline-offset:3px;border-radius:5px;box-shadow:0 0 0 3px var(--vd-c)}
+/* A button, and the black it is set in. The quiet ones are flat. */
+html[data-vd-theme="machine"] .btn{min-height:54px;padding:8px 22px;border:0;border-radius:10px;font-size:1.1rem;line-height:1.15;font-weight:700;letter-spacing:-.02em}
+html[data-vd-theme="machine"] .btn-primary{margin:7px;padding-bottom:16px;border-radius:5px 5px 10px 10px;background:var(--vd-x1);color:var(--vd-i);box-shadow:inset 0 -9px 0 var(--vd-x3),0 0 0 7px var(--plastic);transition:transform .07s}
+html[data-vd-theme="machine"] .btn-primary:hover{background:var(--vd-c)}
+html[data-vd-theme="machine"] .btn-primary:active{padding-block:13px 11px;box-shadow:inset 0 -4px 0 var(--vd-x3),0 0 0 7px var(--plastic)}
+html[data-vd-theme="machine"] .btn-quiet{background:var(--plastic);color:var(--vd-c)}
+html[data-vd-theme="machine"] .btn-quiet:hover{background:var(--vd-k2);color:var(--vd-c)}
+html[data-vd-theme="machine"] section .btn-primary:focus-visible{outline-color:var(--vd-c);outline-offset:-4px;border-radius:5px 5px 10px 10px;box-shadow:inset 0 0 0 8px var(--vd-i),0 0 0 7px var(--plastic)}
+html[data-vd-theme="machine"] :is(.gets-foot,#privacy) :focus-visible{outline-color:var(--vd-ki);box-shadow:0 0 0 3px var(--vd-i)}
+html[data-vd-theme="machine"] .btns{align-items:center}
+
+/* ── The first screen ──────────────────────────────────────────────────── */
+
+html[data-vd-theme="machine"] .hero{--edge:38px;--bay:clamp(112px,min(calc(100svh - 708px),17vw),206px);--feed:clamp(222px,calc(100svh - 510px),312px);--slip:clamp(360px,34vw,470px);--slip-at:var(--edge);
+  display:grid;grid-template-columns:minmax(0,1fr) var(--slip);grid-template-rows:1fr auto auto;gap:0 clamp(24px,3.4vw,54px);padding:0 var(--gut)}
+html[data-vd-theme="machine"] .hero h1{grid-area:1/1;align-self:end;margin:0;padding:10px 0 0 var(--edge);font-size:clamp(44px,min(6.1vw,calc(17.4vh - 70px)),104px);line-height:.88}
+html[data-vd-theme="machine"] .hero .lede{grid-area:2/1;max-width:27em;padding-left:var(--edge);margin:clamp(8px,1.4vh,18px) 0 clamp(10px,1.8vh,26px);font-size:clamp(1.06rem,1.45vw,1.25rem);line-height:1.34}
+html[data-vd-theme="machine"] .hero vd-workflow{grid-area:3/1/4/-1}
+html[data-vd-theme="machine"] .hero.printing vd-workflow{--reels:running}
+html[data-vd-theme="machine"] .hero>*{overflow-anchor:none}
+
+html[data-vd-theme="machine"] .paper{--line:clamp(3px,calc((100svh - 655px)*.05),5px);grid-area:1/2/3/3;align-self:end;margin:8px var(--edge) 3px 0;padding:20px 21px 10px;background:var(--vd-c);color:var(--vd-i);font-size:clamp(14.5px,min(1.82vh,1.5vw),17px);
+  -webkit-mask:var(--torn),linear-gradient(black 0 0) 0 7px/100% 100% no-repeat;mask:var(--torn),linear-gradient(black 0 0) 0 7px/100% 100% no-repeat;animation:paper-feed 2.2s steps(11) both}
+@keyframes paper-feed{from{transform:translateY(100%);clip-path:inset(0 0 100%)}to{transform:none;clip-path:inset(0)}}
+html[data-vd-theme="machine"] section .paper :is(p,li){font-size:inherit;line-height:1.28}
+html[data-vd-theme="machine"] section .paper .paper-who{font-size:1.5em;line-height:1;font-weight:900;letter-spacing:-.035em}
+html[data-vd-theme="machine"] .paper .paper-note{margin-top:.2em}
+html[data-vd-theme="machine"] .paper ul{margin-top:.4em}
+html[data-vd-theme="machine"] .paper .paper-do{float:left;margin-right:.5em;padding-top:calc(var(--line) + 2px);font-weight:900}
+html[data-vd-theme="machine"] .paper .paper-do+ul{margin:0}
+html[data-vd-theme="machine"] .paper li{padding:var(--line) 0;border-top:2px solid var(--vd-i);text-wrap:balance}
+
+/* Its own paper takes the place of hers, and then that of the headline. */
+html[data-vd-theme="machine"] .hero:has(vd-workflow[paper]) .paper{visibility:hidden}
+html[data-vd-theme="machine"] .hero:has(vd-workflow[paper="sheet"]) .paper{display:none}
+html[data-vd-theme="machine"] .hero:has(vd-workflow[paper="sheet"]){padding-top:24px}
+html[data-vd-theme="machine"] .hero:has(vd-workflow[paper="sheet"]) :is(h1,.lede){position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%)}
+html[data-vd-theme="machine"] .hero:has(vd-workflow[state="results"]){padding-bottom:44px}
+
+/* ── Under the shelf: what comes back ──────────────────────────────────── */
+
+html[data-vd-theme="machine"] .gets{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.06fr) minmax(0,1.1fr);grid-template-rows:auto auto auto auto 1fr auto;gap:0 20px;background:var(--vd-k2);color:var(--vd-ki)}
+html[data-vd-theme="machine"] .gets>:is(h2,.topics,.gets-wave){grid-column:1/-1}
+/* The one that was pressed stays down. */
+html[data-vd-theme="machine"] .topics{gap:8px;margin-top:20px}
+html[data-vd-theme="machine"] section .topics p{margin-bottom:8px}
+html[data-vd-theme="machine"] .topics label{box-shadow:0 0 0 8px var(--plastic);margin-block:8px}
+html[data-vd-theme="machine"] .topics label:first-of-type{margin-left:8px;border-radius:5px 0 0 5px}
+html[data-vd-theme="machine"] .topics label:last-of-type{border-radius:0 5px 5px 0}
+html[data-vd-theme="machine"] .topics span{min-height:54px;padding:7px 24px 16px;border:0;border-radius:5px 5px 9px 9px;background:var(--vd-x1);box-shadow:inset 0 -9px 0 var(--vd-x3);color:var(--vd-i);font-size:1.08rem;font-weight:700;letter-spacing:-.02em;transition:transform .07s}
+html[data-vd-theme="machine"] .topics label:hover span{background:var(--vd-c)}
+html[data-vd-theme="machine"] .topics input:checked+span{transform:translateY(5px);background:var(--vd-x2);box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--vd-x2) 74%,var(--vd-i));font-weight:900}
+html[data-vd-theme="machine"] section .topics :focus-visible+span{outline:4px solid var(--vd-ki);outline-offset:3px}
+/* The tape itself, with the three stretches where it was said. */
+html[data-vd-theme="machine"] .gets-wave{display:block;margin:28px 0 20px;color:var(--vd-ki)}
+html[data-vd-theme="machine"] .gets-wave svg{height:30px;margin-bottom:6px;--hl:var(--vd-x2);background:color-mix(in srgb,color-mix(in srgb,var(--vd-x2) 50%,var(--vd-k2)),var(--vd-i) 42%)}
+html[data-vd-theme="machine"] :is(.gets-said,.gets-written,.gets-todo,.gets-drawn){align-self:start;padding:30px 26px 0;background:var(--vd-c);color:var(--vd-i)}
+html[data-vd-theme="machine"] :is(.gets-said,.gets-written,.gets-drawn){-webkit-mask:var(--torn),linear-gradient(black 0 0) 0 7px/100% 100% no-repeat;mask:var(--torn),linear-gradient(black 0 0) 0 7px/100% 100% no-repeat}
+html[data-vd-theme="machine"] :is(.gets-said,.gets-todo,.gets-drawn){padding-bottom:26px}
+html[data-vd-theme="machine"] .gets-said{grid-area:4/1/6/2}
+html[data-vd-theme="machine"] .gets-written{grid-area:4/2}
+html[data-vd-theme="machine"] .gets-todo{grid-area:5/2;padding-top:20px}
+html[data-vd-theme="machine"] .gets-drawn{grid-area:4/3/6/4}
+html[data-vd-theme="machine"] .gets h3{margin-bottom:8px;font-size:1.5rem}
+html[data-vd-theme="machine"] mark{padding:0 .04em .1em;background:linear-gradient(var(--vd-x2),var(--vd-x2)) 0 100%/var(--hs,100%) .2em no-repeat;color:inherit;font-weight:700;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+html[data-vd-theme="machine"] :is(.gets-written,.gets-todo) li{padding:8px 0;border-top:2px solid var(--vd-i);line-height:1.38}
+html[data-vd-theme="machine"] .gets-drawn{--ink:var(--vd-i);--on:var(--vd-i);--inv:var(--vd-ki);--bg:var(--vd-c);--chip:var(--vd-c);--hl:var(--vd-desk)}
+html[data-vd-theme="machine"] .gets-drawn .t2{--hl:var(--vd-x3)}
+html[data-vd-theme="machine"] .gets-drawn .t3{--hl:var(--vd-x2)}
+/* This face is wider than the one the picture was drawn with. */
+html[data-vd-theme="machine"] .gets-drawn text{letter-spacing:-.045em}
+html[data-vd-theme="machine"] .gets-drawn .h{font-weight:900}
+html[data-vd-theme="machine"] .gets-drawn .note{margin-top:8px;font-size:1rem}
+html[data-vd-theme="machine"] .gets-foot{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 40px;margin-top:28px}
+html[data-vd-theme="machine"] .gets-foot .btn{grid-area:1/2/3/3}
+
+/* ── The leaflet ───────────────────────────────────────────────────────── */
+
+html[data-vd-theme="machine"] .steps{margin-top:clamp(22px,2.8vw,38px)!important;background:var(--vd-c);color:var(--vd-i)}
+html[data-vd-theme="machine"] .steps li{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:0 .45rem;padding:clamp(22px,2.4vw,34px)}
+html[data-vd-theme="machine"] .steps li+li{background:linear-gradient(90deg,color-mix(in srgb,var(--vd-k) 17%,transparent),transparent 9%)}
+html[data-vd-theme="machine"] .steps :is(vd-tape,.led,.bit){grid-column:1/-1;grid-row:1;justify-self:start;margin-bottom:20px}
+html[data-vd-theme="machine"] .steps vd-tape{width:calc(120px*300/190);--stripe:var(--vd-x2);--shell:var(--plastic)}
+html[data-vd-theme="machine"] .steps .led{display:flex;align-items:center;gap:14px;height:120px;padding:4px 22px 0;border-radius:10px;background:color-mix(in srgb,var(--vd-x2) 10%,var(--vd-i));color:color-mix(in srgb,var(--vd-x2) 62%,var(--vd-c));line-height:1.2;font-weight:600}
+html[data-vd-theme="machine"] .steps vd-digits{height:72px;margin-right:6px}
+html[data-vd-theme="machine"] .steps :has(vd-tape,.led) .bit{display:none}
+html[data-vd-theme="machine"] .steps .bit{align-self:end;flex-direction:column;justify-content:flex-start;gap:0;width:min(250px,100%);min-height:120px;padding:24px 18px 10px;background:var(--vd-desk);font-weight:700;line-height:1.3;
+  -webkit-mask:var(--torn),linear-gradient(black 0 0) 0 7px/100% 100% no-repeat;mask:var(--torn),linear-gradient(black 0 0) 0 7px/100% 100% no-repeat}
+html[data-vd-theme="machine"] .steps .bit span+span{margin-top:7px;padding-top:7px;border-top:2px solid;font-weight:400}
+html[data-vd-theme="machine"] .num,html[data-vd-theme="machine"] .steps h3{grid-row:2;font-size:clamp(1.3rem,1.9vw,1.65rem);line-height:1.08;font-weight:900;letter-spacing:-.035em}
+html[data-vd-theme="machine"] .steps li>p:not(.bit){grid-column:1/-1;margin-top:7px}
+html[data-vd-theme="machine"] .how-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 40px;margin-top:26px}
+html[data-vd-theme="machine"] .how-foot p{max-width:31em}
+
+/* ── Cassettes ─────────────────────────────────────────────────────────── */
+
+html[data-vd-theme="machine"] :is(#sources,#workbench){background:var(--vd-x1)}
+html[data-vd-theme="machine"] #sources .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:30px clamp(14px,1.7vw,22px);margin-top:clamp(24px,3vw,42px)}
+html[data-vd-theme="machine"] .card{position:relative;display:block;padding:0;border:0;border-radius:0;background:none;container-type:inline-size}
+html[data-vd-theme="machine"] .card vd-tape{margin-bottom:13px;--shell:var(--plastic)}
+html[data-vd-theme="machine"] .card:nth-child(even) vd-tape{--stripe:var(--vd-x2)}
+/* The name of each is what is written on its label. */
+html[data-vd-theme="machine"] .card:not(:last-child) h3{position:absolute;left:8.4cqi;right:8.4cqi;top:4.2cqi;height:15.4cqi;display:grid;align-content:center;font-size:6.9cqi;line-height:1.02;font-weight:800;letter-spacing:-.03em}
+html[data-vd-theme="machine"] .card .fmt{display:block;font-family:inherit;font-size:1.08rem;font-weight:900;letter-spacing:-.02em;color:inherit}
+html[data-vd-theme="machine"] section .card p{margin-top:3px;line-height:1.4}
+/* The line that covers all the others is as large as it is true. */
+html[data-vd-theme="machine"] .card:last-child{grid-column:1/-1;margin-top:clamp(12px,2vw,30px)}
+html[data-vd-theme="machine"] .card:last-child h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html[data-vd-theme="machine"] section .card:last-child p{max-width:22em;margin:0;font-size:clamp(1.7rem,3.3vw,3.1rem);line-height:1.02;font-weight:900;letter-spacing:-.035em;text-wrap:balance}
+html[data-vd-theme="machine"] .card .more{display:block;max-width:40em;margin-top:12px;font-size:1.08rem;line-height:1.45;font-weight:400;letter-spacing:0}
+html[data-vd-theme="machine"] #sources>.note{max-width:46em;margin:6px 0 24px}
+
+/* ── The bill ──────────────────────────────────────────────────────────── */
+
+html[data-vd-theme="machine"] #cost{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);grid-template-rows:auto auto 1fr;gap:0 clamp(30px,5vw,80px)}
+html[data-vd-theme="machine"] #cost .lede{margin:18px 0 22px}
+html[data-vd-theme="machine"] #cost .btns{align-self:start}
+html[data-vd-theme="machine"] .prices{grid-area:1/2/4/3;padding:clamp(26px,3vw,42px) clamp(20px,3vw,44px) clamp(20px,2.6vw,34px);background:var(--vd-c);color:var(--vd-i);
+  -webkit-mask:var(--torn),linear-gradient(black 0 0) 0 7px/100% 100% no-repeat;mask:var(--torn),linear-gradient(black 0 0) 0 7px/100% 100% no-repeat}
+html[data-vd-theme="machine"] .prices h3{font-size:clamp(1.4rem,2.1vw,1.8rem)}
+html[data-vd-theme="machine"] .most{display:block;margin:14px 0 30px;border-top:4px solid var(--vd-i)}
+html[data-vd-theme="machine"] .most p{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline;gap:20px;padding:9px 0 10px;border-bottom:2px solid var(--vd-i)}
+html[data-vd-theme="machine"] .most b{flex:none;font-size:clamp(1.6rem,2.7vw,2.4rem);line-height:1;font-weight:900;letter-spacing:-.045em}
+html[data-vd-theme="machine"] .prices .cost-rows{display:block;margin:10px 0 16px;border-top:2px solid var(--vd-i)}
+html[data-vd-theme="machine"] .prices .cost-row{padding:10px 0;border:0;border-bottom:2px solid var(--vd-i);font-size:1.08rem;line-height:1.35}
+html[data-vd-theme="machine"] .cost-row span:last-child{font-family:inherit;font-size:1.16rem;font-weight:900;letter-spacing:-.025em}
+html[data-vd-theme="machine"] .prices .note{font-size:1rem}
+
+/* ── The sockets ───────────────────────────────────────────────────────── */
+
+html[data-vd-theme="machine"] #privacy{background:var(--vd-k);color:var(--vd-ki)}
+html[data-vd-theme="machine"] .route{gap:0;margin:clamp(24px,3.4vw,48px) 0 clamp(20px,2.6vw,34px)}
+html[data-vd-theme="machine"] section .route li{padding:128px 24px 0 0;border:0;border-radius:0}
+html[data-vd-theme="machine"] .route b{font-size:clamp(1.3rem,1.9vw,1.7rem);line-height:1.1;font-weight:900;letter-spacing:-.03em}
+html[data-vd-theme="machine"] .route li:nth-child(n)::before{content:"";position:absolute;left:0;right:auto;top:8px;width:92px;height:92px;margin:0;border:0;border-radius:16px;background:radial-gradient(circle at 50% 46%,var(--vd-i) 18px,transparent 18.7px) var(--vd-x1);box-shadow:inset 0 -7px 0 var(--vd-x3)}
+html[data-vd-theme="machine"] .route li:nth-child(n):last-child::before{border:4px dashed var(--vd-x1);background:none;box-shadow:none}
+/* A cord from the middle of one to the middle of the next. Nobody knows where the second one goes. */
+html[data-vd-theme="machine"] .route li:nth-child(n):not(:last-child)::after{content:"";position:absolute;z-index:1;left:46px;right:auto;top:-11px;width:100%;height:124px;margin:0;border:0;transform:none;background:var(--vd-x2);
+  -webkit-mask:var(--cord) 0 0/100% 100% no-repeat;mask:var(--cord) 0 0/100% 100% no-repeat;
+  --cord:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 124' preserveAspectRatio='none'%3E%3Cpath d='M0 62C144 213 224 -57 400 62' fill='none' stroke='black' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E")}
+html[data-vd-theme="machine"] .route li:last-child::after{content:none}
+html[data-vd-theme="machine"] .route li:nth-child(2):not(:last-child)::after{width:calc(100% - 50px);
+  --cord:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 124' preserveAspectRatio='none'%3E%3Cpath d='M0 62C144 213 224 -57 394 62' fill='none' stroke='black' stroke-width='9' stroke-linecap='round' stroke-dasharray='4 17'/%3E%3C/svg%3E")}
+html[data-vd-theme="machine"] #privacy>p{max-width:42em;margin:0 0 14px}
+html[data-vd-theme="machine"] #privacy .point{font-weight:900;letter-spacing:-.01em}
+html[data-vd-theme="machine"] #privacy .btns{margin-top:24px}
+html[data-vd-theme="machine"] #privacy .btn-quiet{background:var(--vd-x1);color:var(--vd-i)}
+html[data-vd-theme="machine"] #privacy .btn-quiet:hover{background:var(--vd-c)}
+
+/* ── A question ────────────────────────────────────────────────────────── */
+
+html[data-vd-theme="machine"] #workbench{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(22px,2.8vw,38px) clamp(30px,5vw,80px)}
+html[data-vd-theme="machine"] #workbench h2{grid-column:1/-1}
+html[data-vd-theme="machine"] .ask{padding:0;border:0;border-radius:0;background:none}
+html[data-vd-theme="machine"] section .ask-q{margin:0;padding:16px 24px 20px;border-radius:12px 12px 0 0;background:var(--plastic);color:var(--vd-c);font-size:clamp(1.3rem,2.1vw,1.8rem);line-height:1.1;font-weight:900;letter-spacing:-.03em}
+html[data-vd-theme="machine"] section .ask-a{margin:0 18px;padding:20px 24px 26px;background:var(--vd-c);font-size:clamp(1.14rem,1.5vw,1.32rem);line-height:1.4;
+  --torn:conic-gradient(from -45deg at 50% 100%,transparent,black 1deg 89deg,transparent 90deg) 0 100%/14px 7px repeat-x;
+  -webkit-mask:var(--torn),linear-gradient(black 0 0) 0 -7px/100% 100% no-repeat;mask:var(--torn),linear-gradient(black 0 0) 0 -7px/100% 100% no-repeat}
+html[data-vd-theme="machine"] .ask .note{margin:14px 18px 0;font-size:1rem}
+html[data-vd-theme="machine"] .also ul{margin:10px 0 22px}
+html[data-vd-theme="machine"] .also li{padding:8px 0;border-top:2px solid var(--vd-i)}
+html[data-vd-theme="machine"] .also li:last-child{border-bottom:2px solid var(--vd-i)}
+html[data-vd-theme="machine"] #open .lede{margin:16px 0 24px}
+
+/* ── Smaller windows ───────────────────────────────────────────────────── */
+
+@media (max-width:1000px){
+  html[data-vd-theme="machine"] .hero{--edge:16px;--bay:150px;--feed:300px;--slip:clamp(300px,42vw,400px)}
+  html[data-vd-theme="machine"] .hero h1{font-size:clamp(44px,6.5vw,70px)}
+  html[data-vd-theme="machine"] .hero .lede{font-size:1.1rem}
+  html[data-vd-theme="machine"] .paper{font-size:16px;--line:4px}
+  html[data-vd-theme="machine"] .gets{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto}
+  html[data-vd-theme="machine"] .gets-said{grid-area:4/1/6/2}
+  html[data-vd-theme="machine"] .gets-drawn{grid-area:6/1/7/-1;margin-top:20px}
+  html[data-vd-theme="machine"] .steps .led{gap:6px;padding-inline:12px}
+  html[data-vd-theme="machine"] .steps vd-digits{height:56px}
+  html[data-vd-theme="machine"] #sources .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  html[data-vd-theme="machine"] .hero{--edge:0px;--feed:0px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+  html[data-vd-theme="machine"] .hero h1{font-size:clamp(38px,11.6vw,80px)}
+  html[data-vd-theme="machine"] .paper{grid-area:4/1;max-width:440px;margin:4px 0 34px;animation:none}
+  /* The example was torn off, and is under the shelf. */
+  html[data-vd-theme="machine"] .hero::after{content:"";grid-area:4/1;align-self:stretch;z-index:-1;margin:-1px calc(var(--gut)*-1) 0;background:var(--vd-k2)}
+  html[data-vd-theme="machine"] .hero{isolation:isolate}
+  html[data-vd-theme="machine"] .hero:has(vd-workflow[in-use]) :is(h1,.lede){position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%)}
+  html[data-vd-theme="machine"] .hero:has(vd-workflow[in-use]){padding-top:14px}
+  html[data-vd-theme="machine"] .hero:has(vd-workflow[paper])::after{content:none}
+  html[data-vd-theme="machine"] .hero:has(vd-workflow[paper]) .paper{display:none}
+  html[data-vd-theme="machine"] .gets{grid-template-columns:minmax(0,1fr)}
+  html[data-vd-theme="machine"] :is(.gets-said,.gets-written,.gets-todo,.gets-drawn,.gets-foot){grid-area:auto}
+  html[data-vd-theme="machine"] :is(.gets-written,.gets-drawn){margin-top:16px}
+  html[data-vd-theme="machine"] .gets-foot{grid-template-columns:minmax(0,1fr)}
+  html[data-vd-theme="machine"] .gets-foot .btn{grid-area:auto;justify-self:start;margin-block:12px}
+  html[data-vd-theme="machine"] .steps li+li{background:linear-gradient(color-mix(in srgb,var(--vd-k) 17%,transparent),transparent 22px)}
+  html[data-vd-theme="machine"] :is(#cost,#workbench){grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+  html[data-vd-theme="machine"] .prices{grid-area:auto;margin-top:30px}
+  html[data-vd-theme="machine"] .route{gap:26px}
+  html[data-vd-theme="machine"] section .route li{min-height:92px;padding:16px 0 0 112px}
+  html[data-vd-theme="machine"] .route li:nth-child(n)::before{top:0}
+  html[data-vd-theme="machine"] .route li:nth-child(n):not(:last-child)::after{bottom:auto;left:42px;top:42px;width:9px;height:calc(100% + 18px);-webkit-mask:none;mask:none;border-radius:5px}
+  html[data-vd-theme="machine"] .route li:nth-child(2):not(:last-child)::after{width:9px;background:repeating-linear-gradient(var(--vd-x2) 0 9px,transparent 9px 20px)}
+}
+@media (max-width:620px){
+  html[data-vd-theme="machine"] .hero{--bay:clamp(84px,calc(100svh - 626px),118px)}
+  html[data-vd-theme="machine"] .hero .lede{margin:8px 0 11px;font-size:1rem;line-height:1.32}
+  html[data-vd-theme="machine"] .topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-inline:8px}
+  html[data-vd-theme="machine"] .topics p{grid-column:1/-1;margin-inline:-8px}
+  html[data-vd-theme="machine"] .topics label{margin:0}
+  html[data-vd-theme="machine"] .topics label:first-of-type{margin:0;border-radius:5px 0 0}
+  html[data-vd-theme="machine"] .topics label:nth-of-type(2){border-radius:0 5px 0 0}
+  html[data-vd-theme="machine"] .topics label:nth-of-type(3){border-radius:0 0 0 5px}
+  html[data-vd-theme="machine"] .topics label:last-of-type{border-radius:0 0 5px}
+  html[data-vd-theme="machine"] .topics span{justify-content:center;padding-inline:8px}
+  html[data-vd-theme="machine"] .most p{gap:14px}
+  html[data-vd-theme="machine"] .most b{font-size:1.34rem}
+  html[data-vd-theme="machine"] .gets-said,html[data-vd-theme="machine"] :is(.gets-written,.gets-todo,.gets-drawn){padding-inline:18px}
+  html[data-vd-theme="machine"] #sources .grid{grid-template-columns:minmax(0,1fr);gap:20px}
+  html[data-vd-theme="machine"] .card:not(:last-child){display:grid;grid-template-columns:112px minmax(0,1fr);align-content:start;gap:0 16px;container-type:normal}
+  html[data-vd-theme="machine"] .card vd-tape{grid-area:1/1/4/2;margin:0;align-self:start}
+  html[data-vd-theme="machine"] .card:not(:last-child) h3{position:static;display:block;height:auto;font-size:1.24rem}
+  html[data-vd-theme="machine"] .card .fmt{margin-top:2px;font-weight:700}
+}
+@media (prefers-reduced-motion:reduce){html[data-vd-theme="machine"] .paper{animation:none}}

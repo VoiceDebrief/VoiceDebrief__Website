@@ -631,7 +631,8 @@ const BOIL_CSS = `
 
      name      the class on the panel
      css       added to the sheet
-     order     the parts of the body, in the order they stand
+     order     the parts of the body, in the order they stand. A list in it is some of
+               them in a box of their own, with the box's class first
      parts     more of them, by name, as HTML. They are drawn once and then left
                alone, for something that moves; `drawn` tells them what to do
      upright   true when the tabs are a column
@@ -1178,6 +1179,7 @@ ${this._stepRecordHtml()}`
                 after: '<div part="after" data-r="after"></div>',
                 ...own?.parts,
             }
+            const laid = (order) => order.map(part => Array.isArray(part) ? `<div class="${part[0]}">${laid(part.slice(1))}</div>` : parts[part]).join('\n    ')
             sr.innerHTML = `<style>${CSS}${TRIAL_CSS}${boil ? BOIL_CSS : ''}${own ? own.css : ''}</style>
 <div class="panel trial${boil ? ' boil' : ''}${own ? ' ' + own.name : ''}" part="panel">
   <div class="head" part="head">
@@ -1187,7 +1189,7 @@ ${this._stepRecordHtml()}`
   </div>
   <div class="demo" part="stamp" data-r="stamp"></div>
   <div class="body" part="body">
-    ${(own?.order || ['problem', 'main', 'arts', 'after']).map(name => parts[name]).join('\n    ')}
+    ${laid(own?.order || ['problem', 'main', 'arts', 'after'])}
   </div>
   <div data-r="foot"></div>
   ${PICKER}
@@ -1598,7 +1600,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c =>
    a minute, the average for adults reading silently in English (Brysbaert, 2019). */
 const clock = (seconds) => { const s = Math.round(seconds); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` }
 const reading = (text) => Math.max(1, Math.round(plain(text).split(/\s+/).filter(Boolean).length / 238 * 60))
-const HELP = { esc, md, plain, clock, reading }
+const HELP = { esc, md, plain, clock, reading, keyWords: KEY_WORDS }
 
 /* A design with a module of its own waits for it, so that nobody sees the tool
    change shape. Every other one starts at once. A page that drives the element waits
