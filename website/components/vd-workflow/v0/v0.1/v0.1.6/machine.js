@@ -3,14 +3,15 @@
    The tool is an answering machine. What it has to say comes out of its top on paper,
    and everything there is to press is a button on its front, in the same place in every
    state. A recording is a cassette with its name on the label. The red number is the most
-   a run can cost, and the red button is the only one that sends anything.
+   a run can cost, and a button that sends anything is red. No other one does.
 
      empty     the page has an example coming out of it, and the tape in it is hers
      ready     a slip with the name of the recording, and that nothing has been sent
      key       it asks for the key on paper, and the red button saves it
      running   the reels turn, the tape winds over, and the steps are printed
      results   all of it is on the paper. The machine is smaller and stays at the foot of
-               the window, so the paper is still coming out of it
+               the window, so the paper is still coming out of it. If there is no
+               infographic, the red button asks for one
 
    The page has to make room for the paper: nothing, a slip beside its headline, or a
    sheet where the headline was. The element says which in `paper`. */
@@ -180,6 +181,8 @@ const CSS = `
 .machine:has(>.caveat) .keys{grid-area:2/1/3/-1;margin:12px -24px 0}
 .machine:has(>.caveat) .keys .btn{font-size:1.02rem}
 .machine:has(>.caveat) .keys .red{font-size:1.25rem}
+.machine:has(>.caveat) .keys .more{flex-grow:1;font-size:1.02rem;font-weight:800;letter-spacing:-.02em}
+.machine [data-r=drawing] .btn{display:none}                     /* it is on the front, and red */
 .machine:is([data-is=results],[data-is=error]) .pane{max-height:none;overflow:visible}
 @media (min-width:1001px){
   .machine[data-is=error] :is(.err,.record)>*{max-width:72ch}
@@ -271,8 +274,9 @@ const sized = (n) => !n ? '' : n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1
 const facts = (t, h) => [t._demo ? '' : sized(t._file?.bytes), t.seconds ? h.clock(t.seconds) : ''].filter(Boolean).join(', ')
 
 /* The button that starts it has one name here, wherever the tool speaks of running. */
-const inOurWords = (text) => String(text ?? '').replace('Run it again', 'Write it down again').replace('to run this', 'to write this down')
+const inOurWords = (text) => String(text ?? '').replace('Run it again to', 'Press Write it down again to').replace('Run it again', 'Write it down again').replace('to run this', 'to write this down')
     .replace('and run again', 'and try again').replace('then run it again', 'then press Write it down again').replace(/(you can) run it again/i, '$1 have it written down again')
+    .replace('run them one at a time', 'add them one at a time')
 
 const key = (act, label, more = '') => `<button type="button" class="btn${more}" data-act="${act}">${label}</button>`
 const strip = (...keys) => `<div class="keys">${keys.filter(Boolean).join('')}</div>`
@@ -285,6 +289,7 @@ const STILL = 'Your recording is still in the machine.'
 export default {
     name: 'machine',
     css: CSS,
+    words: inOurWords,
     order: [['sheet', 'problem', 'main', 'arts'], ['box', 'face', 'after']],
     parts: {
         face: `<div class="face" part="face">
@@ -351,14 +356,18 @@ ${e.detail ? `<p class="detail">${h.esc(e.detail)}</p>` : ''}</div>${t._stepReco
            saved file would lose its stamp. */
         const done = state === 'results', kept = t._demo ? [] : tabs.filter(([id]) => id !== 'infographic' || t._pic === 'ready').map(([id]) => id)
         const here = kept.includes(tab), bench = done && r.transcript
+        /* A drawing is sent as well, so it is asked for with the red button. */
+        const undrawn = ['failed', 'stopped'].includes(t._pic), draws = r.transcript && !t._demo && (done ? undrawn || !t._pic : undrawn && tab === 'infographic')
+        const again = done && t._problem?.action
         const actions = done ? [] : (t._error?.actions || []).map(a => a.href
             ? `<a class="btn" href="${h.esc(a.href)}" target="_blank" rel="noopener">${h.esc(a.label)}</a>`
             : key(h.esc(a.event), h.esc(inOurWords(a.label)), a.event === 'retry' ? ' red' : ''))
         return strip(here && tab !== 'infographic' && key('copy', `Copy ${tab}`), here && key('save-one', `Save ${tab}`), kept.length > 1 && key('save-all', 'Save all files'),
-            bench && !t._demo && !t._pic && key('draw', `Draw an infographic${t._more ? `, up to ${h.esc(t._more)} more` : ''}`),
             bench && key('workbench', `Open this ${t._demo ? 'sample' : 'result'} in the workbench`),
             bench && t._demo && key(t._file ? 'back' : 'pick', t._file ? 'Back to your recording' : 'Add your own recording'),
-            ...actions.filter(a => !a.includes(' red')), ...actions.filter(a => a.includes(' red'))) + (bench
+            ...actions.filter(a => !a.includes(' red')),
+            draws && key('draw', `Draw an infographic${t._more ? `, up to ${h.esc(t._more)} more` : ''}`, ' red more'),
+            ...actions.filter(a => a.includes(' red')), again && key(h.esc(again.event), h.esc(inOurWords(again.label)), ' red')) + (bench
             ? also(t._demo ? 'That was the sample.' : r.costText ? `This run cost ${h.esc(r.costText)}, paid to OpenRouter.` : 'It’s written down.', `${
                 kept.length ? 'This page keeps no copy, so save what you need before you close it. ' : ''}In the workbench you can ask questions about it, redraw the infographic or change the instructions.`)
             : t._file ? also(STILL, kept.length ? 'This page keeps no copy, so save what you need before you close it.' : '') : '')

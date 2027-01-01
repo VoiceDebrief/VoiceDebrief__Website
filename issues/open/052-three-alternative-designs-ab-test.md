@@ -130,7 +130,7 @@ new ones are on the QA estate only.** The live site has the five it had.
   shut it, and then what mattered is printed on its teeth.
 - **The machine** (`machine`) bets on an object everybody has used. The tool is an
   answering machine: a cassette with the recording's name on it, switches, the most a run
-  can cost as a red number, and one red button, which is the only one that sends anything.
+  can cost as a red number, and a red button. Nothing is sent by a button that isn't red.
 
 Each is a whole site, as the four before them are, and each keeps the three rules of the
 tool: the statement about where a recording goes stands inside it, word for word, on the
@@ -142,6 +142,9 @@ That is its words at 238 a minute, the average for silent reading in English (Br
 2019). They say how long the recording is when the browser can. Neither is measured on a
 person. None of the three needs a run to return more than it does today: what is on the
 bars, the teeth and the paper is the debrief as it comes.
+
+**One repair in all seven on trial.** When the debrief could not be written and the rest
+could, the page said "Run it again to have another go" and had no such button. Now it has.
 
 Still open:
 

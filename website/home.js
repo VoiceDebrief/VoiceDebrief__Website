@@ -446,7 +446,8 @@ function main() {
             // recording. The panel stamps it at the top, above the artefacts.
             demo })
         if (onTrial() && !live.got.summary) panel.problem({ title: 'The debrief could not be written',
-            body: `The transcript below is complete. ${PICTURE_WHY[live.noSummary] || 'Run it again to have another go.'}` })
+            body: `The transcript below is complete. ${PICTURE_WHY[live.noSummary] || 'Run it again to have another go.'}`,
+            action: { label: 'Run it again', event: 'retry' } })
     })
 
     /* ── keeping it ────────────────────────────────────────────────────── */

@@ -109,9 +109,10 @@ const infographic = async (p, wanted) => {
     if (/^without/.test(await word.innerText()) === wanted) await word.click()
 }
 const NAMES = { run: /^Run/, again: 'Run it again', saveKey: 'Save key and run', sample: 'Watch the sample',
-    debrief: 'Debrief', transcript: 'Transcript', save: 'Save debrief' }
+    debrief: 'Debrief', transcript: 'Transcript', save: 'Save debrief', redraw: /^Try again, up to/ }
 const THEIRS = { boil: { debrief: 'The debrief', transcript: 'Every word', save: 'Save the debrief' },
-    machine: { run: 'Write it down', again: 'Write it down again', saveKey: 'Save key and write it down', sample: 'Play the sample' } }
+    machine: { run: 'Write it down', again: 'Write it down again', saveKey: 'Save key and write it down', sample: 'Play the sample',
+        redraw: /^Draw an infographic, up to/ } }
 const named = (p) => ({ ...NAMES, ...THEIRS[p.design] })
 /** What a tab is called. To scale writes how long it takes to read beside it. */
 const tabs = async (p) => (await p.locator(`${W} [role=tab]`).allTextContents()).map(t => t.replace(/\s+\d+:\d\d$/, '').trim()).join()
@@ -219,9 +220,24 @@ journey(TRIAL, 'a drawing that never comes', async (p, ok, say) => {
     await tab(p, 'Infographic').click()
     ok('it says so, instead of drawing for ever', await says(p, /could not be drawn/))
     say.picture = 'image'
-    await button(p, /^Try again, up to/).click()
+    await button(p, named(p).redraw).click()
     ok('and a second go works', await p.locator('#infographic-mount img').waitFor().then(() => true, () => false))
 }, { key: KEY, say: { picture: '404' } })
+
+/* A run that loses one step keeps the rest. What the page then tells somebody to do
+   has to be there to do. */
+journey(TRIAL, 'a debrief that could not be written', async (p, ok, say) => {
+    const { run, again, debrief, transcript } = named(p)
+    await load(p); await button(p, run).click(); await until(p, 'results')
+    ok('it says so', await says(p, /The debrief could not be written/))
+    ok('the transcript is there', await tab(p, transcript).count() === 1 && await tab(p, debrief).count() === 0, await tabs(p))
+    ok('the way to have another go has a button of that name', await says(p, new RegExp(`${again} to have another go`)) || await button(p, again).count() === 1)
+    say.status = {}
+    await button(p, again).click(); await until(p, 'results')
+    ok('and it writes the debrief', await tab(p, debrief).count() === 1, await tabs(p))
+    ok('which is no longer said to be missing', await says(p, /could not be written/, 200) !== '')
+    ok('from a run of its own', sent(p, 'transcribe').length === 2, p.log.map(x => x.step))
+}, { key: KEY, say: { status: { summary: 404 } } })
 
 /* The page has buttons for the tool in four other places. Each has to do what it
    says, and none may cost somebody the result they have. */
@@ -440,9 +456,9 @@ journey(['talk'], 'people are shut with a button, and say what mattered', async 
 
 /* ── only in The machine ───────────────────────────────────────────────── */
 
-/* The red button is the one that sends, and it has one name. Nothing else in the
-   tool is red, and nothing in it speaks of a "Run" that nobody can find. */
-journey(['machine'], 'the red button, and no other, sends something', async (p, ok) => {
+/* What sends something is red, and what isn't red sends nothing. The button that runs it
+   says what the machine does, and nothing speaks of a "Run" that nobody can find. */
+journey(['machine'], 'a red button, and no other, sends something', async (p, ok) => {
     const red = () => p.locator(`${W} .btn.red`).allTextContents().then(t => t.map(x => x.replace(/\s+/g, ' ').trim()).join())
     const loose = async () => /\b(Run|run it)\b.*/.exec(await p.locator(W).evaluate(e => e.shadowRoot.querySelector('.panel').innerText))?.[0] ?? ''
     const shows = (number) => p.waitForFunction(n => document.querySelector('vd-workflow').shadowRoot.querySelector('vd-digits').getAttribute('value') === n,
@@ -464,13 +480,20 @@ journey(['machine'], 'the red button, and no other, sends something', async (p, 
     await says(p, /refused that key/); words.push(await loose())
     await keyField(p).fill(KEY); await p.keyboard.press('Enter'); await until(p, 'error')
     seen.push(await red()); words.push(await loose())
-    ok('one button is red, and its name does not change', seen.join(' / ') ===
+    ok('one button is red, and it says what the machine does', seen.join(' / ') ===
         'Write it down, once you have chosen a recording / Write it down / Save key and write it down / Write it down again', seen.join(' / '))
     ok('and nothing calls it anything else', !words.join(''), words.filter(Boolean).join(' / '))
     p.say.status = {}
     await button(p, 'Write it down again').click(); await until(p, 'results')
     ok('the display shows what it came to', await shows('0.6'))
-    ok('and a finished result has nothing red left on it', await red() === '', await red())
+    ok('what is red on a result is what else can be sent', /^Draw an infographic, up to 16p more$/.test(await red()), await red())
+    const before = p.log.length
+    for (const name of ['Copy debrief', 'Save debrief', 'Save all files']) await button(p, name).click()
+    await p.waitForTimeout(300)
+    ok('no other button on it sends anything', p.log.length === before, p.log.slice(before).map(x => x.step))
+    await button(p, /^Draw an infographic/).click(); await shows('6.2')
+    ok('this one does, and then nothing red is left', p.log.slice(before).map(x => x.step).join() === 'picture' && await red() === '',
+        [p.log.slice(before).map(x => x.step), await red()])
 }, { say: { key: k => (k === REFUSED ? 401 : 200), status: { summary: 500, transcribe: 500 } } })
 
 /* The paper it prints on comes out of the machine, and the buttons stay under it. */

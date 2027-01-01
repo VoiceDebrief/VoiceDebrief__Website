@@ -38,16 +38,18 @@ live site.
 - **The machine.** The tool is an answering machine. What it has to say comes out of
   its top on paper, and everything there is to press is a button on its front. Your
   recording is the cassette, the options are switches, the red number is the most a run
-  can cost, and the red button is the only one that sends anything.
+  can cost, and only a red button sends anything.
 - All three are whole sites, like the four before them: their own headline, worked
   example, tool, workbench, key guide and footer, and twelve pictures of their own in
   the user guide. What a run does, what it costs, where a recording goes and every
   address are the same in all of them.
 - Nobody carries what they have not chosen. The stylesheet, script, typefaces and part
   of the tool that belong to one of the three are fetched when it is picked.
+- When a debrief could not be written, the page said to run it again and had no button
+  to do it with. Now it has one, in the four earlier trial designs as well.
 - The checks know all eight, and the contrast check now reads the colour a drawing has
   under words that lie on it. Each design has promises of its own to keep: a bar is as
-  long as it says, a mouth is shut with a button, and no button but the red one sends
+  long as it says, a mouth is shut with a button, and no button that isn't red sends
   anything.
 
 For developers: `vd-workflow` v0.1.6 takes a design's own way of setting the tool out
@@ -55,7 +57,7 @@ from a module beside it (`scale.js`, `talk.js`, `machine.js`). `vd-mouth`, `vd-t
 and `vd-digits` v0.1.0 are the drawings, `wa-site-nav` v0.1.17 and `vd-footer` v0.1.1
 the header and the footer. The five designs that are live were compared with v0.1.36
 picture by picture, 22 pages and 15 states of the tool and the workbench at two sizes:
-they have not changed.
+but for that one button they have not changed.
 
 ---
 

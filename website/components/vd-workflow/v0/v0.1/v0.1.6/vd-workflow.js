@@ -401,6 +401,7 @@ const TRIAL_CSS = `
 .trial .problem{margin:0 0 16px;padding:14px 16px;border:1px solid var(--vd-e);border-radius:var(--vd-r-card)}
 .trial .problem b{display:block;color:var(--vd-e)}
 .trial .problem p{margin:4px 0 0;font-size:.92rem;line-height:1.5;color:var(--vd-t)}
+.trial .problem .btn{margin-top:12px}
 .trial .file .wave{width:26px;height:22px;flex:none;color:var(--vd-a)}
 .trial .file .name{display:block}
 .trial .file .still{flex:none;font-size:.86rem;font-weight:600;color:var(--vd-at)}
@@ -1228,8 +1229,10 @@ ${this._stepRecordHtml()}`
                 this._demo ? 'Close the sample' : 'Start another'}</button>` : '')
         put('stamp', `<span class="tag">DEMO</span> This is a scripted example, not a real recording.
             Nothing was sent anywhere and nothing was charged.`).hidden = !this._demo || st === 'key' || st === 'ready'
-        put('problem', this._problem ? `<div class="problem" role="alert"><b>${esc(this._problem.title)}</b>
-            <p>${esc(this._problem.body)}${this._problem.href ? ` <a href="${esc(this._problem.href)}" target="_blank" rel="noopener">${esc(this._problem.link)}</a>` : ''}</p></div>` : '')
+        const no = this._problem
+        put('problem', no ? `<div class="problem" role="alert"><b>${esc(no.title)}</b>
+            <p>${esc(look?.words ? look.words(no.body) : no.body)}${no.href ? ` <a href="${esc(no.href)}" target="_blank" rel="noopener">${esc(no.link)}</a>` : ''}</p>${
+            no.action && !look?.after ? `<button type="button" class="btn btn-quiet btn-sm" data-act="${esc(no.action.event)}">${esc(no.action.label)}</button>` : ''}</div>` : '')
         put('main', look?.[st] ? look[st](this, HELP) : { empty: () => this._boil ? this._boilEmpty() : this._trialEmpty(),
             ready: () => this._boil ? this._boilReady() : this._trialReady(), key: () => this._trialKey(),
             running: () => this._trialRunning(), results: () => '', error: () => this._trialError() }[st]())

@@ -51,7 +51,7 @@ first screen that fits to the pixel on one is cut off on the next.
 saved file, in Signal and in the designs on trial, on the days when something goes
 wrong. Every button is pressed by the name it has in that design, and a design that
 promises something of its own has a journey for it: To scale's bars, All talk's mouths,
-the one red button of The machine. `integration/scripted-openrouter.mjs` answers,
+the red button of The machine. `integration/scripted-openrouter.mjs` answers,
 misbehaves on request, and keeps a list of everything it was sent. One journey at a
 time: `node tests/integration/home-journeys.test.mjs "copies: stopped"`.
 
