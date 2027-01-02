@@ -24,6 +24,7 @@ import '../../components/vd-boil/v0/v0.1/v0.1.0/vd-boil.js'
 import { edges } from '../../components/vd-mouth/v0/v0.1/v0.1.0/vd-mouth.js'
 import '../../components/vd-tape/v0/v0.1/v0.1.0/vd-tape.js'
 import '../../components/vd-digits/v0/v0.1/v0.1.0/vd-digits.js'
+import '../../components/vd-footer/v0/v0.1/v0.1.1/vd-footer.js'
 import { newsScript, speak, wirePage, publishApi, bytesToBase64, VOICES } from '../../tools/text-to-speech/tts-tool.js'
 import { extract, publishApi as publishExtractApi } from '../../tools/extract-audio/extract-tool.js'
 import { stash, take, peek, clear, receive } from '../../shared/handoff.js'
@@ -727,6 +728,33 @@ QUnit.module('vd-mouth, vd-tape and vd-digits — drawings that mean something',
             el.setAttribute('value', value)
             assert.strictEqual(shown().join(''), want, `"${value}"`)
             assert.true(shown().length >= 3, 'with the places it does not need, unlit')
+        }
+    })
+})
+
+/* ── what a design brings with it (issue 052) ───────────────────────────── */
+QUnit.module('the parts of a design — gone when another is picked', () => {
+    /* The page makes them anew every time somebody changes to a design. A part that goes on
+       listening to the window is kept by it, so every look through the menu left another
+       footer behind. */
+    QUnit.test('one that has left the page is not held on to', async assert => {
+        const { addEventListener: on, removeEventListener: off } = window
+        for (const tag of ['vd-footer', 'vd-boil', 'vd-mouth', 'vd-tape', 'vd-digits']) {
+            const held = []
+            window.addEventListener = function (type, fn, ...how) { held.push([type, fn]); return on.call(this, type, fn, ...how) }
+            window.removeEventListener = function (type, fn, ...how) {
+                const at = held.findIndex(([t, f]) => t === type && f === fn)
+                if (at >= 0) held.splice(at, 1)
+                return off.call(this, type, fn, ...how)
+            }
+            try {
+                const el = document.createElement(tag)
+                el.innerHTML = '<p>A <span data-keep="3">few</span> words</p>'
+                document.getElementById('qunit-fixture').append(el)
+                await new Promise(r => setTimeout(r, 120))
+                el.remove()
+            } finally { delete window.addEventListener; delete window.removeEventListener }      // the browser's own are there again
+            assert.deepEqual(held.map(([type]) => type), [], `${tag} has let go of the window`)
         }
     })
 })

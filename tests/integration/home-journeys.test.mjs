@@ -433,6 +433,131 @@ journey(['boil'], 'the sentence that is the options', async (p, ok) => {
     ok('and what was not asked for is not sent', sent(p, 'picture').length === 0 && !(await p.locator(`${W} [role=tab]`).allTextContents()).includes('Infographic'), p.log.map(x => x.step))
 }, { key: KEY })
 
+/* ── words that need more room ─────────────────────────────────────────── */
+
+/** Words that stick out of their button or their paper, out of the window, or out of the
+    block that is drawn behind them. Not what is only there to be heard, and not a name
+    that is shortened with an ellipsis. */
+const sticksOut = (p) => p.evaluate(() => {
+    const up = (e) => e.assignedSlot || e.parentElement || e.getRootNode().host || null, out = new Set()
+    const texts = (root) => [...root.childNodes].flatMap(n => n.nodeType === 3 ? (n.data.trim() ? [n] : []) : n.nodeType !== 1 || /^(script|style|template|svg)$/.test(n.localName) ? []
+        : [...(n.shadowRoot ? texts(n.shadowRoot) : []), ...texts(n)])
+    for (const n of texts(document.querySelector('.wrap'))) {
+        const over = []
+        for (let e = n.parentElement || n.getRootNode().host; e; e = up(e)) over.push(e)
+        if (!over[0].checkVisibility({ visibilityProperty: true, opacityProperty: true }) || over.some(e => /^(inset|path)/.test(getComputedStyle(e).clipPath) || getComputedStyle(e).writingMode !== 'horizontal-tb')) continue
+        const words = document.createRange()
+        words.selectNodeContents(n)
+        for (const r of words.getClientRects()) {
+            if (r.width < 2) continue
+            const say = (where) => out.add(`"${n.data.trim().replace(/\s+/g, ' ').slice(0, 30)}" ${where}`)
+            if (r.left < -1.5 || r.right > innerWidth + 1.5) say('out of the window')
+            for (const e of over) {
+                const s = getComputedStyle(e), box = e.getBoundingClientRect(), held = e.localName === 'button' || e.matches('.most p')
+                if (/^(inline|contents)$/.test(s.display) || s.textOverflow === 'ellipsis' || !held && !/hidden|clip/.test(s.overflowX) && (s.maskImage || 'none') === 'none') continue
+                if (r.left < box.left - 1.5 || r.right > box.right + 1.5 || held && r.bottom > box.bottom + 2) { say(`out of ${e.localName}.${e.className}`); break }
+            }
+        }
+    }
+    return [...out]
+})
+const nothing = (list) => [!list.length, list.slice(0, 5).join(' | ')]
+
+/* A price in To scale ran out of its black block, half the label of a price in The machine
+   was off the paper, and the words of two buttons stuck out of them. All of it where the
+   letters are large for the window: on the smallest phones, and on any phone whose owner
+   has made them larger. */
+journey(TRIAL, 'every word has room, on a small phone and in large letters', async (p, ok) => {
+    await p.setViewportSize({ width: 320, height: 568 })
+    ok('320 pixels wide, all of the page', ...nothing(await sticksOut(p)))
+    await load(p)
+    ok('with a recording in it', ...nothing(await sticksOut(p)))
+    await button(p, named(p).run).click(); await until(p, 'results')
+    ok('and with a result', ...nothing(await sticksOut(p)))
+
+    const browserSettings = await p.context().newCDPSession(p)
+    await browserSettings.send('Page.enable')
+    await browserSettings.send('Page.setFontSizes', { fontSizes: { standard: 24, fixed: 20 } })
+    await p.setViewportSize({ width: 390, height: 844 })
+    await p.waitForFunction(() => getComputedStyle(document.documentElement).fontSize === '24px')
+    await p.waitForTimeout(300)
+    ok('letters half as large again, over a result', ...nothing(await sticksOut(p)))
+    await p.locator(W).evaluate(e => e.reset()); await until(p, 'empty')
+    ok('and before anything is added', ...nothing(await sticksOut(p)))
+}, { key: KEY, phone: true })
+
+/* A browser that puts the page into another language puts two <font>s round every piece
+   of text, and most of them get longer. */
+journey(['scale', 'talk', 'machine'], 'a page the browser has translated', async (p, ok) => {
+    const into = () => p.evaluate(() => {
+        const all = [], walk = document.createTreeWalker(document.querySelector('.wrap'), NodeFilter.SHOW_TEXT)
+        while (walk.nextNode()) if (/\p{L}{2}/u.test(walk.currentNode.data) && !walk.currentNode.parentElement.closest('script,style,svg,template')) all.push(walk.currentNode)
+        for (const n of all) {
+            const outer = document.createElement('font'), inner = document.createElement('font'), words = n.data.trim().split(/\s+/)
+            inner.textContent = n.data.replace(/\s*$/, '') + ' ' + words.slice(0, Math.ceil(words.length / 3)).join(' ') + n.data.match(/\s*$/)[0]
+            outer.append(inner)
+            n.replaceWith(outer)
+        }
+        return all.length
+    })
+    /* The talk along the edge of To scale: no line may start before the last one ends. */
+    const clear = () => p.evaluate(() => {
+        const lines = [...document.querySelectorAll('.said li')].filter(li => getComputedStyle(li).visibility !== 'hidden').map(li => [li.getBoundingClientRect(), li])
+        return { lines: lines.length, key: lines.filter(([, li]) => li.matches('.key')).length, into: lines.slice(1).filter(([r], i) => lines[i][0].bottom > r.top + 1).map(([, li]) => li.textContent.trim().slice(0, 30)) }
+    })
+    const talk = async (when) => {
+        if (p.design !== 'scale') return
+        const told = await clear()
+        ok(`no line of the talk runs into the next${when}`, told.lines > 15 && told.key === 7 && !told.into.length, told)
+    }
+    await talk(', on a phone')
+    ok('there is a page to translate', await into() > 80)
+    await p.waitForTimeout(300)
+    ok('nothing is out of its place on a phone', ...nothing(await sticksOut(p)))
+    await talk(' in longer words')
+    await p.setViewportSize({ width: 1280, height: 900 })
+    await p.waitForTimeout(300)
+    ok('nor on a computer', ...nothing(await sticksOut(p)))
+    await talk(', there as well')
+}, { phone: true })
+
+/* ── what moves by itself ──────────────────────────────────────────────── */
+
+/* It is for the eye. A screen reader reads some parts of a page out whenever they change,
+   so such a part may not change by itself: To scale's clock did, and would have been read
+   out every second for as long as anybody was on the page. And somebody who has asked for
+   less movement is not to pay for it either: All talk went on asking, 240 times a second,
+   whether the mouth above their window was in sight yet. */
+journey(['boil', 'scale', 'talk', 'machine'], 'what moves by itself says nothing and takes nothing', async (p, ok) => {
+    await p.emulateMedia({ reducedMotion: 'no-preference' })
+    await p.reload({ waitUntil: 'load' })
+    await p.waitForFunction(() => !!window.__tool)
+    const told = await p.evaluate(async () => {
+        const all = (root) => [...root.querySelectorAll('*')].flatMap(e => [e, ...(e.shadowRoot ? all(e.shadowRoot) : [])])
+        const read = (e) => (e.getAttribute('aria-live') || (/^(status|alert|log)$/.test(e.getAttribute('role') || (e.localName === 'output' ? 'status' : '')) ? 'polite' : 'off')) !== 'off'
+        const out = [], watched = all(document).filter(e => read(e) && !e.closest('[aria-hidden=true]'))
+        const now = () => watched.map(e => e.textContent)
+        let was = now()
+        for (let i = 0; i < 15; i++) {
+            await new Promise(r => setTimeout(r, 200))
+            const is = now()
+            is.forEach((text, n) => { if (text !== was[n]) out.push(text.replace(/\s+/g, ' ').trim().slice(0, 40)) })
+            was = is
+        }
+        return { watched: watched.length, out }
+    })
+    ok('nothing is read out that nobody asked for', told.watched > 0 && !told.out.length, told)
+
+    await p.emulateMedia({ reducedMotion: 'reduce' })
+    await p.addInitScript(() => { const start = window.setTimeout; window.__timers = 0; window.setTimeout = (...a) => { window.__timers++; return start(...a) } })
+    await p.goto(HOME + '?still#cost', { waitUntil: 'load' })
+    await p.waitForTimeout(1500)
+    const from = await p.evaluate(() => window.__timers)
+    await p.waitForTimeout(1000)
+    const timers = await p.evaluate(() => window.__timers) - from
+    ok('and nothing keeps running for somebody who has asked for less of it', timers < 10, `${timers} timers in a second`)
+})
+
 /* ── only in To scale ──────────────────────────────────────────────────── */
 
 const LONG = 'So I talked to Sam, and Sam talked to Jo, and it is Saturday, not Friday. '
@@ -476,9 +601,14 @@ journey(['talk'], 'the mouth talks while it works, and is gone when it is done',
 journey(['talk'], 'people are shut with a button, and say what mattered', async (p, ok) => {
     const mum = p.locator('.mum'), shut = mum.getByRole('button')
     const four = () => mum.getByRole('listitem').filter({ visible: true }).nth(3).waitFor().then(() => true, () => false)
+    /* On the screen every word is a piece of its own, and VoiceOver would stop at each. */
+    const heard = () => mum.locator('p').evaluateAll(all => all.filter(e => !e.hidden && !e.closest('[aria-hidden=true]') && e.textContent.includes('so I said to her'))
+        .map(e => [e.childElementCount, e.textContent.split(/\s+/).length]))
+    const [one, ...more] = await heard()
+    ok('whoever listens to the page is given her talk once, in one piece', !more.length && one?.[0] === 0 && one[1] > 100, [one, ...more])
     ok('the button says what it does', (await shut.innerText()).trim() === 'Shut it')
     await shut.click()
-    ok('and four things are left of what she said', await four())
+    ok('and four things are left of what she said', await four() && !(await heard()).length)
     ok('and she can be let finish', (await shut.innerText()).trim() === 'Let Mum finish')
     const coach = p.getByRole('button', { name: 'Shut the football coach' }), his = p.locator('.rest li').filter({ has: coach })
     await coach.focus(); await p.keyboard.press('Enter')

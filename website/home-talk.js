@@ -78,6 +78,11 @@ function mum(on, signal) {
     /* Two floats with a slanted edge give the talk its shape: the words run between them. */
     const sides = ['left', 'right'].map(side => Object.assign(document.createElement('i'), { className: side }))
     const words = says.textContent.trim().split(/\s+/).map(w => Object.assign(document.createElement('span'), { textContent: w }))
+    /* A word at a time is for the eye. VoiceOver on a phone would stop at every one of
+       them, so whoever listens to the page is given her talk in one piece. */
+    const aloud = Object.assign(document.createElement('p'), { className: 'vd-sr', textContent: says.textContent.trim() })
+    says.before(aloud)
+    says.setAttribute('aria-hidden', 'true')
     says.replaceChildren(...sides, ...words.flatMap(w => [w, ' ']))
 
     let fitted = '', last = 0
@@ -120,7 +125,7 @@ function mum(on, signal) {
         await wait(900)
         let jaw = 0
         for (const w of room.slice(from)) {
-            while (still() && !seen()) await wait(400)
+            while (still() && !seen() && !calm.matches) await wait(400)
             if (!still()) return
             w.classList.add('on')
             const was = jaw, next = /[.,!?…]$/.test(w.textContent) ? 0 : .35 + Math.random() * .65
@@ -145,7 +150,7 @@ function mum(on, signal) {
         shut = !shut
         four.hidden = true
         await mouth.go('shut', shut ? 190 : 240)
-        shutIt.hidden = before.hidden = shut
+        shutIt.hidden = before.hidden = aloud.hidden = shut
         letHer.hidden = after.hidden = !shut
         await wait(shut ? 420 : 120)
         await mouth.go(shut ? 'smile' : 'open', 340)

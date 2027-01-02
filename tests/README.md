@@ -53,7 +53,9 @@ saved file, in Signal and in the designs on trial, on the days when something go
 wrong. Every button is pressed by the name it has in that design, and a design that
 promises something of its own has a journey for it: To scale's bars, All talk's mouths,
 the red button of The machine. On a phone it also measures where each step of a run leaves
-the reader, and that somebody who has read on is not moved. `integration/scripted-openrouter.mjs` answers,
+the reader, and that somebody who has read on is not moved. Two journeys look for words
+that do not fit: on the smallest phone and in large letters, and on a page the browser has
+translated. One listens: what moves by itself may not be read out. `integration/scripted-openrouter.mjs` answers,
 misbehaves on request, and keeps a list of everything it was sent. One journey at a
 time: `node tests/integration/home-journeys.test.mjs "copies: stopped"`.
 

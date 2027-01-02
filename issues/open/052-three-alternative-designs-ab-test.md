@@ -117,8 +117,9 @@ off. It still opens. The four on trial do not have it.
 ## 1 January 2027 — the other three visions too: To scale, All talk and The machine
 
 The owner had seen four visions as working pages and asked for all of them in the
-menu. So there are eight designs to choose from: Signal and seven on trial. **The three
-new ones are on the QA estate only.** The live site has the five it had.
+menu. So there are eight designs to choose from: Signal and seven on trial. The three
+new ones were on the QA estate for a day, and are **live with v0.1.37** (2 January 2027,
+the owner's decision). Signal is still the one visitors see first.
 
 - **To scale** (`scale`) bets on the time it saves. The page is a tape measure as long
   as one voice note, two minutes and twelve seconds, and the debrief is its first eleven
@@ -162,6 +163,19 @@ Safari's engine, with a journey in Chrome to keep it so.
 pixels. Now its marks grow longer there, and the words start and end where the header
 does. In all eight designs a check measures where the words of the first screen start and
 end, at 1,920 and at 2,560 pixels.
+
+**Words that need more room.** Until the day they went live nobody had looked for words
+that do not fit: in a browser set to very large text, on a phone 320 pixels wide, or on a
+page the browser has translated. Words stuck out of their buttons, a price in To scale ran out of its block, half the label of one in The
+machine was off the paper, and All talk's headline could run out of the window. On a phone
+two lines of the builder's talk ended under the label after them, in English as well. All
+of it is repaired, and so are the same buttons in the four trial designs that were live, and
+one price in Three copies. At the usual size of letters those look as they did.
+
+**For somebody who listens.** To scale's clock changes every second and a screen reader
+would have read it out every time. All talk had every word of the mother's in an element of
+its own, and VoiceOver stops at each. The clock is silent now, and her talk is read in one
+piece.
 
 Still open:
 

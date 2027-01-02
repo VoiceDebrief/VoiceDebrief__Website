@@ -16,12 +16,11 @@ the Updates page is the story. One entry per tag, newest first, grounded in
 
 ---
 
-## Unreleased
+## [v0.1.37](https://github.com/sgraph-ai/SGraph-AI__SaaS__WhatsApp__Audio__Transcription/compare/v0.1.36...v0.1.37) — 2 Jan 2027
 
 **Three more designs to choose from: To scale, All talk and The machine** (issue 052).
 The header's menu now lists eight: Signal, which is still the design the site opens on
-and looks as it did, and seven on trial. The three are on the QA estate and not on the
-live site.
+and looks as it did, and seven on trial.
 
 - **To scale.** The main page is a tape measure as long as one voice note, 2 minutes
   12 seconds, with everything the builder said printed at the second he says it. His
@@ -52,6 +51,13 @@ live site.
   window, and now starts with its first line. And somebody who reads the rest of the page
   while their recording is worked on keeps their place in it, in Safari too, where it
   used to move. All of this is for the seven on trial.
+- Words that need more room have it. In a browser set to very large text, and on the
+  smallest phones, the words of some buttons stuck out of them, in the four earlier trial
+  designs too, and one price in Three copies ran off the screen. In the three new ones a
+  page that the browser has put into another language, with longer lines, keeps every line
+  in its place. At the usual size of letters the designs that were live have not moved.
+- Whoever listens to the page is not told the time every second by To scale's clock, and
+  hears the mother in All talk in one piece, not a word at a time.
 - The checks know all eight, and the contrast check now reads the colour a drawing has
   under words that lie on it. Each design has promises of its own to keep: a bar is as
   long as it says, a mouth is shut with a button, and no button that isn't red sends
@@ -60,9 +66,10 @@ live site.
 For developers: `vd-workflow` v0.1.6 takes a design's own way of setting the tool out
 from a module beside it (`scale.js`, `talk.js`, `machine.js`). `vd-mouth`, `vd-tape`
 and `vd-digits` v0.1.0 are the drawings, `wa-site-nav` v0.1.17 and `vd-footer` v0.1.1
-the header and the footer. The five designs that are live were compared with v0.1.36
-picture by picture, 22 pages and 15 states of the tool and the workbench at two sizes:
-but for that one button they look the same.
+the header and the footer, which used to be kept in memory after every change of design.
+The five designs that were live were compared with v0.1.36 picture by picture, 22 pages
+and 15 states of the tool and the workbench at two sizes: but for that one button they
+look the same.
 
 ---
 

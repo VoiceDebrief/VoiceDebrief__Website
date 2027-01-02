@@ -104,6 +104,7 @@ const CSS = `
 .talk :is(#p-transcript,#p-translation)>*{max-width:72ch}
 .talk .drawing{font-size:1.06rem;color:var(--vd-i)}
 .talk .acts{margin-top:0;padding-top:0;border:0}
+.talk .acts .btn{padding-inline:12px}
 .talk [part=after]:not(:empty){padding-top:20px}
 .talk .wide{margin-top:12px}
 .talk .record{margin-top:16px;padding-top:12px;border-top:3px solid var(--vd-x2)}
@@ -136,6 +137,8 @@ const CSS = `
 .talk[data-is=results] .caveat{margin:0 var(--side);padding:0 var(--in);border:0;background:var(--vd-c);border-radius:0 0 34px 34px;border-bottom:26px solid var(--vd-c);box-shadow:0 12px 0 var(--vd-k)}
 .talk[data-is=results] .caveat::before{content:"";display:block;margin-bottom:14px;border-top:3px solid var(--vd-x2)}
 @container (max-width:450px){.talk .row .btn{padding-inline:15px}}
+/* On the smallest phones, and with very large letters, the name of the recording needs the room. */
+@container (max-width:19rem){.talk .file vd-mouth{display:none}}
 @container (min-width:820px){
   .talk[data-is=results] .head{padding:0 clamp(40px,7cqi,92px)}
   .talk[data-is=results] .demo{padding:6px clamp(40px,7cqi,92px) 0}
@@ -173,13 +176,14 @@ const CSS = `
   .talk .acts .wide .btn,.talk .acts .btn-primary{font-size:1.02rem}
   /* Before anything is added: the two buttons, the statement, and then the rest. */
   .talk.empty .words{display:none}
-  .talk.empty .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:14px 14px 12px}
+  .talk.empty .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.1rem,1fr));gap:8px;margin:14px 14px 12px}
   .talk.empty .row .btn{min-height:52px;padding-inline:4px;font-size:1.02rem}
   .talk.empty .honesty{padding:10px 0 12px}
   .talk.empty .also{order:1;margin:0 20px 22px}
   .talk.empty .problem{margin:14px 14px 0}
   .talk[data-is=down] .body{margin-top:18px}
 }
+@media (max-width:380px){.talk.empty .row .btn{font-size:.94rem}}
 `
 
 const over = (steps) => steps.filter(s => ['done', 'skipped', 'degraded'].includes(s.status)).length

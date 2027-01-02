@@ -100,13 +100,14 @@ const version = () => number ??= fetch('/version.txt', { cache: 'no-store' })
     .then(r => (r.ok ? r.text() : '')).then(t => t.trim(), () => '')
 
 class VdFooter extends HTMLElement {
+    _again = () => this.render()
+
     connectedCallback() {
-        if (!this._hooked) {
-            this._hooked = true
-            window.addEventListener('vd:theme-changed', () => { if (this.isConnected) this.render() })
-        }
+        window.addEventListener('vd:theme-changed', this._again)
         this.render()
     }
+    /* Another design brings a footer of its own, and this one is not needed again. */
+    disconnectedCallback() { window.removeEventListener('vd:theme-changed', this._again) }
 
     render() {
         const design = document.documentElement.getAttribute('data-vd-theme')

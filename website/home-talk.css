@@ -46,7 +46,8 @@ html[data-vd-theme="talk"] :is(.gets-foot,.how-foot,#privacy) :focus-visible{out
 /* ── The first screen ──────────────────────────────────────────────────── */
 
 html[data-vd-theme="talk"] .hero{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(430px,1fr);grid-template-rows:auto auto auto;align-items:center;gap:0 clamp(24px,3vw,52px);padding:0 max(var(--gut),54px) clamp(38px,4.6vw,70px) var(--gut)}
-html[data-vd-theme="talk"] .hero h1{grid-column:1/-1;justify-self:center;white-space:nowrap;text-align:center;font-size:clamp(54px,min(8.2vw,13.2vh),138px)}
+html[data-vd-theme="talk"] .hero h1{grid-column:1/-1;justify-self:center;width:max-content;max-width:calc(100vw - 40px);text-align:center;font-size:clamp(54px,min(8.2vw,13.2vh),138px)}
+html[data-vd-theme="talk"] .hero h1 span{display:inline-block}
 html[data-vd-theme="talk"] .hero .lede{grid-column:1/-1;max-width:none;margin:clamp(12px,1.25vw,20px) 0 clamp(8px,1.6vh,20px);text-align:center;font-size:clamp(1.06rem,1.5vw,1.3rem);line-height:1.4;text-wrap:balance}
 html[data-vd-theme="talk"] .hero vd-workflow{grid-area:3/2}
 html[data-vd-theme="talk"] .mum{grid-area:3/1;text-align:center}

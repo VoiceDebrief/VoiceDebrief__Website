@@ -140,7 +140,7 @@ const CSS = `
   .scale .pane{font-size:1.1rem}
   /* Before anything is added: the two buttons, the statement, and then the rest. */
   .scale.empty .words{display:none}
-  .scale.empty .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 14px 10px}
+  .scale.empty .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.4rem,1fr));gap:8px;margin:12px 14px 10px}
   .scale.empty .row .btn{min-height:50px;padding-inline:4px;font-size:1.02rem}
   .scale.empty .honesty{padding:9px 0 11px}
   .scale.empty .also{order:1;margin:0 14px 14px}

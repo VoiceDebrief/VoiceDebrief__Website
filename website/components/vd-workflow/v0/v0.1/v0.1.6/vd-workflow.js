@@ -390,7 +390,8 @@ const TRIAL_CSS = `
 .trial .head .state{min-width:0}
 .trial .headacts{margin-left:auto;flex:none}
 .trial .btn{white-space:nowrap}
-.trial .wide{white-space:normal}
+.trial :is(.wide,.acts .btn){white-space:normal}
+.trial .acts .btn{text-wrap:balance}
 .trial .phone{display:none}
 .trial .btn-quiet{background:none}
 .trial .btn[aria-disabled=true]{background:var(--vd-off);color:var(--vd-t);border-color:var(--vd-off);cursor:progress}
@@ -454,7 +455,7 @@ const TRIAL_CSS = `
   .trial .drop .words,.trial .desk{display:none}
   .trial .phone{display:revert}
   .trial .btn.phone{display:inline-flex}
-  .trial .drop .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));margin:0;gap:10px}
+  .trial .drop .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));margin:0;gap:10px}
   .trial .drop .btn{min-height:52px;padding-inline:6px;font-size:1rem}
   .trial .also .phone{display:block}
   .trial .honesty p{line-height:1.45}
@@ -622,7 +623,7 @@ const BOIL_CSS = `
   .boil.empty{justify-content:flex-start}
   .boil.empty .body{display:contents}
   .boil.empty .say{display:none}
-  .boil.empty .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));margin:12px var(--pr,20px) 0 var(--pl,20px)}
+  .boil.empty .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));margin:12px var(--pr,20px) 0 var(--pl,20px)}
   .boil.empty .row .btn{padding-inline:6px;font-size:1rem;font-stretch:100%}
   .boil.empty .honesty{padding-top:12px;padding-bottom:12px}
   .boil[data-is=down] .body{margin-top:20px}

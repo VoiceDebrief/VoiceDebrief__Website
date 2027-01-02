@@ -519,6 +519,9 @@
 [data-vd-theme="copies"] .cost-row{align-items:baseline;border-bottom:1px solid var(--rule);padding:12px 0;font-size:1.1rem;font-stretch:94%}
 [data-vd-theme="copies"] .cost-row:last-child{border-bottom:2px solid}
 [data-vd-theme="copies"] .cost-row span:last-child{font-size:1.6rem;line-height:1.1;font-weight:800;font-stretch:108%}
+/* In very large letters a price takes two lines before it runs out of the window. */
+[data-vd-theme="copies"] .cost-row span:first-child{flex:1 1 0;min-width:min-content}
+[data-vd-theme="copies"] .cost-row span:last-child{flex:0 1 auto;white-space:normal;text-align:right}
 [data-vd-theme="copies"] .prices .note{margin-top:14px}
 
 /* Where a recording goes: two slips you can read, and one that is blank. */

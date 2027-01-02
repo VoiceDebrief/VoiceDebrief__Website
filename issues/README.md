@@ -10,8 +10,8 @@ adapted from the per-agent `mail/.../issues/` layout to a single repo-level queu
 ## Current Issues (all folders)
 
 Maintained manually — update this table and the folder READMEs **in the same commit**
-as any issue change. Last updated: 2027-01-01 (052: three more candidate designs are on the QA
-estate, beside the four that are live; picking one is open. Earlier: 065 done: extract audio from video, with a same-origin
+as any issue change. Last updated: 2027-01-02 (052: all seven candidate designs are live,
+beside today's; picking one is open. Earlier: 065 done: extract audio from video, with a same-origin
 hand-off into the app. Earlier: 064 done: a Tools section at /tools/ with text to speech
 as its first tool — nav v0.1.8, `window.__tool` for agents, `wa-voice-panel`
 retired. Earlier: 049 done: browser unit tests, QUnit visual runner shipped with
