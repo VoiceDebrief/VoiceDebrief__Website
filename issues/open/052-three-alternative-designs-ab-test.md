@@ -172,6 +172,11 @@ two lines of the builder's talk ended under the label after them, in English as 
 of it is repaired, and so are the same buttons in the four trial designs that were live, and
 one price in Three copies. At the usual size of letters those look as they did.
 
+The first repair of that headline put it in the middle of a phone in Chrome and on the left
+in Safari and Firefox, which do not follow `justify-self` outside a grid. No test saw it,
+because they all run in Chrome; a picture taken in Safari's engine did, before anything
+went live. `pages.test.mjs` now names whatever is in its place by that rule alone.
+
 **For somebody who listens.** To scale's clock changes every second and a screen reader
 would have read it out every time. All talk had every word of the mother's in an element of
 its own, and VoiceOver stops at each. The clock is silent now, and her talk is read in one

@@ -64,7 +64,8 @@ fit a phone, raise no error and let a keyboard past the header. It reads the con
 of every line of text against what is painted behind it, a component's own drawing
 included. It holds scripts and
 typefaces back for a moment, as a network does, and measures whether anything already
-on screen moves. With `SITE_DIR` set to a full build it covers the pages a build
+on screen moves. It names what is in its place by a rule that Safari and Firefox do not
+follow. With `SITE_DIR` set to a full build it covers the pages a build
 writes as well. One page at a time: `node tests/integration/pages.test.mjs /about/`.
 
 ## QA (`qa/live-site-check.mjs`) — `node tests/qa/live-site-check.mjs`

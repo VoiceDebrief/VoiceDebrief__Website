@@ -13,7 +13,10 @@
        nothing is invisible, because its green has always been paler than that;
      - in the designs on trial, nothing jumps while it loads. A line that breaks one
        word later when the font arrives moves the rest by a line, and that is let be.
-       A header or a picture that nobody kept room for moves it by much more.
+       A header or a picture that nobody kept room for moves it by much more;
+     - nothing is in its place by a rule that only Chrome follows. This runs in
+       Chrome alone, and a headline that stood in the middle here once stood on the
+       left in Safari and Firefox.
 
    The pages are found, not listed: a page added tomorrow is tested tomorrow. The
    ones a build writes (updates, user guide, videos, versions of the app in other
@@ -129,9 +132,25 @@ const reading = (least) => {
     return faint
 }
 
+/* Runs in the page: what would stand somewhere else in Safari and Firefox. Only Chrome
+   follows justify-self where there is no grid, so whatever moves when that is taken
+   away is in its place in Chrome alone. */
+const chromeOnly = () => {
+    const all = (root) => [...root.querySelectorAll('*')].flatMap(e => e.shadowRoot ? [e, ...all(e.shadowRoot)] : [e])
+    return all(document.body).filter(e => {
+        const css = getComputedStyle(e), up = e.assignedSlot || e.parentElement || e.getRootNode().host
+        if (/auto|normal/.test(css.justifySelf) || css.position === 'absolute' || getComputedStyle(up).display.includes('grid')) return false
+        const was = e.getBoundingClientRect(), own = e.style.justifySelf
+        e.style.justifySelf = 'auto'
+        const is = e.getBoundingClientRect()
+        e.style.justifySelf = own
+        return Math.abs(was.left - is.left) > 1 || Math.abs(was.right - is.right) > 1
+    }).map(e => `<${e.localName} class="${typeof e.className === 'string' ? e.className : ''}"> ${e.textContent.trim().replace(/\s+/g, ' ').slice(0, 40)}`)
+}
+
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] })
 const work = pages.filter(at => !only || at === only).map(at => async () => {
-    const wide = [], errors = [], stuck = [], faint = [], jumps = []
+    const wide = [], errors = [], stuck = [], faint = [], jumps = [], alone = []
     for (const design of DESIGNS) {
         const context = await browser.newContext({ viewport: { width: 360, height: 740 }, reducedMotion: 'reduce' })
         try {
@@ -161,6 +180,7 @@ const work = pages.filter(at => !only || at === only).map(at => async () => {
             if (design !== 'signal' && moved > 74) jumps.push(`${design}: by ${Math.round(moved)}px of 740`)
             const least = design === 'signal' ? 1.5 : 0
             faint.push(...(await page.evaluate(reading, least)).map(f => `${design}, phone: ${f}`))
+            alone.push(...(await page.evaluate(chromeOnly)).map(f => `${design}, phone: ${f}`))
             if (await page.locator('wa-site-nav').count()) {
                 const skip = page.locator('wa-site-nav .skip')
                 if (await skip.count()) { await skip.focus(); await page.keyboard.press('Enter') }
@@ -169,6 +189,7 @@ const work = pages.filter(at => !only || at === only).map(at => async () => {
             await page.setViewportSize({ width: 1280, height: 800 })
             await page.waitForTimeout(50)
             faint.push(...(await page.evaluate(reading, least)).map(f => `${design}, laptop: ${f}`))
+            alone.push(...(await page.evaluate(chromeOnly)).map(f => `${design}, laptop: ${f}`))
         } catch (e) { errors.push(`${design}: ${e.message.split('\n')[0]}`) }
         finally { await context.close().catch(() => {}) }
     }
@@ -177,6 +198,7 @@ const work = pages.filter(at => !only || at === only).map(at => async () => {
     check(`${at} lets a keyboard past the header`, !stuck.length, stuck.join(', '))
     check(`${at} can be read`, !faint.length, faint.slice(0, 4).join('; '))
     check(`${at} does not jump while it loads`, !jumps.length, jumps.join(', '))
+    check(`${at} stands the same in Safari and Firefox, as far as Chrome can tell`, !alone.length, alone.slice(0, 4).join('; '))
 })
 await Promise.all(Array.from({ length: 5 }, async () => { for (let w; (w = work.shift());) await w() }))
 

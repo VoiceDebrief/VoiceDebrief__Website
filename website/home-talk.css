@@ -211,6 +211,8 @@ html[data-vd-theme="talk"] .hush{width:min(1040px,86%);height:clamp(96px,17vw,24
 }
 @media (max-width:1000px){
   html[data-vd-theme="talk"] .hero{display:block;padding:clamp(6px,1.6vw,16px) var(--gut) clamp(34px,5vw,56px)}
+  /* No grid here, and only Chrome centres with justify-self without one. */
+  html[data-vd-theme="talk"] .hero h1{justify-self:auto;width:auto;max-width:none;margin-inline:calc(20px - var(--gut))}
   html[data-vd-theme="talk"] .hero .lede{margin:clamp(12px,1.6vw,16px) 0 16px}
   html[data-vd-theme="talk"] .mum{margin-top:30px}
   html[data-vd-theme="talk"] .mum vd-mouth{height:clamp(330px,54vw,500px)}
