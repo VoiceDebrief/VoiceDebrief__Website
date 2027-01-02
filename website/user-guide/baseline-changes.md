@@ -16,6 +16,16 @@ Newest first.
 
 ---
 
+## 2027-01-02 02:32 UTC — run [#110](https://github.com/VoiceDebrief/VoiceDebrief__Website/actions/runs/53235828335) · commit [`5aac8da`](https://github.com/VoiceDebrief/VoiceDebrief__Website/commit/5aac8daaea9e4c2537509e2f29c08dfc4027b768) · base v0.1.36
+
+| Shot | Taught at | What moved |
+|---|---|---|
+| `m4-result--talk` | main-page/main-result | 0.375% of pixels (threshold 0.002%) |
+
+*Review question: does that movement match what this commit set out to change?*
+
+---
+
 ## 2027-01-01 23:01 UTC — run [#105](https://github.com/VoiceDebrief/VoiceDebrief__Website/actions/runs/53212747555) · commit [`1cbf416`](https://github.com/VoiceDebrief/VoiceDebrief__Website/commit/1cbf41634f9df6a6714d5628b0043b5551925e65) · base v0.1.36
 
 | Shot | Taught at | What moved |

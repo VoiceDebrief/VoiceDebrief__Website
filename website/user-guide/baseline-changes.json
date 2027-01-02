@@ -2,6 +2,27 @@
   "note": "Written by scripts/record_baseline_changes.py on each qa push whose screenshots moved. A change is a record, not a failure \u2014 the review question is whether the movement matches the work the commit set out to do.",
   "entries": [
     {
+      "date": "2027-01-02 02:32 UTC",
+      "commit": "5aac8daaea9e4c2537509e2f29c08dfc4027b768",
+      "commit_url": "https://github.com/VoiceDebrief/VoiceDebrief__Website/commit/5aac8daaea9e4c2537509e2f29c08dfc4027b768",
+      "run": "110",
+      "run_url": "https://github.com/VoiceDebrief/VoiceDebrief__Website/actions/runs/53235828335",
+      "base_version": "v0.1.36",
+      "armed": [],
+      "changes": [
+        {
+          "id": "m4-result--talk",
+          "kind": "changed",
+          "pixels": 13236,
+          "area": 3530592,
+          "percent": 0.375,
+          "threshold": 0.002,
+          "caption": "The short version comes first, and every word is one click away. Copy it, save the files, or open everything in the workbench.",
+          "slot": "main-page/main-result"
+        }
+      ]
+    },
+    {
       "date": "2027-01-01 23:01 UTC",
       "commit": "1cbf41634f9df6a6714d5628b0043b5551925e65",
       "commit_url": "https://github.com/VoiceDebrief/VoiceDebrief__Website/commit/1cbf41634f9df6a6714d5628b0043b5551925e65",
